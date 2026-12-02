@@ -1,5 +1,17 @@
-/* オフラインでも動くようにするサービスワーカー（自前サーバー公開時に有効） */
-const C='yatra-v5';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','app.js','data.js','data_n4.js','data_n3.js','data_n5.js','data_n4b.js','data_kanji.js','data_kanji2.js','strokes.json','brand.js','manifest.json','audio/index.json'])))});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res})))});
+/* オフラインでも動くようにするサービスワーカー
+   - プログラム・教材（html / js / json）: ネット優先。つながらない時だけ保存済みを使う → 更新がすぐ届く
+   - 音声・画像: 保存済みを優先（量が多いため）。新しいファイルは一度読んだ時に保存する */
+const C='yatra-v6';
+const CORE=['./','index.html','app.js','brand.js','data.js','data_n4.js','data_n3.js','data_n5.js','data_n4b.js','data_kanji.js','data_kanji2.js','data_more.js','manifest.json','audio/index.json'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+const isMedia=u=>/\.(mp3|webp|png)$/.test(u.pathname);
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  const u=new URL(e.request.url);if(u.origin!==location.origin)return;
+  if(isMedia(u)){
+    e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res})));
+  }else{
+    e.respondWith(fetch(e.request).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));
+  }
+});
