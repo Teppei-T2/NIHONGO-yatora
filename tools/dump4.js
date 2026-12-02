@@ -17,5 +17,5 @@ D.PARA.forEach(p=>s.add(kk(p[1])));D.CTX.forEach(c=>s.add(kk(c[1].replace('ï¼¿ï¼
 const out={w:[...w].filter(k=>k&&!idx[k]),s:[...s].filter(k=>k&&!idx[k]),
  R:D.R.map((r,i)=>({k:'R'+i,t:kk(r[2])})).filter(x=>!idx[x.k]),
  L:D.L.map((l,i)=>({i,type:l[1],lines:l[2],ch:l[3]})).filter(x=>!idx['L'+x.i])};
-require('fs').writeFileSync('clips5.json',JSON.stringify(out));
+require('fs').writeFileSync('clips6.json',JSON.stringify(out));
 console.log('w',out.w.length,'s',out.s.length,'R',out.R.length,'L',out.L.length);
