@@ -625,7 +625,7 @@ function wrongReads(w){const out=new Set();const sp=w[4];
  sp.forEach((s,i)=>{const k=KJMAP[w[0][i]];if(!k)return;kjReads(k).forEach(r=>{if(r!==s[0]){const t=sp.map((x,j)=>j===i?r:x[0]).join('');if(t!==w[1])out.add(t)}});
   if(s[2]==='rendaku'||s[2]==='handaku'){const base=kjReads(k).find(r=>r.length===s[0].length&&r.slice(1)===s[0].slice(1));if(base){out.add(sp.map((x,j)=>j===i?base:x[0]).join(''))}}
   if(s[2]==='sokuon'){const base=kjReads(k).find(r=>r.length===s[0].length&&r.slice(0,-1)===s[0].slice(0,-1));if(base)out.add(sp.map((x,j)=>j===i?base:x[0]).join(''))}});
- const arr=shuffle([...out].filter(t=>t!==w[1]));const fill=shuffle(KW.filter(x=>x[1]!==w[1]&&x[1].length===w[1].length)).map(x=>x[1]);
+ const arr=shuffle([...out].filter(t=>t!==w[1]&&Math.abs(t.length-w[1].length)<=1));const fill=shuffle(KW.filter(x=>x[1]!==w[1]&&x[1].length===w[1].length)).map(x=>x[1]);
  return [...new Set(arr.concat(fill))].slice(0,3)}
 function prepK(it,mode){const q={it};
  if(it.kind==='j'){const k=it.k;const reads=kjReads(k);const sub=mode==='kj1'||mode==='kmix'?pick(['read','read','mean']):'read';const ex=KW.filter(w=>w[0].includes(k[0])).slice(0,3);
@@ -671,7 +671,7 @@ function vKanji(){const p=P();const lv=p.kjLv||5;const kjs=KJ.filter(k=>k[1]===l
  $('#kjlv').onclick=e=>{const b=e.target.closest('[data-l]');if(b){p.kjLv=+b.dataset.l;save();vKanji()}};
  $('#kmodes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;sfx.tap();const m=b.dataset.m;if(m==='write'){go('write',{chars:pickWrite(p,lv)})}else startQuiz(m,{lv})};
  const g=$('#kgrid');if(g)g.onclick=e=>{const b=e.target.closest('[data-k]');if(b){sfx.tap();go('kcard',b.dataset.k)}}}
-function pickWrite(p,lv){p.wr=p.wr||{};const ks=KJ.filter(k=>k[1]===(lv===3?4:lv));return ks.map(k=>[k[0],(p.wr[k[0]]||0)+Math.random()*.9]).sort((a,b)=>a[1]-b[1]).slice(0,5).map(a=>a[0])}
+function pickWrite(p,lv){p.wr=p.wr||{};const ks=KJ.filter(k=>k[1]===lv);return ks.map(k=>[k[0],(p.wr[k[0]]||0)+Math.random()*.9]).sort((a,b)=>a[1]-b[1]).slice(0,5).map(a=>a[0])}
 
 /* strokes */
 let STK=null,STKp=null;function loadStrokes(){if(!STKp)STKp=fetch('strokes.json').then(r=>r.json()).then(j=>STK=j).catch(()=>STK={});return STKp}

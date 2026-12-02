@@ -243,3 +243,370 @@
 魚:माछा:fish
 鳥:चरा:bird
 黒:कालो:black
+与:दिनु:give
+両:दुवै:both
+乗:चढ्नु (सवारी):ride
+予:पहिले नै:beforehand
+争:झगडा / प्रतिस्पर्धा:conflict / compete
+互:एक-अर्का:mutual
+亡:मृत्यु:die / lost
+交:आदान-प्रदान / मिसिनु:exchange / mix
+他:अरू:other
+付:टाँस्नु / जोड्नु:attach
+件:मामिला:matter / case
+任:जिम्मा:duty / entrust
+伝:सुनाउनु / पुर्‍याउनु:convey
+似:उस्तै देखिनु:resemble
+位:स्थान / पद:rank / position
+余:बाँकी:surplus / remainder
+例:उदाहरण:example
+供:अर्पण गर्नु / साथ:offer / accompany
+便:सुविधा / हुलाक:convenience / mail
+係:सम्बन्ध / जिम्मेवार:connection / in charge
+信:विश्वास:trust / believe
+倒:ढल्नु:fall down
+候:मौसम:weather / climate
+値:मूल्य:value / price
+偉:महान्:great
+側:पट्टि / छेउ:side
+偶:संयोग:chance / even number
+備:तयारी:prepare
+働:काम गर्नु:work
+優:उत्कृष्ट / दयालु:excellent / gentle
+光:प्रकाश:light
+全:सबै:all / whole
+共:सँगै:together
+具:औजार / सामग्री:tool / ingredient
+内:भित्र:inside
+冷:चिसो:cold / cool
+処:व्यवहार गर्नु / ठाउँ:deal with / place
+列:लाइन:line / row
+初:पहिलो:first
+判:निर्णय:judge
+利:फाइदा:benefit
+到:पुग्नु:arrive
+制:नियम / प्रणाली:system / control
+刻:कुँद्नु / समय:carve / moment
+割:भाग / फुटाउनु:divide / ratio
+加:थप्नु:add
+助:मद्दत:help
+努:प्रयास गर्नु:strive
+労:श्रम:labor
+務:कर्तव्य:duty / task
+勝:जित्नु:win
+勤:काम गर्नु (कम्पनीमा):work for
+化:परिवर्तन:change / -ize
+単:एकल / सजिलो:single / simple
+危:खतरा:danger
+原:मूल / मैदान:origin / plain
+参:सहभागी हुनु:participate
+反:उल्टो / विरोध:opposite / anti-
+収:प्राप्त गर्नु / आम्दानी:obtain / income
+取:लिनु:take
+受:प्राप्त गर्नु:receive
+号:नम्बर / सङ्केत:number / signal
+合:मिल्नु:fit / match
+向:तर्फ:toward
+君:तिमी (केटा):you (boys)
+否:अस्वीकार:deny
+吸:तान्नु (सास):inhale / suck
+吹:फुक्नु:blow
+告:सूचना दिनु:announce
+呼:बोलाउनु:call
+命:जीवन / आदेश:life / command
+和:शान्ति / जापानी:peace / Japanese
+商:व्यापार:trade
+喜:खुसी हुनु:rejoice
+回:पटक / घुम्नु:times / turn
+因:कारण:cause
+困:अप्ठ्यारो:troubled
+園:बगैंचा:garden / park
+在:रहनु:exist / stay
+報:खबर:report / news
+増:बढ्नु:increase
+声:आवाज (मान्छेको):voice
+変:बदलिनु / अनौठो:change / strange
+夢:सपना:dream
+太:मोटो:thick / fat
+夫:श्रीमान्:husband
+失:गुमाउनु:lose
+好:मन पराउनु:like
+妻:श्रीमती:wife
+娘:छोरी:daughter
+婚:विवाह:marriage
+婦:महिला / पत्नी:woman / wife
+存:थाहा हुनु / रहनु:know / exist
+宅:घर:home
+守:रक्षा गर्नु / पालना गर्नु:protect / keep
+完:पूरा:complete
+官:सरकारी अधिकारी:official
+定:निर्धारण गर्नु:fix / decide
+実:फल / वास्तविक:fruit / real
+客:ग्राहक / पाहुना:customer / guest
+害:हानि:harm
+容:समाउनु / रूप:contain / form
+宿:बास:lodging
+寄:नजिक आउनु / छिर्नु:approach / drop by
+富:धनी:wealth
+寒:जाडो:cold (weather)
+寝:सुत्नु:sleep
+察:अनुमान / जाँच:guess / inspect
+対:विपरीत / जोडी:opposite / pair
+局:कार्यालय:bureau / office
+居:बस्नु:be / stay
+差:फरक:difference
+市:सहर / बजार:city / market
+師:गुरु:teacher / master
+席:सिट:seat
+常:सधैं:usual / always
+平:समतल:flat / peace
+幸:खुसी / भाग्य:happiness / luck
+幾:कति:how many
+座:बस्नु:sit / seat
+庭:आँगन:garden / yard
+式:समारोह / सूत्र:ceremony / formula
+引:तान्नु:pull
+当:ठिक / लाग्नु:hit / appropriate
+形:आकार:shape
+役:भूमिका:role / duty
+彼:उनी (पुरुष):he
+徒:पैदल / चेला:on foot / disciple
+得:पाउनु:gain
+御:आदरसूचक:honorable
+必:अवश्य:certain / must
+忘:बिर्सनु:forget
+忙:व्यस्त:busy
+念:ध्यान / भावना:thought / sense
+怒:रिसाउनु:anger
+怖:डर:fear
+性:स्वभाव / लिङ्ग:nature / gender
+恐:डराउनु:fear
+恥:लाज:shame
+息:सास:breath
+悲:दुःख:sad
+情:भावना / अवस्था:feeling / situation
+想:कल्पना:idea / imagine
+愛:माया:love
+感:अनुभूति:feeling
+慣:बानी पर्नु:get used to
+成:बन्नु:become
+戦:युद्ध:war / battle
+戻:फर्कनु:return
+所:ठाउँ:place
+才:प्रतिभा / उमेर:talent / age
+打:हिर्काउनु:hit
+払:तिर्नु:pay
+投:फ्याँक्नु:throw
+折:भाँच्नु / पट्याउनु:fold / break
+抜:झिक्नु:pull out
+抱:अँगालो:hug / hold
+押:थिच्नु:push
+招:बोलाउनु (निम्तो):invite
+指:औंला / औंल्याउनु:finger / point
+捕:समात्नु:catch
+掛:झुण्ड्याउनु:hang
+探:खोज्नु:search
+支:टेवा दिनु / शाखा:support / branch
+放:छोड्नु:release
+政:राजनीति:politics
+敗:हार:defeat
+散:छरिनु:scatter
+数:सङ्ख्या:number
+断:काट्नु / अस्वीकार:cut off / refuse
+易:सजिलो:easy
+昔:पहिले:long ago
+昨:गत / हिजो:previous / yesterday
+晩:बेलुका:evening
+景:दृश्य:scenery
+晴:घमाइलो:clear (weather)
+暗:अँध्यारो:dark
+暮:बस्नु / साँझ:live / dusk
+曲:गीत / घुम्ती:song / bend
+更:फेरि / अझ:again / further
+最:सबैभन्दा:most
+望:आशा:hope
+期:अवधि:period
+未:अझै नभएको:not yet
+末:अन्त्य:end
+束:मुठा / वाचा:bundle / promise
+杯:कप / गिलास:cup
+果:फल / नतिजा:fruit / result
+格:स्तर / दर्जा:status / rank
+構:बनावट:structure
+様:तरिका / ज्यू:manner / Mr. Ms.
+権:अधिकार:right / authority
+横:छेउ / तेर्सो:side / horizontal
+機:मेसिन / अवसर:machine / chance
+欠:कमी:lack
+次:अर्को:next
+欲:इच्छा:desire
+歯:दाँत:tooth
+歳:उमेर / वर्ष:age / years old
+残:बाँकी:remain
+段:चरण / सिँढी:step / grade
+殺:मार्नु:kill
+民:जनता:people
+求:माग्नु:request
+決:निर्णय गर्नु:decide
+治:शासन / निको पार्नु:govern / cure
+法:कानुन / तरिका:law / method
+泳:पौडिनु:swim
+洗:धुनु:wash
+活:जीवन्त:active / life
+流:बग्नु:flow
+浮:तैरिनु:float
+消:निभाउनु / मेटाउनु:extinguish / erase
+深:गहिरो:deep
+済:सकिनु:finish
+渡:पार गर्नु:cross
+港:बन्दरगाह:port
+満:भरिएको:full
+演:प्रस्तुति:perform
+点:बिन्दु / अङ्क:point
+然:त्यस्तै:so / nature
+煙:धुवाँ:smoke
+熱:ताप / ज्वरो:heat / fever
+犯:अपराध:crime
+状:अवस्था / पत्र:condition / letter
+猫:बिरालो:cat
+王:राजा:king
+現:वर्तमान / देखिनु:present / appear
+球:बल / गोला:ball
+産:उत्पादन / जन्म:produce / birth
+由:कारण:reason
+申:भन्नु (नम्र):say (humble)
+留:रोक्नु / बस्नु:stay / detain
+番:पालो / नम्बर:turn / number
+疑:शंका:doubt
+疲:थाक्नु:tired
+痛:दुख्नु:pain
+登:चढ्नु:climb
+皆:सबै जना:everyone
+盗:चोर्नु:steal
+直:सिधा / सच्याउनु:straight / fix
+相:आपसी:mutual / partner
+眠:निद्रा:sleep
+石:ढुङ्गा:stone
+破:च्यात्नु / तोड्नु:tear / break
+確:पक्का:certain
+示:देखाउनु:show
+礼:धन्यवाद / शिष्टाचार:thanks / courtesy
+祖:पुर्खा:ancestor
+神:भगवान्:god
+福:भाग्य:fortune
+科:विषय / विभाग:subject / department
+程:मात्रा / सीमा:extent / degree
+種:किसिम / बीउ:kind / seed
+積:थुपार्नु:pile up
+突:ठोक्किनु / अचानक:thrust / sudden
+窓:झ्याल:window
+笑:हाँस्नु:laugh
+等:आदि / बराबर:etc. / equal
+箱:बाकस:box
+米:चामल / अमेरिका:rice / USA
+精:शुद्ध / ऊर्जा:refined / energy
+約:लगभग / वाचा:about / promise
+組:समूह / जोड्नु:group / assemble
+経:बित्नु / अर्थ:pass / economy
+給:दिनु / तलब:supply / pay
+絵:चित्र:picture
+絶:पूर्ण रूपमा / टुटाउनु:absolutely / cut off
+続:जारी रहनु:continue
+緒:सँगै / सुरु:together / beginning
+罪:अपराध / पाप:crime / sin
+置:राख्नु:put
+美:सुन्दर:beautiful
+老:बूढो:old (person)
+耳:कान:ear
+職:पेशा:job
+育:हुर्काउनु:raise
+背:ढाड / उचाइ:back / height
+能:क्षमता:ability
+腹:पेट:belly
+舞:नाच्नु:dance
+船:पानीजहाज:ship
+良:राम्रो:good
+若:जवान:young
+苦:गाह्रो / तितो:hardship / bitter
+草:घाँस:grass
+落:खस्नु:fall
+葉:पात:leaf
+薬:औषधि:medicine
+術:कला / सीप:art / technique
+表:सतह / तालिका:surface / table
+要:आवश्यक:need / essential
+規:नियम:rule
+覚:सम्झनु / ब्युँझनु:remember / wake
+観:हेर्नु:view
+解:हल गर्नु / बुझ्नु:solve / understand
+記:लेख्नु / रेकर्ड:record
+訪:भेट्न जानु:visit
+許:अनुमति:permit
+認:स्वीकार गर्नु:recognize
+誤:गल्ती:mistake
+説:व्याख्या:explain
+調:जाँच्नु / मिलाउनु:investigate / tune
+談:कुराकानी:talk
+論:तर्क:argument / theory
+識:ज्ञान:knowledge
+警:चेतावनी:warn
+議:छलफल:discussion
+負:हार्नु / बोक्नु:lose / bear
+財:सम्पत्ति:wealth
+貧:गरिब:poor
+責:जिम्मेवारी / दोष:responsibility / blame
+費:खर्च:expense
+資:पूँजी / सामग्री:capital / resources
+賛:समर्थन:agree
+越:पार गर्नु:cross over
+路:बाटो:road
+辞:शब्द / राजीनामा:word / resign
+込:भरिनु / भीड:crowded / include
+迎:स्वागत गर्नु:welcome
+返:फिर्ता गर्नु:return
+迷:अलमलिनु:get lost
+追:पछ्याउनु:chase
+退:पछि हट्नु:retreat
+逃:भाग्नु:escape
+途:बाटो / बीचमा:route / midway
+速:छिटो:fast
+連:जोड्नु / लैजानु:connect / take along
+進:अघि बढ्नु:advance
+遅:ढिलो:late / slow
+遊:खेल्नु:play
+過:बित्नु / बढी:pass / excess
+達:पुग्नु / बहुवचन:reach / plural
+違:फरक / गलत:differ / wrong
+遠:टाढा:far
+適:उपयुक्त:suitable
+選:छान्नु:choose
+部:भाग / विभाग:part / department
+都:राजधानी / सहर:capital / metropolis
+配:बाँड्नु:distribute
+酒:रक्सी:alcohol
+閉:बन्द:close
+関:सम्बन्ध / ढोका:relation / gate
+降:झर्नु:descend / fall
+限:सीमा:limit
+除:हटाउनु:remove
+険:खतरनाक:steep / risky
+陽:घाम:sun
+際:बेला / किनारा:occasion / edge
+雑:मिश्रित:miscellaneous
+難:गाह्रो:difficult
+雪:हिउँ:snow
+静:शान्त:quiet
+非:होइन:not / un-
+面:अनुहार / सतह:face / surface
+靴:जुत्ता:shoes
+頂:टुप्पो / पाउनु (नम्र):top / receive (humble)
+頭:टाउको:head
+頼:भर पर्नु / अनुरोध:rely / request
+顔:अनुहार:face
+願:कामना:wish
+類:किसिम:kind / type
+飛:उड्नु:fly
+首:घाँटी:neck
+馬:घोडा:horse
+髪:कपाल:hair
+鳴:कराउनु / बज्नु:cry / ring
