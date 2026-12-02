@@ -260,12 +260,14 @@ function prep(it,mode){if(it.kind.length===1&&'jwchn'.indexOf(it.kind)>=0)return
   q.html=`<div class="qmid">${esc(it.q).replace(/【([^】]+)】/,'<u style="color:var(--pink);text-decoration-thickness:3px">$1</u>').replace('＿＿','<span style="color:var(--pink)">（　）</span>')}</div>`;q.ch=shuffle(it.c).map(c=>({key:c,html:esc(c)}));q.ans=it.c[0];q.say=it.q.replace('＿＿',it.c[0]);q.note=`<b>${esc(it.q.replace('＿＿',it.c[0]).replace(/[【】]/g,''))}</b><br>${para?'<b>'+esc(it.c[0])+'</b><br>':''}${NE(esc(it.ne),esc(it.en))}`}
  else if(it.kind==='l'){const LT={kadai:['課題理解','कार्य बुझाइ','Task'],point:['ポイント理解','मुख्य बुँदा','Key point'],gaiyo:['概要理解','सारांश','Summary'],sokuji:['即時応答','तुरुन्त जवाफ','Quick response'],hatsuwa:['発話表現','के भन्ने','What to say']}[it.t];q.jl=LT[0];q.listen=true;
   const audioCh=it.t==='sokuji'||it.t==='hatsuwa';q.lkey='L'+it.n;q.ans=it.c[0];
-  const order=shuffle(it.c.map((c,k)=>k));q.ch=order.map((k,j)=>({key:it.c[k],k,html:audioCh?`<b style="font-size:26px">${j+1}</b>`:esc(it.c[k])}));
+  const opts=it.c.map((c,k)=>({t:c,a:'L'+it.n+'c'+k,ok:k===0}));
+  if(audioCh){const pool=ITEMS.filter(x=>x.kind==='l'&&x.n!==it.n&&(x.t==='sokuji'||x.t==='hatsuwa'));while(opts.length<4&&pool.length){const o=pool.splice(Math.random()*pool.length|0,1)[0];const k=1+(Math.random()*(o.c.length-1)|0);if(!opts.some(x=>x.t===o.c[k]))opts.push({t:o.c[k],a:'L'+o.n+'c'+k,ok:false})}}
+  const order=shuffle(opts);q.ch=order.map((o,j)=>({key:o.t,html:audioCh?`<b style="font-size:26px">${j+1}</b>`:esc(o.t)}));
   q.type=T(audioCh?'きいて、いちばん いい へんじを えらんで ください':'はなしを きいて、こたえを えらんで ください',audioCh?'सुनेर सबैभन्दा उपयुक्त जवाफ छान्नुहोस्':'कुराकानी सुनेर उत्तर छान्नुहोस्',audioCh?'Listen and choose the best response':'Listen and choose the answer');
-  q.seq=audioCh?[q.lkey,...order.flatMap((k,j)=>['NUM'+(j+1),'L'+it.n+'c'+k])]:[q.lkey];
-  q.html=`<div style="display:flex;gap:12px;justify-content:center;align-items:center"><button class="speak" data-seq="1">▶</button>${audioCh?`<div style="display:grid;gap:6px">${order.map((k,j)=>`<button class="chip" data-one="L${it.n}c${k}">▶ ${j+1}</button>`).join('')}</div>`:''}</div><p class="note">${NE('बटन थिचेर जति पटक पनि सुन्न सकिन्छ','Tap to listen as many times as you like')}</p>`;
+  q.seq=audioCh?[q.lkey,...order.flatMap((o,j)=>['NUM'+(j+1),o.a])]:[q.lkey];
+  q.html=`<div style="display:flex;gap:12px;justify-content:center;align-items:center"><button class="speak" data-seq="1">▶</button>${audioCh?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${order.map((o,j)=>`<button class="chip" data-one="${o.a}">▶ ${j+1}</button>`).join('')}</div>`:''}</div><p class="note">${NE('बटन थिचेर जति पटक पनि सुन्न सकिन्छ','Tap to listen as many times as you like')}</p>`;
   q.autoSeq=true;const SP={N:'ナレーター',M:'おとこ',F:'おんな'};
-  q.note=`<div style="text-align:left;font-size:15px;line-height:1.7">${it.lines.filter(l=>l[0]!=='N'||it.lines.length<3).map(l=>`<div><b>${SP[l[0]]}</b>：${esc(l[1])}</div>`).join('')}${audioCh?`<div style="margin-top:6px">${order.map((k,j)=>`<div>${j+1}. ${esc(it.c[k])}${k===0?' ✅':''}</div>`).join('')}</div>`:''}</div><div class="tr ne">${esc(it.ne)}</div><div class="tr en">${esc(it.en)}</div>`}
+  q.note=`<div style="text-align:left;font-size:15px;line-height:1.7">${it.lines.filter(l=>l[0]!=='N'||it.lines.length<3).map(l=>`<div><b>${SP[l[0]]}</b>：${esc(l[1])}</div>`).join('')}${audioCh?`<div style="margin-top:6px">${order.map((o,j)=>`<div>${j+1}. ${esc(o.t)}${o.ok?' ✅':''}</div>`).join('')}</div>`:''}</div><div class="tr ne">${esc(it.ne)}</div><div class="tr en">${esc(it.en)}</div>`}
  else if(it.kind==='g'){q.jl='文法形式';q.type=T('（　）に はいるのは？','खाली ठाउँमा के आउँछ?','Fill in the blank');q.html=`<div class="qmid">${esc(it.q).replace('＿＿','<span style="color:var(--pink)">（　）</span>')}</div>`;q.ch=shuffle(it.c).map(c=>({key:c,html:esc(c)}));q.ans=it.c[0];q.say=it.q.replace('＿＿',it.c[0]);q.note=`<b>${esc(q.say)}</b><br>${NE(esc(it.ne),esc(it.en))}`}
  else if(it.kind==='o'&&it.t==='c'){q.jl='文の組み立て';q.type=T('ならべて ください','क्रम मिलाउनुहोस्','Put in order');q.order=true;q.pool=shuffle(it.parts.map((t,i)=>({t,i})));q.pick=[];q.say=it.parts.join('');
   q.html=`<div class="qbig" style="font-size:clamp(22px,6vw,30px)">${NE(esc(it.ne),esc(it.en))}</div>`;
@@ -274,7 +276,7 @@ function prep(it,mode){if(it.kind.length===1&&'jwchn'.indexOf(it.kind)>=0)return
   q.html=`<div class="slots"><span>${esc(it.pre)}</span>${sl}<span>${esc(it.post)}</span></div><p>${NE(esc(it.ne),esc(it.en))}</p><p class="note">${NE('खाली ठाउँका शब्दहरू (क्रम मिलाएर सोच्नुहोस्)','Words for the blanks (think about the order)')}: ${esc(it.parts.slice().sort().join(' / '))}</p>`;
   q.ch=shuffle(it.parts).map(c=>({key:c,html:esc(c)}));q.ans=it.parts[it.star];q.say=it.pre+it.parts.join('')+it.post;
   q.note=`<b>${esc(it.pre)} ${it.parts.map((x,i)=>i===it.star?`<span style="color:var(--pink)">${esc(x)}</span>`:esc(x)).join(' ')} ${esc(it.post)}</b><br>${NE(`★ = ${it.star+1} औं शब्द`,`★ = word no. ${it.star+1}`)}`}
- else{const t=Math.random()<.5?0:1;q.type=T('どっち？','कुन सुनियो?','Which did you hear?');q.html=`<button class="speak" data-say="${esc(it.a[t])}">▶</button><p class="ne mut">${esc(it.tip)}</p>`;q.ch=[0,1].map(i=>({key:it.a[i],html:esc(it.a[i])}));q.ans=it.a[t];q.auto=true;q.say=it.a[t];
+ else{const t=Math.random()<.5?0:1;q.type=T('どっち？','कुन सुनियो?','Which did you hear?');q.html=`<button class="speak" data-say="${esc(it.a[t])}">▶</button><p class="ne mut">${esc(it.tip)}</p>`;const ex4=shuffle(ITEMS.filter(x=>x.kind==='p'&&x!==it).flatMap(x=>x.a)).filter(w=>!it.a.includes(w)).slice(0,2);q.ch=shuffle([...it.a,...ex4]).map(w=>({key:w,html:esc(w)}));q.ans=it.a[t];q.auto=true;q.say=it.a[t];
   q.note=`<b>${esc(it.a[0])}</b> = ${NE(esc(it.m[0]),esc(it.me[0]))}<br><b>${esc(it.a[1])}</b> = ${NE(esc(it.m[1]),esc(it.me[1]))}`}
  return q}
 function pickItems(pool,n){const p=P(),t=NOW();return pool.map(x=>{const s=p.stats[x.id];const pr=!s?1:(s.d<=t?0:2+s.b*.3);return[pr+Math.random()*.9,x]}).sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])}
@@ -558,7 +560,7 @@ function vPass(){const p=P();const tier=Math.min(PASS_N,Math.floor((p.pxp||0)/PA
 const IMC={};function imgObj(c){if(!IMC[c]){const i=new Image();i.src=IMG(c);IMC[c]=i}return IMC[c]}
 function gShoot(){const p=P();const pool=ITEMS.filter(x=>x.kind==='v'&&x.lv>=p.sel&&x.lv<=Math.min(5,p.sel+1));let score=0,combo=0,time=45,target=null,hits=0,heads=0,tg=[],run=true,last=NOW();
  gameShell(T('ことばスナイパー','शब्द स्नाइपर','Word Sniper'),`<div class="card" style="text-align:center;margin-bottom:8px;padding:8px"><span class="mut" style="font-size:13px">${NE('यो अर्थको शब्द भएको ड्रोन खसाल्नुहोस्!','Shoot the drone with this meaning!')}</span><div id="tg" style="font-size:24px;font-weight:900;line-height:1.2"></div></div><div style="position:relative"><canvas id="sc" style="width:100%;height:min(62svh,560px);display:block;border-radius:20px;background:linear-gradient(#0f1a4a,#3b2a8a 60%,#ff7a59);touch-action:none"></canvas><div id="cmb" style="position:absolute;left:12px;top:8px;color:#fff;font-weight:900;font-size:22px;text-shadow:0 2px 0 #000"></div></div>`);
- const cv2=$('#sc'),g=cv2.getContext('2d');const dpr=Math.min(2,devicePixelRatio||1);let W=0,H=0;const fit=()=>{W=cv2.clientWidth;H=cv2.clientHeight;cv2.width=W*dpr;cv2.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)};fit();
+ const cv2=$('#sc'),g=cv2.getContext('2d');['touchstart','touchmove'].forEach(ev=>cv2.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));const dpr=Math.min(2,devicePixelRatio||1);let W=0,H=0;const fit=()=>{W=cv2.clientWidth;H=cv2.clientHeight;cv2.width=W*dpr;cv2.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)};fit();
  const stars=[...Array(40)].map(()=>[Math.random(),Math.random()*.6,Math.random()*1.5+.5]);const DR=['1f47e','1f916','1f47b','1f479','1f680'];
  const newT=()=>{target=pick(pool);$('#tg').innerHTML=NE(esc(target.ne),esc(target.en));if(!tg.some(t=>t.w.ka===target.ka))spawn(target)};
  const spawn=w=>{const r=Math.max(26,Math.min(38,W/12));const fromL=Math.random()<.5;tg.push({w,r,x:fromL?-r:W+r,y:r+20+Math.random()*(H*.62),vx:(fromL?1:-1)*(40+Math.random()*50+Math.min(score,600)/12),ph:Math.random()*6,img:pick(DR),hp:1})};
@@ -644,7 +646,8 @@ function prepK(it,mode){const q={it};
   q.ch=shuffle([v,...o]).map(meanChoice);q.ans=v.ne;q.say=v.ka;q.note=`<b style="font-size:22px">${esc(v.jp)}</b>（${esc(v.ka)}） = ${NE(esc(v.ne),esc(v.en))}`;return q}
  if(it.kind==='h'){const h=it.h;q.jl='同音異義語';q.type=T('ただしい かんじは どれ？','सही कान्जी कुन?','Which kanji is correct?');
   q.html=`<div class="qmid">${esc(it.s).replace(/【([^】]+)】/,'<u style="color:var(--pink);text-decoration-thickness:3px">$1</u>')}</div>`;
-  q.ch=shuffle(h[1].map(o=>({key:o[0],html:`<span style="font-size:28px">${esc(o[0])}</span>`})));q.ans=it.ans;
+  const hopts=h[1].map(o=>o[0]);const hpool=shuffle(HOMO.filter(x=>x!==h).flatMap(x=>x[1].map(o=>o[0])));for(const w of hpool.filter(w=>w.length===hopts[0].length).concat(hpool)){if(hopts.length>=4)break;if(!hopts.includes(w))hopts.push(w)}
+  q.ch=shuffle(hopts).map(w=>({key:w,html:`<span style="font-size:28px">${esc(w)}</span>`}));q.ans=it.ans;
   q.say=it.s;q.note=`<b>${esc(it.s.replace(/【[^】]+】/,it.ans))}</b>${h[1].map(o=>`<div><b>${esc(o[0])}</b>（${esc(h[0])}） = ${NE(esc(o[1]),esc(o[2]))}</div>`).join('')}`;return q}
  if(it.kind==='n'){const o=it.o;const subs=['mean','fill'];if(o[4])subs.push('nep');const sb=pick(subs);q.jl='オノマトペ';q.say=o[0];
   const others3=shuffle(ONO.filter(x=>x[0]!==o[0])).slice(0,3);
@@ -708,7 +711,8 @@ async function vWrite(arg){const p=P();await loadStrokes();if(route!=='write')re
   <p style="text-align:center" id="wmsg" class="mut">${NE('रातो थोप्लोबाट सुरु गरेर क्रमैसँग लेख्नुहोस्','Start at the red dot and follow the stroke order')} · ${si+1}/${paths.length}</p>
   <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn w" id="wguideb">${T('ガイド','गाइड','Guide')}</button><button class="btn w" id="wshow">▶ ${T('かきじゅん','क्रम','Order')}</button><button class="btn w" id="wskip">${T('スキップ','छोड्ने','Skip')}</button></div></div>`;
   $('#wx').onclick=()=>go('kanji');
-  const box=$('#wbox'),cv2=$('#wcv'),g=cv2.getContext('2d');const dpr=Math.min(2,devicePixelRatio||1);const sz=box.clientWidth;cv2.width=sz*dpr;cv2.height=sz*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  const box=$('#wbox'),cv2=$('#wcv'),g=cv2.getContext('2d');
+  ['touchstart','touchmove','touchend'].forEach(ev=>box.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));const dpr=Math.min(2,devicePixelRatio||1);const sz=box.clientWidth;cv2.width=sz*dpr;cv2.height=sz*dpr;g.setTransform(dpr,0,0,dpr,0,0);
   const tmp=document.createElementNS('http://www.w3.org/2000/svg','path');const samp=d=>{tmp.setAttribute('d',d);const svg=box.querySelector('svg');svg.appendChild(tmp);const L=tmp.getTotalLength();const pts=[];for(let i=0;i<=24;i++){const q=tmp.getPointAtLength(L*i/24);pts.push([q.x,q.y])}tmp.remove();return pts};
   const S=paths.map(samp);
   const setStart=()=>{const c=$('#wstart');if(si<S.length){c.setAttribute('cx',S[si][0][0]);c.setAttribute('cy',S[si][0][1])}else c.setAttribute('r',0);$('#wmsg').innerHTML=`${NE('रातो थोप्लोबाट सुरु गर्नुहोस्','Start at the red dot')} · ${Math.min(si+1,paths.length)}/${paths.length}`};setStart();

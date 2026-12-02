@@ -1,5 +1,5 @@
 // すべての教材から、まだ音声がないものの一覧を作る（app.js の kk() と同じ正規化）
-const D=require('../data.js');require('../data_n4.js');require('../data_n3.js');require('../data_n5.js');require('../data_n4b.js');require('../data_kanji.js');require('../data_kanji2.js');require('../data_more.js');
+const D=require('../data.js');require('../data_n4.js');require('../data_n3.js');require('../data_n5.js');require('../data_n4b.js');require('../data_kanji.js');require('../data_kanji2.js');require('../data_more.js');require('../data_n4c.js');
 const idx=require('../audio/index.json');
 const rd=s=>String(s).replace(/\{([^|}]+)\|([^}]+)\}/g,'$2');
 const kk=s=>rd(s).replace(/（[^）]*）/g,'').replace(/[\s　＿【】]/g,'').replace(/[「」]/g,'');
@@ -17,5 +17,5 @@ D.PARA.forEach(p=>s.add(kk(p[1])));D.CTX.forEach(c=>s.add(kk(c[1].replace('＿�
 const out={w:[...w].filter(k=>k&&!idx[k]),s:[...s].filter(k=>k&&!idx[k]),
  R:D.R.map((r,i)=>({k:'R'+i,t:kk(r[2])})).filter(x=>!idx[x.k]),
  L:D.L.map((l,i)=>({i,type:l[1],lines:l[2],ch:l[3]})).filter(x=>!idx['L'+x.i])};
-require('fs').writeFileSync('clips8.json',JSON.stringify(out));
+require('fs').writeFileSync('clips10.json',JSON.stringify(out));
 console.log('w',out.w.length,'s',out.s.length,'R',out.R.length,'L',out.L.length);
