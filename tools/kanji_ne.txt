@@ -1,0 +1,245 @@
+一:एक:one
+七:सात:seven
+万:दस हजार:ten thousand
+三:तीन:three
+上:माथि:up / above
+下:तल:down / below
+中:बीच / भित्र:middle / inside
+九:नौ:nine
+二:दुई:two
+五:पाँच:five
+人:मान्छे:person
+今:अहिले:now
+休:आराम:rest
+何:के:what
+先:अगाडि / पहिले:ahead / previous
+入:पस्नु:enter
+八:आठ:eight
+六:छ:six
+円:येन / गोलो:yen / circle
+出:निस्कनु:go out
+前:अगाडि:front / before
+北:उत्तर:north
+十:दस:ten
+千:हजार:thousand
+午:मध्याह्न:noon
+半:आधा:half
+南:दक्षिण:south
+友:साथी:friend
+右:दायाँ:right
+名:नाम:name
+四:चार:four
+国:देश:country
+土:माटो:soil / earth
+外:बाहिर:outside
+大:ठूलो:big
+天:आकाश:heaven / sky
+女:महिला:woman
+子:बच्चा:child
+学:सिक्नु:study / learning
+小:सानो:small
+山:पहाड:mountain
+川:नदी:river
+左:बायाँ:left
+年:वर्ष:year
+後:पछि:after / behind
+日:दिन / सूर्य:day / sun
+時:समय / बजे:time / o'clock
+書:लेख्नु:write
+月:महिना / चन्द्रमा:month / moon
+木:रूख:tree / wood
+本:किताब / मूल:book / origin
+来:आउनु:come
+東:पूर्व:east
+校:विद्यालय:school
+母:आमा:mother
+毎:हरेक:every
+気:मन / हावा:spirit / air
+水:पानी:water
+火:आगो:fire
+父:बुबा:father
+生:जीवन / जन्म:life / birth
+男:पुरुष:man
+白:सेतो:white
+百:सय:hundred
+聞:सुन्नु:hear / ask
+行:जानु:go
+西:पश्चिम:west
+見:हेर्नु:see
+話:कुरा:talk
+語:भाषा:language / word
+読:पढ्नु:read
+車:गाडी:car / vehicle
+金:सुन / पैसा:gold / money
+長:लामो / प्रमुख:long / chief
+間:बीच / अन्तराल:between / interval
+雨:वर्षा:rain
+電:बिजुली:electricity
+食:खानु:eat / food
+高:अग्लो / महँगो:high / expensive
+不:होइन (अ-):not / un-
+世:संसार / पुस्ता:world / generation
+主:मुख्य / मालिक:main / master
+事:कुरा / काम:thing / matter
+京:राजधानी:capital
+仕:सेवा गर्नु:serve
+代:युग / सट्टा:era / substitute
+以:देखि / द्वारा:from / by means of
+会:भेट्नु / सभा:meet / meeting
+住:बस्नु:live / dwell
+体:शरीर:body
+作:बनाउनु:make
+使:प्रयोग गर्नु:use
+借:सापट लिनु:borrow
+元:मूल / सुरु:origin
+兄:दाजु:older brother
+公:सार्वजनिक:public
+写:सार्नु / खिच्नु:copy / photograph
+冬:जाडो (ऋतु):winter
+切:काट्नु:cut
+別:अलग:separate
+力:बल:power
+勉:मेहनत:effort
+動:चल्नु:move
+医:चिकित्सा:medicine
+去:बित्नु:leave / past
+口:मुख:mouth
+古:पुरानो:old
+台:मञ्च / आधार:stand / platform
+同:उस्तै:same
+味:स्वाद:taste
+品:सामान:goods
+員:सदस्य:member
+問:प्रश्न:question
+図:चित्र / नक्सा:drawing / map
+地:जमिन:ground / land
+堂:हल:hall
+場:ठाउँ:place
+売:बेच्नु:sell
+夏:गर्मी (ऋतु):summer
+夕:साँझ:evening
+多:धेरै:many
+夜:रात:night
+妹:बहिनी:younger sister
+姉:दिदी:older sister
+始:सुरु गर्नु:begin
+字:अक्षर:letter / character
+安:सस्तो / ढुक्क:cheap / peaceful
+室:कोठा:room
+家:घर:house / family
+少:थोरै:few / little
+屋:पसल / घर:shop / house
+工:निर्माण / शिल्प:construction / craft
+帰:फर्कनु:return home
+広:फराकिलो:wide
+店:पसल:shop
+度:पटक / डिग्री:times / degree
+建:(भवन) बनाउनु:build
+弟:भाइ:younger brother
+強:बलियो:strong
+待:पर्खनु:wait
+心:मन:heart / mind
+思:सोच्नु:think
+急:हतार:hurry
+悪:नराम्रो:bad
+意:अर्थ / मन:meaning / mind
+手:हात:hand
+持:समात्नु:hold
+教:सिकाउनु:teach
+文:लेख / वाक्य:writing / sentence
+料:शुल्क / सामग्री:fee / material
+新:नयाँ:new
+方:दिशा / तरिका:direction / way
+旅:यात्रा:travel
+族:परिवार / जाति:family / tribe
+早:चाँडो:early
+明:उज्यालो:bright
+映:देखाउनु (पर्दामा):project / reflect
+春:वसन्त:spring
+昼:दिउँसो:daytime
+曜:हप्ताको बार:day of the week
+有:हुनु (छ):have / exist
+服:लुगा:clothes
+朝:बिहान:morning
+業:काम / उद्योग:business / industry
+楽:रमाइलो / सङ्गीत:fun / music
+歌:गीत:song
+止:रोकिनु:stop
+正:सही:correct
+歩:हिँड्नु:walk
+死:मृत्यु:death
+注:ध्यान / खन्याउनु:attention / pour
+洋:पश्चिमी / महासागर:Western / ocean
+海:समुद्र:sea
+漢:चिनियाँ:Chinese (Han)
+牛:गाई:cow
+物:वस्तु:thing
+特:विशेष:special
+犬:कुकुर:dog
+理:कारण / तर्क:reason / logic
+用:प्रयोग / काम:use / errand
+田:धानखेत:rice field
+町:सहर:town
+画:चित्र:picture
+界:संसार / सीमा:world / boundary
+病:रोग:illness
+発:निस्कनु / प्रस्थान:depart / emit
+目:आँखा:eye
+真:साँचो:true
+着:पुग्नु / लगाउनु:arrive / wear
+知:जान्नु:know
+研:तिखार्नु / अनुसन्धान:polish / research
+社:कम्पनी / समाज:company / society
+私:म:I / private
+秋:शरद् (ऋतु):autumn
+究:अनुसन्धान:research
+空:आकाश / खाली:sky / empty
+立:उभिनु:stand
+答:उत्तर:answer
+紙:कागज:paper
+終:सकिनु:end
+習:सिक्नु:learn
+考:सोच्नु:consider
+者:व्यक्ति:person
+肉:मासु:meat
+自:आफू:self
+色:रङ:color
+花:फूल:flower
+英:अंग्रेजी:English
+茶:चिया:tea
+親:आमाबुबा / नजिकको:parent / intimate
+言:भन्नु:say
+計:नाप्नु / योजना:measure / plan
+試:परीक्षण:test / try
+買:किन्नु:buy
+貸:सापट दिनु:lend
+質:गुण / प्रश्न:quality / question
+赤:रातो:red
+走:दौडनु:run
+起:उठ्नु:get up
+足:खुट्टा / पुग्नु:foot / enough
+転:घुम्नु / लड्नु:turn / roll
+近:नजिक:near
+送:पठाउनु:send
+通:पार गर्नु / आवतजावत:pass / commute
+週:हप्ता:week
+運:बोक्नु / भाग्य:carry / luck
+道:बाटो:road
+重:गह्रौं:heavy
+野:मैदान:field
+銀:चाँदी:silver
+開:खोल्नु:open
+院:संस्था:institution
+集:जम्मा गर्नु:gather
+青:नीलो:blue
+音:आवाज:sound
+題:शीर्षक / विषय:title / topic
+風:हावा:wind
+飯:भात:rice / meal
+飲:पिउनु:drink
+館:भवन:building
+駅:स्टेसन:station
+験:परीक्षा:test
+魚:माछा:fish
+鳥:चरा:bird
+黒:कालो:black

@@ -26,3 +26,5 @@ GitHub Pages などで公開し、スマホのブラウザで開いて「ホー�
 - 音声: VOICEVOX:ずんだもん
 - 画像: Microsoft Fluent Emoji（MIT License）
 - フォント: M PLUS Rounded 1c / Mukta（SIL OFL）
+- 漢字の書き順: KanjiVG（© Ulrich Apel, CC BY-SA 3.0）
+- 漢字の読み・熟語: KANJIDIC2 / JMdict（EDRDG, CC BY-SA 4.0）
