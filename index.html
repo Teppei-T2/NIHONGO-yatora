@@ -89,6 +89,8 @@ svg text{paint-order:stroke;stroke:rgba(30,20,70,.75);stroke-width:5px;fill:#fff
 .mode b{font-size:22px;display:block;line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.18);position:relative}
 .mode .sub{color:rgba(255,255,255,.95);position:relative}
 .mode em{position:absolute;left:10px;top:10px;font-style:normal;background:#fff;color:var(--red);border-radius:99px;padding:0 8px;font-size:13px;font-weight:900;animation:pulse 1s infinite}
+@keyframes glow{50%{box-shadow:0 6px 0 var(--yelD),0 0 26px 6px rgba(255,214,46,.85)}}
+.glow{animation:glow 1.2s infinite}
 @keyframes pulse{50%{transform:scale(1.12)}}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
 @media(max-width:640px){.row2{grid-template-columns:minmax(0,1fr)}}

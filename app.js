@@ -10,7 +10,7 @@ const pick=a=>a[Math.random()*a.length|0];
 const rd=s=>String(s).replace(/\{([^|}]+)\|([^}]+)\}/g,'$2');
 const plain=s=>String(s).replace(/\{([^|}]+)\|([^}]+)\}/g,'$1');
 const rb=s=>esc(s).replace(/\{([^|}]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
-const kk=s=>rd(s).replace(/（[^）]*）/g,'').replace(/[\s　＿]/g,'').replace(/[「」]/g,'');
+const kk=s=>rd(s).replace(/（[^）]*）/g,'').replace(/[\s　＿【】]/g,'').replace(/[「」]/g,'');
 const IMG=c=>'img/'+c+'.webp';
 const im=(c,cls)=>`<img src="${IMG(c)}" alt="" class="${cls||'em'}">`;
 const NE=(ne,en)=>`<span class="ne">${ne}</span><span class="sep"> · </span><span class="en">${en}</span>`;
@@ -23,8 +23,11 @@ D.V.forEach((v,i)=>ITEMS.push({id:'v'+i,kind:'v',jp:v[0],ka:v[1],ne:v[2],en:v[3]
 D.K.forEach((v,i)=>ITEMS.push({id:'k'+i,kind:'k',jp:v[0],ka:v[1],ne:v[2],en:v[3],lv:v[4]}));
 D.G.forEach((v,i)=>ITEMS.push({id:'g'+i,kind:'g',lv:v[0],q:v[1],c:v[2],ne:v[3],en:v[4]}));
 D.O.forEach((v,i)=>ITEMS.push(v[1]==='c'?{id:'o'+i,kind:'o',t:'c',lv:v[0],ne:v[2],en:v[3],parts:v[4],gl:v[5]}:{id:'o'+i,kind:'o',t:'s',lv:v[0],ne:v[2],en:v[3],pre:v[4],parts:v[5],post:v[6],star:v[7]}));
+(D.PARA||[]).forEach((v,i)=>ITEMS.push({id:'xp'+i,kind:'x',sub:'para',lv:v[0],q:v[1],c:v[2],ne:v[3],en:v[4]}));
+(D.CTX||[]).forEach((v,i)=>ITEMS.push({id:'xc'+i,kind:'x',sub:'ctx',lv:v[0],q:v[1],c:v[2],ne:v[3],en:v[4]}));
+(D.L||[]).forEach((v,i)=>ITEMS.push({id:'l'+i,kind:'l',n:i,lv:v[0],t:v[1],lines:v[2],c:v[3],ne:v[4],en:v[5]}));
 D.PR.forEach((v,i)=>ITEMS.push({id:'p'+i,kind:'p',lv:5,a:[v[0],v[1]],m:[v[2],v[3]],me:[v[4],v[5]],tip:v[6]}));
-const KIND_NAME={v:['ことば','शब्द','Vocabulary'],k:['かんじ','कान्जी','Kanji'],g:['ぶんぽう','व्याकरण','Grammar'],o:['ならべる','वाक्य क्रम','Word order'],p:['ききわけ','सुन्ने','Listening'],r:['どっかい','पढाइ','Reading']};
+const KIND_NAME={v:['ことば','शब्द','Vocabulary'],k:['かんじ','कान्जी','Kanji'],g:['ぶんぽう','व्याकरण','Grammar'],o:['ならべる','वाक्य क्रम','Word order'],p:['ききわけ','उच्चारण भेद','Sound pairs'],x:['いいかえ・ぶんみゃく','अर्थ / सन्दर्भ','Paraphrase / context'],l:['ちょうかい','सुनाइ (JLPT)','Listening (JLPT)'],r:['どっかい','पढाइ','Reading']};
 
 /* ---------- storage ---------- */
 const KEY='nihongo-yatra-v1';
@@ -49,6 +52,9 @@ function loadIdx(){if(!AIDXp)AIDXp=fetch('audio/index.json').then(r=>r.json()).t
 function loadBuf(f){if(!BUFp[f])BUFp[f]=fetch('audio/'+f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac().decodeAudioData(b,ok,ng))).then(b=>BUF[f]=b).catch(()=>null);return BUFp[f]}
 async function playKey(key,vol){const c=ac();if(!c)return false;await loadIdx();const e=AIDX&&AIDX[key];if(!e)return false;const b=await loadBuf(e[0]);if(!b)return false;
   try{if(curSrc)curSrc.stop()}catch(x){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=vol||1;s.buffer=b;s.connect(g);g.connect(c.destination);s.start(0,e[1],e[2]+.05);curSrc=s;return true}
+let SEQ=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function playSeq(keys){const my=++SEQ;for(const k of keys){if(my!==SEQ)return;await loadIdx();const e=AIDX&&AIDX[k];if(!e)continue;await playKey(k);await sleep(e[2]*1000+350)}}
+function stopAudio(){SEQ++;try{if(curSrc)curSrc.stop()}catch(e){}}
 function ttsFallback(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 async function say(text){const ok=await playKey(kk(text));if(!ok)ttsFallback(rd(text))}
 function voice(cat){if(!DB.voice)return;const l=D.VOICE[cat];if(l)playKey(kk(pick(l)),.95)}
@@ -109,7 +115,7 @@ const lvOf=xp=>Math.floor(Math.sqrt(xp/40))+1;const lvXp=l=>40*(l-1)*(l-1);
 function streakNow(p){const t=NOW();return(p.lastDay===dk(t)||p.lastDay===dk(t-DAY))?p.streak:0}
 function addXp(p,x){const t=NOW(),today=dk(t);if(p.todayDay!==today){p.todayDay=today;p.todayXp=0}
   if(p.lastDay!==today){if(p.lastDay===dk(t-DAY))p.streak++;else if(p.freeze>0&&p.lastDay===dk(t-2*DAY)){p.freeze--;p.streak++}else p.streak=1;p.lastDay=today}
-  const L0=lvOf(p.xp);p.xp+=x;p.todayXp+=x;rollWeek(p);p.weekXp+=x;const lg=p.log[today]||(p.log[today]={xp:0,ok:0,ng:0,sec:0});lg.xp+=x;return lvOf(p.xp)>L0}
+  const L0=lvOf(p.xp);ensureSeason(p);p.xp+=x;p.pxp=(p.pxp||0)+x;p.todayXp+=x;rollWeek(p);p.weekXp+=x;const lg=p.log[today]||(p.log[today]={xp:0,ok:0,ng:0,sec:0});lg.xp+=x;return lvOf(p.xp)>L0}
 function logAns(p,kind,ok){const t=dk(NOW());const lg=p.log[t]||(p.log[t]={xp:0,ok:0,ng:0,sec:0});ok?lg.ok++:lg.ng++;const ty=p.typ[kind]||(p.typ[kind]=[0,0]);ty[ok?0:1]++}
 const GOAL=100;
 const BADGES=[['first','1f3c5','はじめの いっぽ','पहिलो कदम','First step',p=>p.sessions>=1],['c10','1f525','10コンボ','लगातार १०','10 combo',p=>p.best>=10],['c20','1f4ab','20コンボ','लगातार २०','20 combo',p=>p.best>=20],['s3','1f4c5','3にち れんぞく','३ दिन लगातार','3-day streak',p=>p.streak>=3],['s7','1f525','7にち れんぞく','७ दिन लगातार','7-day streak',p=>p.streak>=7],['s30','1f451','30にち れんぞく','३० दिन लगातार','30-day streak',p=>p.streak>=30],['xp1k','1f4af','1000 XP','१००० XP','1000 XP',p=>p.xp>=1000],['xp5k','1f48e','5000 XP','५००० XP','5000 XP',p=>p.xp>=5000],['boss','1f479','ボス げきは','बोस जित','Boss defeated',p=>p.boss>=1],['read','1f4d6','どくしょか','पाठक','Reader',p=>Object.keys(p.readDone).length>=3],['dex','1f3b0','コレクター','सङ्कलक','Collector',p=>Object.keys(p.coll).length>=10],
@@ -136,10 +142,10 @@ function renderNav(){$('#nav').innerHTML=NAV.map(n=>`<button data-r="${n[0]}" cl
 $('#nav').onclick=e=>{const b=e.target.closest('[data-r]');if(b){sfx.tap();go(b.dataset.r)}};
 function go(r,arg){route=r;$('#quiz').hidden=true;$('#view').hidden=false;const p=P();if(!p&&r!=='prof'){route='prof'}
   $('#nav').hidden=route==='prof';renderNav();window.scrollTo(0,0);
-  ({prof:vProf,home:vHome,dict:vDict,gd:vGd,read:vRead,reader:vReader,game:vGame,dex:vDex,rec:vRec,res:vRes})[route](arg)}
+  ({rankres:vRankRes,pass:vPass,prof:vProf,home:vHome,dict:vDict,gd:vGd,read:vRead,reader:vReader,game:vGame,dex:vDex,rec:vRec,res:vRes})[route](arg)}
 function topbar(p){const st=streakNow(p);const L=lvOf(p.xp);
-  return `<div class="topbar"><button class="av" id="tav" style="cursor:pointer;border:3px solid #fff">${p.avatar?im(p.avatar,''):esc(p.name.slice(0,1))}</button>
-  <div class="grow" style="min-width:110px"><b>${esc(p.name)}</b> <span class="mut">Lv.${L}</span><div class="xpbar"><b style="width:${(p.xp-lvXp(L))/(lvXp(L+1)-lvXp(L))*100}%"></b></div></div>
+  return `<div class="topbar"><button class="av${tierIdx(p.rp||0)>=6?' legend':''}" id="tav" style="cursor:pointer;border:4px solid ${tierOf(p.rp||0).c};box-shadow:0 0 0 3px #fff,0 0 14px ${tierOf(p.rp||0).c}">${p.avatar?im(p.avatar,''):esc(p.name.slice(0,1))}</button>
+  <div class="grow" style="min-width:110px"><b>${esc(p.name)}</b> <span class="mut">Lv.${L}</span>${p.title?` <span style="font-size:12px;font-weight:900;color:#fff;background:linear-gradient(90deg,#8f5bff,#ff5fa8);border-radius:8px;padding:1px 6px">${esc(TITLES[p.title][0])}</span>`:''}<div class="xpbar"><b style="width:${(p.xp-lvXp(L))/(lvXp(L+1)-lvXp(L))*100}%"></b></div></div>
   <span class="pill">${im('1f525',st?'flame':'')}${st}</span><span class="pill" id="coinpill">${im('1fa99','')}${p.coins}</span><span class="pill">${im('1f39f','')}${p.tickets}</span>
   <button class="pill" id="langb" aria-label="language">${DB.lang==='both'?'ने+EN':DB.lang==='ne'?'नेपाली':'EN'}</button></div>`}
 function bindTop(){const l=$('#langb');if(l)l.onclick=()=>{DB.lang=DB.lang==='both'?'ne':DB.lang==='ne'?'en':'both';save();applyLang();go(route)};const a=$('#tav');if(a)a.onclick=()=>go('dex')}
@@ -157,15 +163,12 @@ function vProf(){$('#view').innerHTML=`<div class="wrap"><div class="masc-row">$
  <div class="gl" id="plist">${DB.profiles.map(p=>`<button class="gi" data-id="${esc(p.id)}"><span class="av">${p.avatar?im(p.avatar,''):esc(p.name.slice(0,1))}</span><span><b>${esc(p.name)}</b><br><span class="mut">Lv.${lvOf(p.xp)} · N${p.sel} · ${p.xp} XP</span></span></button>`).join('')}</div>
  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">${T('あたらしく はじめる','नयाँ सुरु','Start new')}</h2>
  <form id="newf"><label for="nm">${T('なまえ','नाम','Name')}</label><input class="input" id="nm" maxlength="16" autocomplete="off" placeholder="Ram / ラム">
- <label>${T('どこから？','कहाँबाट सुरु?','Where to start?')}</label><div class="lvtabs" id="starts">${LV.map(l=>`<button type="button" class="lvt${startSel==l?' on':''}" data-s="${l}"><b>N${l}</b></button>`).join('')}</div>
- <button type="button" class="btn y full" data-s="t" id="tbtn">${T('テストで きめる','जाँच गरेर निर्णय','Decide by placement test')}</button>
- <p style="margin-top:16px"><button class="btn g full">${T('スタート！','सुरु गरौं!','Start!')}</button></p></form></div>
+ <p class="note" style="margin-top:8px">${NE('सुरुमा जापानी तह जाँच हुन्छ (२–५ मिनेट)। नतिजाअनुसार खेल्न मिल्ने तह खुल्छ।','First, a short level test (2–5 min) decides which levels you can play.')}</p>
+ <p style="margin-top:12px"><button class="btn g full">${im('1f3af','')} ${T('レベルテスト スタート！','तह जाँच सुरु!','Start level test!')}</button></p><p><button type="button" class="btn w full" id="skipt">${T('テストなしで N5から','जाँच बिना N5 बाट','Skip test, start at N5')}</button></p></form></div>
  <details class="card" style="margin-top:14px"><summary>${T('データを うつす','अर्को फोनबाट डाटा','Import data')}</summary><textarea class="input" id="impt" rows="3"></textarea><p><button class="btn" id="impb" type="button">${T('よみこむ','ल्याउनुहोस्','Import')}</button> <span id="impm" class="mut"></span></p></details></div>`;
  $('#plist').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;DB.cur=b.dataset.id;save();enterHome()};
- $('#starts').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;startSel=b.dataset.s;[...$('#starts').children].forEach(x=>x.classList.toggle('on',x===b))};
- $('#tbtn').onclick=()=>{startSel='t';$('#newf').requestSubmit?$('#newf').requestSubmit():$('#newf').dispatchEvent(new Event('submit'))};
- $('#newf').onsubmit=e=>{e.preventDefault();const n=$('#nm').value.trim();if(!n){$('#nm').focus();$('#nm').placeholder='なまえ / नाम / name';startSel=startSel==='t'?'5':startSel;return}
-  const p=newProfile(n,startSel==='t'?5:+startSel);DB.profiles.push(p);DB.cur=p.id;save();if(startSel==='t'){startSel='5';startQuiz('place')}else enterHome()};
+ const mk=test=>{const n=$('#nm').value.trim();if(!n){$('#nm').focus();$('#nm').placeholder='なまえ / नाम / name';return}const p=newProfile(n,5);if(!test)p.placed=1;DB.profiles.push(p);DB.cur=p.id;save();if(test)startQuiz('place');else enterHome()};
+ $('#newf').onsubmit=e=>{e.preventDefault();mk(true)};$('#skipt').onclick=()=>mk(false);
  $('#impb').onclick=()=>{try{const p=JSON.parse(decodeURIComponent(escape(atob($('#impt').value.trim()))));if(!p||!p.stats||!p.name)throw 0;if(DB.profiles.some(x=>x.id===p.id))p.id='u'+NOW().toString(36);DB.profiles.push(norm(p));DB.cur=p.id;save();enterHome()}catch(e){$('#impm').textContent='コードが ちがいます / कोड मिलेन / Invalid code'}}}
 
 /* ---------- login bonus ---------- */
@@ -177,7 +180,7 @@ function enterHome(){go('home');const p=P();const t=dk(NOW());const lw=rollWeek(
     <p style="font-size:26px;font-weight:900">${r==='t'?im('1f39f')+' ガチャけん ×1':im('1fa99')+' +'+r}</p><button class="btn g full" id="okb">${T('うけとる','लिनुहोस्','Collect')}</button></div>`);
     setTimeout(()=>{voice('login');sfx.win();confetti(80)},150);
     o.querySelector('#okb').onclick=e=>{const[x,y]=ctr(e.target);burst(x,y,40);sfx.coin();o.remove();go('home');if(lw)leagueMsg(lw)}}
-  else if(lw)leagueMsg(lw)}
+  else if(lw)leagueMsg(lw);if(p.lastSeasonMsg){const m=p.lastSeasonMsg;p.lastSeasonMsg=null;save();setTimeout(()=>{toast(`NEW SEASON! ${m[0]} ${NE('इनाम','reward')} +${m[1]}`,'1f3c6');confetti(150);sfx.lvup()},800)}}
 function leagueMsg(lw){const p=P();const t=TIERS[p.league];toast(lw[0]==='up'?`${t[0]}リーグに しょうかく！ +200 <span class="sub">${NE('लिग माथि!','Promoted!')}</span>`:lw[0]==='down'?`リーグ ダウン… <span class="sub">${NE('फेरि माथि जाऔं!','Climb back up!')}</span>`:`せんしゅう ${lw[1]}い`,'1f3c6')}
 
 /* ---------- home ---------- */
@@ -185,7 +188,7 @@ function vHome(){const p=P();if(!p)return go('prof');if(!unlocked(p,p.sel))p.sel
  const due=ITEMS.filter(x=>x.lv===p.sel&&p.stats[x.id]&&p.stats[x.id].d<=NOW()).length;
  const weak=ITEMS.filter(x=>p.stats[x.id]&&p.stats[x.id].w>0&&p.stats[x.id].b<3).length;
  const L=pick(MASC_LINES);const g=Math.min(1,(p.todayDay===dk(NOW())?p.todayXp:0)/GOAL);
- const M=[['vocab','1f9e0','ことば','शब्द','Vocabulary','#2f6bff','#1b45c4',due],['kanji','1f4dd','かんじ','कान्जी','Kanji','#ff4757','#c22a37'],['grammar','1f9e9','ぶんぽう','व्याकरण','Grammar','#1fc46b','#0f8a48'],['order','1f3af','ならべる','वाक्य क्रम','Word order','#8f5bff','#5f33c9'],['listen','1f442','きく','सुन्ने','Listening','#ff8a1f','#c45f00'],['review','1f4aa','にがて','कमजोर ठाउँ','Weak points','#ff5fa8','#c8337c',weak],['boss','1f479','ボスせん','बोस ×2 XP','Boss ×2 XP','#22184a','#000'],['read','1f4d6','どっかい','लामो पाठ','Reading','#00a6b8','#007a88']];
+ const M=[['vocab','1f9e0','ことば','शब्द','Vocabulary','#2f6bff','#1b45c4',due],['kanji','1f4dd','かんじ','कान्जी','Kanji','#ff4757','#c22a37'],['grammar','1f9e9','ぶんぽう','व्याकरण','Grammar','#1fc46b','#0f8a48'],['order','1f3af','ならべる','वाक्य क्रम','Word order','#8f5bff','#5f33c9'],['chokai','1f3a7','ちょうかい','सुनाइ (JLPT)','Listening (JLPT)','#ff8a1f','#c45f00'],['listen','1f442','ききわけ','उच्चारण भेद','Sound drills','#00a6b8','#007a88'],['review','1f4aa','にがて','कमजोर ठाउँ','Weak points','#ff5fa8','#c8337c',weak],['boss','1f479','ボスせん','बोस ×2 XP','Boss ×2 XP','#22184a','#000'],['read','1f4d6','どっかい','लामो पाठ','Reading','#3d4fd6','#2a37a0']];
  const riv=rivals(p,p.week||weekKey(NOW())).concat([{n:'me',xp:p.weekXp}]).sort((a,b)=>b.xp-a.xp);const myR=riv.findIndex(x=>x.n==='me');const tier=TIERS[p.league];
  const show=riv.map((r,i)=>[r,i]).filter(([r,i])=>i<3||Math.abs(i-myR)<=1);
  $('#view').innerHTML=`<div class="wrap">${topbar(p)}
@@ -193,7 +196,10 @@ function vHome(){const p=P();if(!p)return go('prof');if(!unlocked(p,p.sel))p.sel
  <div class="masc-row">${masc('n')}<div class="bubble">${T(L[0],L[1],L[2])}</div></div>
  <div class="fig" id="mtn" role="img" aria-label="map"></div>
  <div class="lvtabs" id="lvtabs">${LV.map(l=>{const u=unlocked(p,l),m=Math.round(mastery(p,l)*100);return`<button class="lvt${p.sel===l?' on':''}" data-l="${l}" ${u?'':'disabled'}><b>N${l}</b><small>${u?m+'%':'🔒'}</small></button>`}).join('')}</div>
+ ${rankHero(p)}
  <div class="modes" id="modes">${M.map(m=>`<button class="mode" data-m="${m[0]}" style="background:linear-gradient(160deg,${m[5]},${m[6]});box-shadow:0 6px 0 ${m[6]}">${im(m[1],'')}${m[7]?`<em>${m[7]}</em>`:''}<b>${m[2]}</b><span class="sub">${NE(m[3],m[4])}</span></button>`).join('')}</div>
+ ${passCard(p)}
+ <div class="card" id="realboard" hidden style="margin-top:14px"></div>
  <div class="row2"><div class="card"><h2 style="margin:0 0 6px">${im('1f3af')} ${T('きょうの ミッション','आजको मिसन','Daily missions')}</h2>
   ${ms.list.map((m,i)=>{const d=MPOOL[m.i];return`<div class="mis">${im(d[6],'')}<div><b>${d[2]}</b><span class="sub">${NE(d[3],d[4])}</span><div class="minibar"><b style="width:${m.prog/d[1]*100}%"></b></div></div>${m.claimed?'<span class="mut">✔</span>':m.done?`<button class="btn y" data-claim="${i}" style="min-height:40px;padding:6px 10px;animation:pulse 1s infinite">${im('1fa99')}${d[5]}</button>`:`<span class="mut">${m.prog}/${d[1]}</span>`}</div>`}).join('')}</div>
   <div class="card"><h2 style="margin:0 0 6px">${im('1f3c6')} <span style="color:${tier[3]}">${tier[0]}</span> ${T('リーグ','लिग','League')}</h2><p class="note">${NE('हप्ताको XP · माथिका ३ जना माथिल्लो लिगमा (CPU प्रतिद्वन्द्वी)','Weekly XP · Top 3 promote (CPU rivals)')}</p>
@@ -203,7 +209,7 @@ function vHome(){const p=P();if(!p)return go('prof');if(!unlocked(p,p.sel))p.sel
  <h2>${im('1f1f3-1f1f5')} ${T('ネパール人のための ポイント','नेपालीका लागि विशेष','Tips for Nepali speakers')}</h2>
  <div class="gl">${TIPS.map(t=>`<div class="card"><b style="font-size:18px">${t[0]}</b><p class="ne">${t[1]}</p><p class="en mut">${t[2]}</p></div>`).join('')}</div>
  <details class="card" style="margin-top:12px"><summary>${T('ひらがな ＋ देवनागरी','हिरागाना तालिका','Hiragana chart')}</summary><div class="kana" id="kana">${D.KANA.map(k=>`<button data-k="${k[0]}"><b>${k[0]}</b><small>${k[1]} · ${k[2]}</small></button>`).join('')}</div></details></div>`;
- bindTop();drawMtn();
+ bindTop();drawMtn();renderBoard();const rk=$('#rankgo');if(rk)rk.onclick=()=>{sfx.tap();startQuiz('ranked')};const pc=$('#passgo');if(pc)pc.onclick=()=>go('pass');
  $('#lvtabs').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;p.sel=+b.dataset.l;save();sfx.tap();go('home')};
  $('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;sfx.tap();if(b.dataset.m==='read')go('read');else startQuiz(b.dataset.m)};
  $('#kana').onclick=e=>{const b=e.target.closest('[data-k]');if(b)say(b.dataset.k)};
@@ -241,18 +247,30 @@ let Q=null;
 function others(kind,lv,field,not,n){const pool=ITEMS.filter(x=>x.kind===kind&&x[field]!==not);const out=[];for(const x of shuffle(pool.filter(x=>x.lv===lv)).concat(shuffle(pool.filter(x=>x.lv!==lv)))){if(!out.some(o=>o[field]===x[field]))out.push(x);if(out.length>=n)break}return out}
 function meanChoice(x){return{key:x.ne,html:`<span class="ne">${esc(x.ne)}</span><span class="en">${esc(x.en)}</span>`}}
 function prep(it,mode){const q={it};
- if(it.kind==='v'){const subs=['j2n','n2j','lis'];const sb=mode==='listen'?'lis':mode==='place'?'j2n':pick(subs);const lab=it.jp===it.ka?it.ka:`${it.jp}（${it.ka}）`;q.say=it.ka;q.note=`<b>${esc(lab)}</b> = ${NE(esc(it.ne),esc(it.en))}`;
+ if(it.kind==='v'){const subs=['j2n','n2j','lis','spell'];if(it.jp!==it.ka)subs.push('hyoki','hyoki');const sb=mode==='listen'?pick(['lis','spell']):mode==='place'?'j2n':pick(subs);const lab=it.jp===it.ka?it.ka:`${it.jp}（${it.ka}）`;q.say=it.ka;q.note=`<b>${esc(lab)}</b> = ${NE(esc(it.ne),esc(it.en))}`;
   if(sb==='j2n'){q.type=T('いみは？','अर्थ के हो?','What does it mean?');q.html=`<div class="qbig">${esc(it.jp)}</div>${it.jp!==it.ka?`<div class="mut" style="font-size:20px">${esc(it.ka)}</div>`:''}`;q.ch=shuffle([it,...others('v',it.lv,'ne',it.ne,3)]).map(meanChoice);q.ans=it.ne}
   else if(sb==='n2j'){q.type=T('にほんごで？','जापानीमा?','In Japanese?');q.html=`<div class="qbig" style="font-size:clamp(28px,8vw,44px)">${NE(esc(it.ne),esc(it.en))}</div>`;q.ch=shuffle([it,...others('v',it.lv,'ka',it.ka,3)]).map(x=>({key:x.ka,html:esc(x.ka)}));q.ans=it.ka}
+  else if(sb==='hyoki'){q.jl='表記';q.type=T('かんじで かくと？','कान्जीमा कसरी लेख्ने?','How is it written in kanji?');q.html=`<div class="qbig">${esc(it.ka)}</div><div class="mut">${NE(esc(it.ne),esc(it.en))}</div>`;q.ch=shuffle([it,...others('v',it.lv,'jp',it.jp,3).filter(x=>x.jp!==x.ka).concat(others('v',it.lv,'jp',it.jp,6)).filter((x,i,a)=>a.findIndex(y=>y.jp===x.jp)===i).slice(0,3)]).map(x=>({key:x.jp,html:esc(x.jp)}));q.ans=it.jp}
+  else if(sb==='spell'){q.jl='ききとり';q.type=T('きいて かなを ならべる','सुनेर अक्षर मिलाउनुहोस्','Listen and spell');q.html=`<button class="speak" data-say="${esc(it.ka)}">▶</button><div class="mut" style="margin-top:8px">${NE(esc(it.ne),esc(it.en))}</div>`;q.order=true;q.spell=it.ka;const ch=[...it.ka];const extra=shuffle(D.KANA.map(k=>k[0]).filter(k=>!ch.includes(k))).slice(0,ch.length>4?2:3);q.pool=shuffle(ch.concat(extra).map((t,i)=>({t,i})));q.need=ch.length;q.pick=[];q.auto=true}
   else{q.type=T('きいて えらぶ','सुनेर छान्नुहोस्','Listen and choose');q.html=`<button class="speak" data-say="${esc(it.ka)}">▶</button>`;q.ch=shuffle([it,...others('v',it.lv,'ka',it.ka,3)]).map(x=>({key:x.ka,html:esc(x.ka)}));q.ans=it.ka;q.auto=true}}
  else if(it.kind==='k'){q.say=it.ka;q.note=`<b>${esc(it.jp)}（${esc(it.ka)}）</b> = ${NE(esc(it.ne),esc(it.en))}`;
-  if(Math.random()<.6){q.type=T('よみかたは？','कसरी पढ्ने?','How do you read it?');q.html=`<div class="qbig">${esc(it.jp)}</div>`;q.ch=shuffle([it,...others('k',it.lv,'ka',it.ka,3)]).map(x=>({key:x.ka,html:esc(x.ka)}));q.ans=it.ka}
+  if(Math.random()<.6){q.jl='漢字読み';q.type=T('よみかたは？','कसरी पढ्ने?','How do you read it?');q.html=`<div class="qbig">${esc(it.jp)}</div>`;q.ch=shuffle([it,...others('k',it.lv,'ka',it.ka,3)]).map(x=>({key:x.ka,html:esc(x.ka)}));q.ans=it.ka}
   else{q.type=T('いみは？','अर्थ के हो?','What does it mean?');q.html=`<div class="qbig">${esc(it.jp)}</div>`;q.ch=shuffle([it,...others('k',it.lv,'ne',it.ne,3)]).map(meanChoice);q.ans=it.ne}}
- else if(it.kind==='g'){q.type=T('（　）に はいるのは？','खाली ठाउँमा के आउँछ?','Fill in the blank');q.html=`<div class="qmid">${esc(it.q).replace('＿＿','<span style="color:var(--pink)">（　）</span>')}</div>`;q.ch=shuffle(it.c).map(c=>({key:c,html:esc(c)}));q.ans=it.c[0];q.say=it.q.replace('＿＿',it.c[0]);q.note=`<b>${esc(q.say)}</b><br>${NE(esc(it.ne),esc(it.en))}`}
- else if(it.kind==='o'&&it.t==='c'){q.type=T('ならべて ください','क्रम मिलाउनुहोस्','Put in order');q.order=true;q.pool=shuffle(it.parts.map((t,i)=>({t,i})));q.pick=[];q.say=it.parts.join('');
+ else if(it.kind==='x'){const para=it.sub==='para';q.jl=para?'言い換え類義':'文脈規定';q.type=para?T('【 】と だいたい おなじ いみは？','【 】को नजिकको अर्थ?','Closest meaning to 【 】?'):T('（　）に いれる ことばは？','खाली ठाउँमा कुन शब्द?','Which word fits?');
+  q.html=`<div class="qmid">${esc(it.q).replace(/【([^】]+)】/,'<u style="color:var(--pink);text-decoration-thickness:3px">$1</u>').replace('＿＿','<span style="color:var(--pink)">（　）</span>')}</div>`;q.ch=shuffle(it.c).map(c=>({key:c,html:esc(c)}));q.ans=it.c[0];q.say=it.q.replace('＿＿',it.c[0]);q.note=`<b>${esc(it.q.replace('＿＿',it.c[0]).replace(/[【】]/g,''))}</b><br>${para?'<b>'+esc(it.c[0])+'</b><br>':''}${NE(esc(it.ne),esc(it.en))}`}
+ else if(it.kind==='l'){const LT={kadai:['課題理解','कार्य बुझाइ','Task'],point:['ポイント理解','मुख्य बुँदा','Key point'],gaiyo:['概要理解','सारांश','Summary'],sokuji:['即時応答','तुरुन्त जवाफ','Quick response'],hatsuwa:['発話表現','के भन्ने','What to say']}[it.t];q.jl=LT[0];q.listen=true;
+  const audioCh=it.t==='sokuji'||it.t==='hatsuwa';q.lkey='L'+it.n;q.ans=it.c[0];
+  const order=shuffle(it.c.map((c,k)=>k));q.ch=order.map((k,j)=>({key:it.c[k],k,html:audioCh?`<b style="font-size:26px">${j+1}</b>`:esc(it.c[k])}));
+  q.type=T(audioCh?'きいて、いちばん いい へんじを えらんで ください':'はなしを きいて、こたえを えらんで ください',audioCh?'सुनेर सबैभन्दा उपयुक्त जवाफ छान्नुहोस्':'कुराकानी सुनेर उत्तर छान्नुहोस्',audioCh?'Listen and choose the best response':'Listen and choose the answer');
+  q.seq=audioCh?[q.lkey,...order.flatMap((k,j)=>['NUM'+(j+1),'L'+it.n+'c'+k])]:[q.lkey];
+  q.html=`<div style="display:flex;gap:12px;justify-content:center;align-items:center"><button class="speak" data-seq="1">▶</button>${audioCh?`<div style="display:grid;gap:6px">${order.map((k,j)=>`<button class="chip" data-one="L${it.n}c${k}">▶ ${j+1}</button>`).join('')}</div>`:''}</div><p class="note">${NE('बटन थिचेर जति पटक पनि सुन्न सकिन्छ','Tap to listen as many times as you like')}</p>`;
+  q.autoSeq=true;const SP={N:'ナレーター',M:'おとこ',F:'おんな'};
+  q.note=`<div style="text-align:left;font-size:15px;line-height:1.7">${it.lines.filter(l=>l[0]!=='N'||it.lines.length<3).map(l=>`<div><b>${SP[l[0]]}</b>：${esc(l[1])}</div>`).join('')}${audioCh?`<div style="margin-top:6px">${order.map((k,j)=>`<div>${j+1}. ${esc(it.c[k])}${k===0?' ✅':''}</div>`).join('')}</div>`:''}</div><div class="tr ne">${esc(it.ne)}</div><div class="tr en">${esc(it.en)}</div>`}
+ else if(it.kind==='g'){q.jl='文法形式';q.type=T('（　）に はいるのは？','खाली ठाउँमा के आउँछ?','Fill in the blank');q.html=`<div class="qmid">${esc(it.q).replace('＿＿','<span style="color:var(--pink)">（　）</span>')}</div>`;q.ch=shuffle(it.c).map(c=>({key:c,html:esc(c)}));q.ans=it.c[0];q.say=it.q.replace('＿＿',it.c[0]);q.note=`<b>${esc(q.say)}</b><br>${NE(esc(it.ne),esc(it.en))}`}
+ else if(it.kind==='o'&&it.t==='c'){q.jl='文の組み立て';q.type=T('ならべて ください','क्रम मिलाउनुहोस्','Put in order');q.order=true;q.pool=shuffle(it.parts.map((t,i)=>({t,i})));q.pick=[];q.say=it.parts.join('');
   q.html=`<div class="qbig" style="font-size:clamp(22px,6vw,30px)">${NE(esc(it.ne),esc(it.en))}</div>`;
   q.note=`<b>${esc(it.parts.join(' '))}</b><div class="gloss ne">${it.gl.map((g,i)=>`<span>${esc(it.parts[i])} = ${esc(g)}</span>`).join('')}</div>${NE('नेपाली र जापानीको क्रम उस्तै!','Japanese word order follows Nepali!')}`}
- else if(it.kind==='o'){q.type=T('★に はいるのは どれ？','★ मा कुन आउँछ?','Which goes in ★?');const sl=it.parts.map((_,i)=>`<span class="slot${i===it.star?' star':''}">${i===it.star?'★':'＿'}</span>`).join('');
+ else if(it.kind==='o'){q.jl='文の組み立て (★)';q.type=T('★に はいるのは どれ？','★ मा कुन आउँछ?','Which goes in ★?');const sl=it.parts.map((_,i)=>`<span class="slot${i===it.star?' star':''}">${i===it.star?'★':'＿'}</span>`).join('');
   q.html=`<div class="slots"><span>${esc(it.pre)}</span>${sl}<span>${esc(it.post)}</span></div><p>${NE(esc(it.ne),esc(it.en))}</p><p class="note">${NE('खाली ठाउँका शब्दहरू (क्रम मिलाएर सोच्नुहोस्)','Words for the blanks (think about the order)')}: ${esc(it.parts.slice().sort().join(' / '))}</p>`;
   q.ch=shuffle(it.parts).map(c=>({key:c,html:esc(c)}));q.ans=it.parts[it.star];q.say=it.pre+it.parts.join('')+it.post;
   q.note=`<b>${esc(it.pre)} ${it.parts.map((x,i)=>i===it.star?`<span style="color:var(--pink)">${esc(x)}</span>`:esc(x)).join(' ')} ${esc(it.post)}</b><br>${NE(`★ = ${it.star+1} औं शब्द`,`★ = word no. ${it.star+1}`)}`}
@@ -261,44 +279,51 @@ function prep(it,mode){const q={it};
  return q}
 function pickItems(pool,n){const p=P(),t=NOW();return pool.map(x=>{const s=p.stats[x.id];const pr=!s?1:(s.d<=t?0:2+s.b*.3);return[pr+Math.random()*.9,x]}).sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])}
 function startQuiz(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.sel;let list=[];const byK=k=>ITEMS.filter(x=>x.kind===k&&x.lv===lv);
- if(mode==='vocab')list=pickItems(byK('v'),10);else if(mode==='kanji')list=pickItems(byK('k'),10);else if(mode==='grammar')list=pickItems(byK('g'),8);
+ if(mode==='vocab')list=pickItems(byK('v').concat(byK('x')),10);else if(mode==='chokai'){list=pickItems(byK('l'),5);if(list.length<5)list=list.concat(pickItems(ITEMS.filter(x=>x.kind==='l'&&x.lv>lv),5-list.length))}else if(mode==='kanji')list=pickItems(byK('k'),10);else if(mode==='grammar')list=pickItems(byK('g'),8);
  else if(mode==='order')list=pickItems(byK('o'),5);else if(mode==='listen')list=pickItems(ITEMS.filter(x=>x.kind==='p'||(x.kind==='v'&&x.lv===lv)),10);
  else if(mode==='review'){list=shuffle(ITEMS.filter(x=>p.stats[x.id]&&p.stats[x.id].w>0&&p.stats[x.id].b<3)).slice(0,10);if(!list.length)list=pickItems(ITEMS.filter(x=>x.lv===lv),10)}
+ else if(mode==='ranked')list=pickItems(ITEMS.filter(x=>x.lv===lv&&'vkgx'.includes(x.kind)),10);
  else if(mode==='boss')list=pickItems(ITEMS.filter(x=>x.lv===lv&&x.kind!=='p'),12);
- else if(mode==='place')list=LV.flatMap(l=>shuffle(ITEMS.filter(x=>x.lv===l&&(x.kind==='g'||x.kind==='v'))).slice(0,3));
+ else if(mode==='place')list=placeBlock(5);
  if(!list.length)list=pickItems(ITEMS.filter(x=>x.lv===lv),8);
- Q={mode,lv,qs:list.map(x=>prep(x,mode)),i:0,combo:0,best:0,ok:0,xp:0,hearts:mode==='boss'?3:0,lvOk:{},t0:NOW(),time:mode==='boss'?110:0,fever:false};
+ Q={mode,lv,qs:list.map(x=>prep(x,mode)),i:0,combo:0,best:0,ok:0,xp:0,hearts:mode==='boss'?3:0,lvOk:{},t0:NOW(),time:mode==='boss'?110:0,fever:false,plv:5,pblock:0,speed:0,quick:0};
  $('#view').hidden=true;$('#nav').hidden=true;const z=$('#quiz');z.hidden=false;z.className='';
- z.innerHTML=`<div class="qtop"><button class="x" id="qx" aria-label="close">✕</button><div class="prog"><b id="qp"></b></div><span class="pill" id="qh"></span></div><div class="tbar" id="tbar" ${mode==='boss'?'':'hidden'}><b id="tb"></b></div><div class="qmain"><div class="qhead"><span id="qm">${masc('n')}</span><div class="combo" id="combo"></div><span class="mult" id="mult" hidden></span></div><div id="qbox"></div></div><div class="fb" id="fb" hidden><div class="in"><div class="fbs"><h3 id="fbh"></h3><div id="fbt"></div></div><button class="btn full" id="fbn">${T('つぎへ','अर्को','Next')}</button></div></div>`;
+ z.innerHTML=`<div class="qtop"><button class="x" id="qx" aria-label="close">✕</button><div class="prog"><b id="qp"></b></div><span class="pill" id="qh"></span></div><div class="tbar" id="tbar" ${mode==='boss'||mode==='ranked'?'':'hidden'}><b id="tb"></b></div><div class="qmain"><div class="qhead"><span id="qm">${masc('n')}</span><div class="combo" id="combo"></div><span class="mult" id="mult" hidden></span></div><div id="qbox"></div></div><div class="fb" id="fb" hidden><div class="in"><div class="fbs"><h3 id="fbh"></h3><div id="fbt"></div></div><button class="btn full" id="fbn">${T('つぎへ','अर्को','Next')}</button></div></div>`;
  window.scrollTo(0,0);
+ if(mode==='ranked'){bigText('MATCH START','#ffc82e');sfx.lvup()}
  if(mode==='boss'){voice('boss');bigText('BOSS!','#ff4757');Q.tm=setInterval(()=>{if(!Q)return;Q.time-=.25;$('#tb').style.width=(Q.time/110*100)+'%';if(Q.time<=0){clearInterval(Q.tm);finish()}},250)}
- $('#qx').onclick=()=>{clearInterval(Q&&Q.tm);Q=null;go('home')};
- $('#qbox').onclick=qclick;$('#fbn').onclick=next;$('#fbt').onclick=e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)};
+ $('#qx').onclick=()=>{stopAudio();clearInterval(Q&&Q.tm);const pl=Q&&Q.mode==='place';Q=null;if(pl&&P()&&!P().placed){P().placed=1;save();enterHome()}else go('home')};
+ $('#qbox').onclick=qclick;$('#fbn').onclick=next;$('#fbt').onclick=e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say);if(e.target.closest('[data-say-seq]')&&Q)playSeq(Q.qs[Q.i].seq)};
  renderQ()}
+function placeBlock(l){const pk=(k,n,f)=>shuffle(ITEMS.filter(x=>x.lv===l&&x.kind===k&&(!f||f(x)))).slice(0,n);return pk('v',2).concat(pk('k',1),pk('g',2))}
+function placeStep(){if(Q.i+1<Q.qs.length)return false;const blk=Q.qs.slice(Q.pblock);const ok=blk.filter(q=>q.pok).length;Q.lvOk[Q.plv]=ok;
+ if(ok>=4&&Q.plv>1){toast(`N${Q.plv} クリア！ → N${Q.plv-1} <span class="sub">${NE('अर्को तह','Next level')}</span>`,'1f525');sfx.win();burst(innerWidth/2,innerHeight/3,80,12);Q.plv--;Q.pblock=Q.qs.length;Q.qs=Q.qs.concat(placeBlock(Q.plv).map(x=>prep(x,'place')));Q.i++;renderQ();return true}
+ finish();return true}
 function mult(){let m=1;if(Q.fever)m*=2;if(Q.mode==='boss')m*=2;if(boosted(P()))m*=2;return m}
-function renderQ(){const q=Q.qs[Q.i];$('#fb').hidden=true;$('#qp').style.width=(Q.i/Q.qs.length*100)+'%';
- $('#qh').innerHTML=Q.mode==='boss'?'<span style="color:var(--red)">'+'❤'.repeat(Math.max(0,Q.hearts))+'</span>':`${Q.i+1}/${Q.qs.length}`;
+function renderQ(){const q=Q.qs[Q.i];$('#fb').hidden=true;$('#qp').style.width=(Q.mode==='place'?(5-Q.plv+(Q.i-Q.pblock)/5)/5:Q.i/Q.qs.length)*100+'%';
+ $('#qh').innerHTML=Q.mode==='place'?`テスト N${Q.plv}`:Q.mode==='boss'?'<span style="color:var(--red)">'+'❤'.repeat(Math.max(0,Q.hearts))+'</span>':`${Q.i+1}/${Q.qs.length}`;
  const m=mult();$('#mult').hidden=m<2;$('#mult').textContent='×'+m;
- let h=`<div class="qcard"><div class="qtype">${q.type}</div>${q.html}</div>`;
+ let h=`<div class="qcard">${q.jl?`<span class="pill" style="padding:1px 10px;font-size:13px;margin-bottom:6px">JLPT · ${esc(q.jl)}</span>`:''}<div class="qtype">${q.type}</div>${q.html}</div>`;
  if(q.order)h+=`<div class="ans" id="oans"></div><div class="pool" id="opool"></div><p style="margin-top:14px"><button class="btn g full" id="ochk" disabled>${T('チェック','जाँच','Check')}</button></p>`;
  else h+=`<div class="chs">${q.ch.map((c,i)=>`<button class="ch" data-i="${i}">${c.html}</button>`).join('')}</div>`;
- $('#qbox').innerHTML=h;if(q.order)drawOrder(q);if(q.auto)setTimeout(()=>say(q.say),300)}
+ $('#qbox').innerHTML=h;stopAudio();if(q.order)drawOrder(q);if(q.auto)setTimeout(()=>say(q.spell||q.say),300);if(q.autoSeq)setTimeout(()=>playSeq(q.seq),400);
+ if(Q.mode==='ranked'){Q.qStart=NOW();clearInterval(Q.qtm);Q.qtm=setInterval(()=>{if(!Q){return}const left=10-(NOW()-Q.qStart)/1000;const tb=$('#tb');if(tb)tb.style.width=Math.max(0,left*10)+'%';if(left<=0){clearInterval(Q.qtm);const qq=Q.qs[Q.i];if(qq.done)return;document.querySelectorAll('.ch').forEach(x=>{x.disabled=true;if(qq.ch&&qq.ch[+x.dataset.i]&&qq.ch[+x.dataset.i].key===qq.ans)x.classList.add('ok')});bigText('TIME UP','#ff4757');answer(false,null)}},100)}}
 function drawOrder(q){const inA=new Set(q.pick.map(x=>x.i));$('#oans').innerHTML=q.pick.map((x,k)=>`<button class="chip" data-a="${k}">${esc(x.t)}</button>`).join('')||`<span class="mut" style="padding:10px">${NE('यहाँ थिच्दै राख्नुहोस्','Tap words to place them')}</span>`;
- $('#opool').innerHTML=q.pool.map((x,k)=>inA.has(x.i)?'':`<button class="chip" data-p="${k}">${esc(x.t)}</button>`).join('');$('#ochk').disabled=q.pick.length!==q.pool.length}
-function qclick(e){if(!Q)return;const q=Q.qs[Q.i];const sp=e.target.closest('[data-say]');if(sp){say(sp.dataset.say);return}if(q.done)return;
+ $('#opool').innerHTML=q.pool.map((x,k)=>inA.has(x.i)?'':`<button class="chip" data-p="${k}">${esc(x.t)}</button>`).join('');$('#ochk').disabled=q.pick.length!==(q.need||q.pool.length)}
+function qclick(e){if(!Q)return;const q=Q.qs[Q.i];const sp=e.target.closest('[data-say]');if(sp){say(sp.dataset.say);return}const sq=e.target.closest('[data-seq]');if(sq){playSeq(q.seq);return}const one=e.target.closest('[data-one]');if(one){stopAudio();playKey(one.dataset.one);return}if(q.done)return;
  if(q.order){const a=e.target.closest('[data-a]'),pp=e.target.closest('[data-p]');
-  if(pp){q.pick.push(q.pool[+pp.dataset.p]);sfx.tap();drawOrder(q)}else if(a){q.pick.splice(+a.dataset.a,1);drawOrder(q)}
-  else if(e.target.closest('#ochk')){const s=q.pick.map(x=>x.t).join('|')===q.it.parts.join('|');answer(s,$('#ochk'))}return}
+  if(pp){if(q.need&&q.pick.length>=q.need)return;const t=q.pool[+pp.dataset.p];q.pick.push(t);if(q.spell)say(t.t);else sfx.tap();drawOrder(q)}else if(a){q.pick.splice(+a.dataset.a,1);drawOrder(q)}
+  else if(e.target.closest('#ochk')){const s=q.spell?q.pick.map(x=>x.t).join('')===q.spell:q.pick.map(x=>x.t).join('|')===q.it.parts.join('|');answer(s,$('#ochk'))}return}
  const b=e.target.closest('[data-i]');if(!b)return;const ok=q.ch[+b.dataset.i].key===q.ans;
  document.querySelectorAll('.ch').forEach(x=>{x.disabled=true;if(q.ch[+x.dataset.i].key===q.ans)x.classList.add('ok')});if(!ok)b.classList.add('ng');answer(ok,b)}
-function answer(ok,el){const q=Q.qs[Q.i];q.done=true;const p=P(),id=q.it.id,s=p.stats[id]||{b:0,d:0,w:0,n:0};s.n++;const[x,y]=el?ctr(el):[innerWidth/2,innerHeight/2];
+function answer(ok,el){const q=Q.qs[Q.i];q.done=true;if(Q.mode==='ranked'){clearInterval(Q.qtm);if(ok){const dt=(NOW()-Q.qStart)/1000;Q.speed+=Math.max(0,10-dt);if(dt<3){Q.quick++;setTimeout(()=>bigText('QUICK!','#1fc46b'),250)}}}const p=P(),id=q.it.id,s=p.stats[id]||{b:0,d:0,w:0,n:0};s.n++;const[x,y]=el?ctr(el):[innerWidth/2,innerHeight/2];
  let crit=false;
- if(Q.mode==='place'){if(ok){Q.lvOk[q.it.lv]=(Q.lvOk[q.it.lv]||0)+1;Q.ok++}}
+ if(Q.mode==='place'){q.pok=ok;if(ok){Q.ok++;sfx.ok(2);burst(x,y,30)}else sfx.ng()}
  else if(ok){s.b=Math.min(6,s.b+1);s.d=NOW()+INT[s.b];Q.combo++;Q.best=Math.max(Q.best,Q.combo);Q.ok++;
   if(Q.combo===5&&!Q.fever){Q.fever=true;$('#quiz').className='fever';bigText('FEVER!!','#ffc82e');voice('fever');flash('#ffe14d');confetti(120)}
   crit=Math.random()<.12;let g=(10+Math.min(Q.combo,10)*2)*mult();if(crit)g*=3;Q.xp+=g;
   sfx.ok(Q.combo);buzz(crit?[40,30,80]:35);burst(x,y,crit?90:30+Math.min(Q.combo,10)*4,crit?14:8);floatTxt('+'+g+' XP',x,y);
-  if(crit){bigText('CRITICAL!','#ff4fa0');flash('#fff');shake();voice('crit')}else if(Q.combo>=3&&Q.combo%3===0){bigText(Q.combo+' COMBO!','#2f6bff');voice('combo')}else voice('ok');
+  const KC={2:'DOUBLE!',3:'TRIPLE!',5:'RAMPAGE!!',7:'GODLIKE!!!',10:'UNSTOPPABLE!!!'};if(Q.mode==='ranked'&&KC[Q.combo]){bigText(KC[Q.combo],'#ff4757');voice('combo');flash('#ffe14d')}else if(crit){bigText('CRITICAL!','#ff4fa0');flash('#fff');shake();voice('crit')}else if(Q.combo>=3&&Q.combo%3===0){bigText(Q.combo+' COMBO!','#2f6bff');voice('combo')}else voice('ok');
   mission('ok',1);mission('combo',Q.combo,'max')}
  else{s.b=0;s.d=NOW();s.w++;Q.combo=0;if(Q.fever){Q.fever=false;$('#quiz').className=''}sfx.ng();buzz([80,40,80]);shake();flash('#ff4757');voice('ng');if(Q.mode==='boss')Q.hearts--}
  p.stats[id]=s;if(Q.mode!=='place')logAns(p,q.it.kind,ok);save();
@@ -308,21 +333,24 @@ function answer(ok,el){const q=Q.qs[Q.i];q.done=true;const p=P(),id=q.it.id,s=p.
  const fb=$('#fb');fb.className='fb '+(ok?'ok':'ng');fb.hidden=false;
  const praise=[['すごい！','गजब!','Great!'],['てんさい！','जिनियस!','Genius!'],['かんぺき！','एकदम सही!','Perfect!'],['やったね！','स्याबास!','Well done!']];const pr=pick(praise);
  $('#fbh').innerHTML=ok?`${crit?'CRITICAL! ':''}${pr[0]} <span class="sub">${NE(pr[1],pr[2])}</span>`:`ざんねん… <span class="sub">${NE('ठिक छ, यो फेरि आउँछ!','It is OK, this will come again!')}</span>`;
- $('#fbt').innerHTML=q.note+(q.say?` <button class="play" data-say="${esc(q.say)}" style="width:38px;height:38px;font-size:14px;vertical-align:middle">▶</button>`:'');
+ $('#fbt').innerHTML=q.note+(q.listen?` <button class="play" data-say-seq="1" style="width:38px;height:38px;font-size:14px">▶</button>`:'')+(q.say?` <button class="play" data-say="${esc(q.say)}" style="width:38px;height:38px;font-size:14px;vertical-align:middle">▶</button>`:'');
  if(q.say&&!q.auto&&ok)setTimeout(()=>say(q.say),700);$('#fbn').focus()}
-function next(){if(!Q)return;Q.i++;if(Q.i>=Q.qs.length||(Q.mode==='boss'&&Q.hearts<=0))finish();else renderQ()}
+function next(){if(!Q)return;stopAudio();if(Q.mode==='place'&&placeStep())return;Q.i++;if(Q.i>=Q.qs.length||(Q.mode==='boss'&&Q.hearts<=0))finish();else renderQ()}
 function finish(){clearInterval(Q.tm);const p=P();const n=Q.qs.length,pct=Q.ok/n;const sec=Math.min(900,(NOW()-Q.t0)/1000|0);
- if(Q.mode==='place'){const o=Q.lvOk;let st=5;for(const l of [1,2,3,4]){if((o[l]||0)>=2&&(o[l+1]||0)>=2){st=l;break}}p.start=st;p.sel=st;save();
-  route='res';$('#quiz').hidden=true;$('#view').hidden=false;
-  $('#view').innerHTML=`<div class="wrap res">${masc('h')}<h1>${T('けっか','नतिजा','Result')}</h1><div class="rank">N${st}</div><p>${LV.map(l=>`N${l}: ${o[l]||0}/3`).join(' · ')}</p><p>${NE('यहाँबाट यात्रा सुरु गरौं!','Let the journey begin here!')}</p><button class="btn g full" id="rh">${T('はじめる','सुरु','Start')}</button></div>`;
-  $('#rh').onclick=enterHome;confetti(120);sfx.win();Q=null;return}
+ if(Q.mode==='place'){const o=Q.lvOk;const passed=LV.filter(l=>(o[l]||0)>=4);const failed=LV.find(l=>o[l]!==undefined&&o[l]<4);const st=failed||1;const first=!p.placed;p.start=first?st:Math.min(p.start,st);p.sel=p.start;p.placed=1;save();
+  route='res';$('#quiz').hidden=true;$('#view').hidden=false;$('#nav').hidden=true;
+  $('#view').innerHTML=`<div class="wrap res"><div class="rays" style="opacity:.5;z-index:-1;background:repeating-conic-gradient(rgba(255,200,46,.35) 0 10deg,transparent 10deg 20deg)"></div>${masc('h')}<h1>${T('レベル けってい！','तह निर्धारण!','Level decided!')}</h1><div class="rank">N${p.start}</div>
+  <p style="font-size:20px;font-weight:900">${p.start===5?T('N5 から スタート','N5 बाट सुरु','Start from N5'):T(`N5〜N${p.start} が あそべます`,`N5–N${p.start} खेल्न सकिन्छ`,`N5–N${p.start} unlocked`)}</p>
+  <div class="card" style="text-align:left">${LV.map(l=>`<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 60px;gap:8px;align-items:center;margin:4px 0"><b>N${l}</b><div class="xpbar"><b style="width:${(o[l]||0)/5*100}%"></b></div><b>${o[l]===undefined?'—':o[l]+'/5'}${(o[l]||0)>=4?' ✅':''}</b></div>`).join('')}</div>
+  <p class="note">${NE('५ मध्ये ४ सही भए अर्को तहमा जान्छ','4 of 5 correct moves you up a level')}</p><button class="btn g full" id="rh">${T('ぼうけんへ！','यात्रा सुरु!','Start the journey!')}</button></div>`;
+  $('#rh').onclick=enterHome;confetti(160);sfx.lvup();voice('lvup');Q=null;return}
  const win=Q.mode==='boss'&&Q.hearts>0&&pct>=.6;if(win){p.boss++;Q.xp+=150}
  const lg=p.log[dk(NOW())]||(p.log[dk(NOW())]={xp:0,ok:0,ng:0,sec:0});lg.sec+=sec;
  const lvup=addXp(p,Q.xp);p.sessions++;p.best=Math.max(p.best,Q.best);const coins=Math.round(Q.xp/4);p.coins+=coins;
  p.hist.unshift({t:NOW(),m:Q.mode,lv:Q.lv,ok:Q.ok,n,xp:Q.xp});p.hist=p.hist.slice(0,60);
- mission('sess',1);if(Q.mode==='grammar')mission('g',1);if(Q.mode==='listen')mission('lis',1);if(Q.mode==='boss')mission('boss',1);
+ mission('sess',1);if(Q.mode==='grammar')mission('g',1);if(Q.mode==='listen'||Q.mode==='chokai')mission('lis',1);if(Q.mode==='boss')mission('boss',1);
  const newB=checkBadges(p);save();
- const rank=pct>=.9?'S':pct>=.7?'A':pct>=.5?'B':'C';const R={mode:Q.mode,ok:Q.ok,n,xp:Q.xp,best:Q.best,rank,win,lvup,newB,coins};Q=null;go('res',R)}
+ const rank=pct>=.9?'S':pct>=.7?'A':pct>=.5?'B':'C';const R={mode:Q.mode,ok:Q.ok,n,xp:Q.xp,best:Q.best,rank,win,lvup,newB,coins};boardPush();if(R.mode==='ranked'){Object.assign(R,rankedSettle(p,Q));Q=null;go('rankres',R)}else{Q=null;go('res',R)}}
 function vRes(R){const p=P();const msg={S:['てんさい！','तपाईं जिनियस!','You are a genius!'],A:['すごい！','धेरै राम्रो!','Awesome!'],B:['いいね！','राम्रो! अझै अभ्यास गरौं।','Nice! Keep practicing.'],C:['だいじょうぶ！','गल्तीबाटै सिकिन्छ!','Mistakes help you learn!']}[R.rank];
  $('#nav').hidden=true;
  $('#view').innerHTML=`<div class="wrap res" style="overflow:hidden"><div class="rays" style="opacity:.5;z-index:-1;background:repeating-conic-gradient(rgba(255,200,46,.35) 0 10deg,transparent 10deg 20deg)"></div>
@@ -395,6 +423,7 @@ const COST={gacha:100,catch:30,mem:20,slot:20};
 function vGame(){const p=P();
  $('#view').innerHTML=`<div class="wrap">${topbar(p)}<div class="masc-row">${masc('h')}<div class="bubble">${T('コインで あそぶのだ！','कोइनले खेलौं!','Play with your coins!')}</div></div>
  <div class="games" id="games">
+  <button class="game" data-g="shoot" style="background:linear-gradient(160deg,#22184a,#ff4757);grid-column:1/-1;min-height:170px">${im('1f3af','')}<b>${T('ことばスナイパー','शब्द स्नाइपर','Word Sniper')}</b><span class="sub" style="color:#fff">${NE('सही शब्द भएको ड्रोन खसाल्नुहोस्! HEADSHOT = बोनस','Shoot the drone with the right word! HEADSHOT = bonus')}</span><span class="cost">FREE</span></button>
   <button class="game" data-g="gacha" style="background:linear-gradient(160deg,#ff5fa8,#8f5bff);grid-column:1/-1;min-height:170px">${im('1f3b0','')}<b>${T('ヤクまるガチャ','ग्याचा','Gacha')}</b><span class="sub" style="color:#fff">${NE('दुर्लभ साथी जम्मा गर्नुहोस्! SSR 3%','Collect rare buddies! SSR 3%')}</span><span class="cost">${im('1fa99','')}${COST.gacha} / ${im('1f39f','')}1</span></button>
   <button class="game" data-g="gacha10" style="background:linear-gradient(160deg,#ffc82e,#ff4757)">${im('1f48e','')}<b>10れん</b><span class="sub" style="color:#fff">${NE('SR पक्का!','SR guaranteed!')}</span><span class="cost">${im('1fa99','')}900</span></button>
   <button class="game" data-g="catch" style="background:linear-gradient(160deg,#2f6bff,#00a6b8)">${im('1f680','')}<b>${T('ことばキャッチ','शब्द समात्ने','Word catch')}</b><span class="cost">${im('1fa99','')}${COST.catch}</span></button>
@@ -411,6 +440,7 @@ function vGame(){const p=P();
   else if(g==='gacha10'){if(!pay(900))return;gacha(10)}
   else if(g==='boost'){if(!pay(150))return;p.boostUntil=Math.max(NOW(),p.boostUntil)+15*60000;save();bigText('XP ×2!','#8f5bff');sfx.win();go('game')}
   else if(g==='freeze'){if(!pay(150))return;p.freeze++;save();sfx.coin();go('game')}
+  else if(g==='shoot'){p.minis++;mission('mini',1);gShoot()}
   else{if(!pay(COST[g]))return;p.minis++;mission('mini',1);({catch:gCatch,mem:gMem,slot:gSlot})[g]()}})}
 function pay(c){const p=P();if(p.coins<c){toast(`コインが たりない… <span class="sub">${NE('कोइन पुगेन। क्विज खेल्नुहोस्!','Not enough coins. Play a quiz!')}</span>`,'1fa99');sfx.ng();return false}p.coins-=c;save();return true}
 
@@ -471,7 +501,7 @@ function vRec(){const p=P();const days=Object.keys(p.log).sort();const tot=days.
  const heat=[];const today=new Date();today.setHours(12,0,0,0);const st0=new Date(today);st0.setDate(st0.getDate()-34);const pad=(st0.getDay()+6)%7;for(let i=0;i<pad;i++)heat.push(null);for(let i=0;i<35;i++){const d=new Date(st0);d.setDate(st0.getDate()+i);heat.push(d)}
  const mx=Math.max(50,...days.map(d=>p.log[d].xp));const col=x=>x<=0?'#f3ecd9':`color-mix(in srgb,#ff8a1f ${Math.round(25+x/mx*75)}%,#fff3c4)`;
  const last14=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);const k=dk(d);return[d,(p.log[k]||{}).xp||0]});const m14=Math.max(10,...last14.map(a=>a[1]));
- const MN={vocab:'ことば',kanji:'かんじ',grammar:'ぶんぽう',order:'ならべる',listen:'きく',review:'にがて',boss:'ボス'};
+ const MN={ranked:'ランク',chokai:'ちょうかい',vocab:'ことば',kanji:'かんじ',grammar:'ぶんぽう',order:'ならべる',listen:'きく',review:'にがて',boss:'ボス'};
  $('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f4c8','')} ${T('がくしゅう きろく','अध्ययन रेकर्ड','Study records')}</h1>
  <div class="kv" style="margin-top:12px"><div>${NE('जम्मा XP','Total XP')}<b>${p.xp}</b></div><div>${NE('पढेका दिन','Study days')}<b>${days.length}</b></div><div>${NE('उत्तर','Answers')}<b>${tot.ok+tot.ng}</b></div><div>${NE('शुद्धता','Accuracy')}<b>${acc}%</b></div><div>${NE('समय','Time')}<b>${Math.round(tot.sec/60)}<small>ふん</small></b></div><div>${NE('लगातार','Streak')}<b>${streakNow(p)}</b></div></div>
  <h2>${T('カレンダー','क्यालेन्डर','Calendar')}</h2><div class="card"><div class="heat">${['月','火','水','木','金','土','日'].map(w=>`<div style="background:none;font-size:12px;font-weight:900">${w}</div>`).join('')}${heat.map(d=>{if(!d)return'<div style="background:none"></div>';const x=(p.log[dk(d)]||{}).xp||0;return`<div title="${dk(d)}: ${x}XP" style="background:${col(x)};${dk(d)===dk(new Date())?'outline:3px solid var(--pink)':''}">${d.getDate()}</div>`}).join('')}</div></div>
@@ -482,17 +512,94 @@ function vRec(){const p=P();const days=Object.keys(p.log).sort();const tot=days.
  <h2>${T('せってい・データ','सेटिङ / डाटा','Settings / data')}</h2><div class="card">
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn w" id="snd">${DB.snd?'🔊':'🔇'} ${T('こうかおん','आवाज','Sound')}</button><button class="btn w" id="vce">${DB.voice?'🗣':'🔇'} ${T('ボイス','भ्वाइस','Voice')}</button></div>
  <p class="note" style="margin-top:12px">${NE('प्रगति यही फोन/ब्राउजरमा सेभ हुन्छ। फोन बदल्दा तलको कोड कपि गरेर नयाँ फोनमा टाँस्नुहोस्।','Progress is saved in this phone/browser. To move it, copy the code below into the new phone.')}</p>
- <textarea class="input" id="expt" rows="3" readonly></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="expb">${T('コピー','कपि','Copy')}</button><button class="btn" id="rept">${T('きろくを コピー','रेकर्ड कपि','Copy report')}</button><button class="btn w" id="swb">${T('ユーザー きりかえ','प्रयोगकर्ता बदल्ने','Switch user')}</button><button class="btn r" id="delb">${T('けす','मेटाउने','Delete')}</button></div><p id="expm" class="mut"></p>
- <p class="note">VOICEVOX:ずんだもん · Images: Microsoft Fluent Emoji (MIT) · ${BR.name?esc(BR.name):''}</p></div></div>`;
+ <textarea class="input" id="expt" rows="3" readonly></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="expb">${T('コピー','कपि','Copy')}</button><button class="btn" id="rept">${T('きろくを コピー','रेकर्ड कपि','Copy report')}</button><button class="btn y" id="retest">${im('1f3af','')} ${T('レベルテスト','तह जाँच','Level test')}</button><button class="btn w" id="swb">${T('ユーザー きりかえ','प्रयोगकर्ता बदल्ने','Switch user')}</button><button class="btn r" id="delb">${T('けす','मेटाउने','Delete')}</button></div><p id="expm" class="mut"></p>
+ <p class="note">VOICEVOX:ずんだもん / No.7 / 四国めたん / 玄野武宏 · Images: Microsoft Fluent Emoji (MIT) · ${BR.name?esc(BR.name):''}</p></div></div>`;
  bindTop();
- $('#snd').onclick=()=>{DB.snd=!DB.snd;save();vRec()};$('#vce').onclick=()=>{DB.voice=!DB.voice;save();vRec()};$('#swb').onclick=()=>go('prof');
+ $('#snd').onclick=()=>{DB.snd=!DB.snd;save();vRec()};$('#vce').onclick=()=>{DB.voice=!DB.voice;save();vRec()};$('#swb').onclick=()=>go('prof');$('#retest').onclick=()=>startQuiz('place');
  const cp=(s,msg)=>{$('#expt').value=s;$('#expt').select();try{navigator.clipboard.writeText(s).then(()=>$('#expm').textContent=msg,()=>$('#expm').textContent='↑ コピーしてね / कपि गर्नुहोस्')}catch(e){$('#expm').textContent='↑ コピーしてね'}};
  $('#expb').onclick=()=>cp(btoa(unescape(encodeURIComponent(JSON.stringify(p)))),'コピーしました / कपि भयो / Copied');
  $('#rept').onclick=()=>cp(`【にほんごヤトラ】${p.name}\nLv.${lvOf(p.xp)} / ${p.xp}XP / ${days.length}日 / せいかいりつ ${acc}% / ${Math.round(tot.sec/60)}分\n`+LV.map(l=>`N${l}: ${Math.round(mastery(p,l)*100)}%`).join(' / ')+'\n'+days.slice(-14).map(d=>`${d} ${p.log[d].xp}XP ${p.log[d].ok}/${p.log[d].ok+p.log[d].ng}`).join('\n'),'コピーしました / Copied');
  let arm=false;$('#delb').onclick=()=>{if(!arm){arm=true;$('#delb').innerHTML=T('ほんとうに？','पक्का? फेरि थिच्नुहोस्','Sure? Tap again');setTimeout(()=>{arm=false},4000);return}DB.profiles=DB.profiles.filter(x=>x.id!==DB.cur);DB.cur=null;save();go('prof')}}
 
+/* ---------- RANKED / SEASON / PASS / SNIPER / CLASS BOARD ---------- */
+const RT=[['ブロンズ','काँसा','Bronze','#c97a3f',0],['シルバー','चाँदी','Silver','#8e9bb0',400],['ゴールド','सुन','Gold','#f0a500',800],['プラチナ','प्लाटिनम','Platinum','#20b5b9',1200],['ダイヤ','हिरा','Diamond','#3f7bff',1600],['マスター','मास्टर','Master','#a33bff',2000],['レジェンド','लेजेन्ड','Legend','#ff3f8e',2600]];
+function tierIdx(rp){let i=0;RT.forEach((t,k)=>{if(rp>=t[4])i=k});return i}
+function tierOf(rp){const i=tierIdx(rp),t=RT[i];const div=i===RT.length-1?'':' '+['IV','III','II','I'][Math.min(3,Math.floor((rp-t[4])/100))];const nx=RT[i+1];const lo=i===RT.length-1?t[4]:t[4]+Math.min(3,Math.floor((rp-t[4])/100))*100;return{i,name:t[0]+div,ne:t[1],en:t[2]+div,c:t[3],lo,hi:i===RT.length-1?lo+400:lo+100}}
+const seasonKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+function ensureSeason(p){const s=seasonKey();if(p.season===s)return;if(p.season){const pk=tierIdx(p.peak||0);const rw=[100,200,350,500,800,1200,2000][pk];p.coins+=rw;p.tickets+=pk;p.lastSeasonMsg=[RT[pk][0],rw,pk]}p.season=s;p.rp=Math.floor((p.rp||0)*.6);p.peak=p.rp;p.pxp=0;p.passClaim=0}
+function emblem(rp,size){const t=tierOf(rp),u='e'+(++MID);const stars=t.i===RT.length-1?5:['IV','III','II','I'].indexOf(t.name.split(' ')[1]||'IV')+1;
+ return `<svg viewBox="0 0 100 110" style="width:${size}px;height:${size*1.1}px;filter:drop-shadow(0 0 ${size/8}px ${t.c})"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${t.c}"/><stop offset="1" stop-color="#1d1440"/></linearGradient></defs><path d="M50,4 L92,20 L88,66 Q80,92 50,106 Q20,92 12,66 L8,20Z" fill="url(#${u})" stroke="#fff" stroke-width="4"/><path d="M50,22 L74,32 L71,62 Q66,80 50,88 Q34,80 29,62 L26,32Z" fill="rgba(0,0,0,.25)"/>${[...Array(Math.max(1,stars))].map((_,k)=>`<text x="${50+(k-(stars-1)/2)*13}" y="64" text-anchor="middle" style="font-size:16px;stroke:none;fill:#ffe14d">★</text>`).join('')}</svg>`}
+function rankHero(p){ensureSeason(p);const t=tierOf(p.rp||0);return `<div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,#22184a,${t.c});border-color:#22184a;box-shadow:0 6px 0 #000;color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;position:relative;overflow:hidden"><div class="rays" style="opacity:.25"></div><div style="position:relative">${emblem(p.rp||0,72)}</div><div style="flex:1;position:relative"><div style="font-size:13px;opacity:.9">SEASON ${esc(p.season)}</div><b style="font-size:24px">${t.name}</b><div class="xpbar" style="margin:6px 0"><b style="width:${Math.min(100,((p.rp||0)-t.lo)/(t.hi-t.lo)*100)}%"></b></div><span style="font-size:13px">${p.rp||0} RP</span></div><button class="btn y full glow" id="rankgo" style="position:relative;grid-column:1/-1;font-size:22px">${im('1f3c6','')} ${T('ランクマッチ','र्‍याङ्क म्याच','Ranked match')} ▶</button></div>`}
+function rankedSettle(p,Q){ensureSeason(p);const before=p.rp||0,ti=tierIdx(before);const cost=30+ti*12;let d=Q.ok*12+Math.round(Q.speed*1.5)-cost;if(Q.ok===Q.qs.length)d+=25;p.rp=Math.max(0,before+d);p.peak=Math.max(p.peak||0,p.rp);p.rankN=(p.rankN||0)+1;save();boardPush();return{rpBefore:before,rpAfter:p.rp,rpDelta:d,up:tierIdx(p.rp)>ti||tierOf(p.rp).name!==tierOf(before).name&&d>0,down:d<0&&tierOf(p.rp).name!==tierOf(before).name}}
+function vRankRes(R){const p=P();const tb=tierOf(R.rpBefore),ta=tierOf(R.rpAfter);$('#nav').hidden=true;
+ $('#view').innerHTML=`<div class="wrap res" style="color:#fff"><div style="position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 30%,${ta.c},#140c33 70%)"></div><div class="rays" style="position:fixed;opacity:.25;z-index:-1"></div>
+ <p style="font-weight:900;letter-spacing:.1em">${R.rpDelta>=0?'VICTORY':'DEFEAT'}</p><div id="emb" style="display:grid;place-items:center">${emblem(R.rpBefore,150)}</div><h1 id="tname" style="color:#fff">${tb.name}</h1>
+ <p style="font-size:44px;font-weight:900;margin:0;color:${R.rpDelta>=0?'#7dffb0':'#ff8a96'}">${R.rpDelta>=0?'+':''}${R.rpDelta} RP</p>
+ <div class="xpbar" style="height:20px;margin:10px 0"><b id="rpbar" style="width:${Math.min(100,(R.rpBefore-tb.lo)/(tb.hi-tb.lo)*100)}%"></b></div>
+ <div class="stats3" style="color:var(--ink)"><div><b>${R.ok}/${R.n}</b>${NE('सही','Correct')}</div><div><b>${R.best}</b>${NE('कम्बो','Combo')}</div><div><b>+${R.xp}</b>XP</div></div>
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn y" id="again">${T('もう1戦','फेरि खेल्ने','Play again')} ▶</button><button class="btn w" id="rhome">${T('ホーム','होम','Home')}</button></div></div>`;
+ setTimeout(()=>{if(route!=='rankres')return;$('#rpbar').style.width=Math.min(100,(R.rpAfter-ta.lo)/(ta.hi-ta.lo)*100)+'%';if(ta.name!==tb.name){$('#emb').innerHTML=emblem(R.rpAfter,150);$('#tname').textContent=ta.name;if(R.rpDelta>0){bigText('RANK UP!','#ffe14d');sfx.lvup();voice('lvup');confetti(250);flash('#fff')}else{sfx.ng();shake()}}else if(R.rpDelta>0){sfx.win();confetti(80)}},900);
+ if(R.lvup)setTimeout(()=>{if(route==='rankres')lvUp(lvOf(p.xp))},2600);
+ $('#again').onclick=()=>startQuiz('ranked');$('#rhome').onclick=()=>go('home')}
+const TITLES=[['ひよっこ','नयाँ यात्री','Rookie'],['ことばハンター','शब्द शिकारी','Word Hunter'],['かんじスナイパー','कान्जी स्नाइपर','Kanji Sniper'],['ぶんぽうマスター','व्याकरण मास्टर','Grammar Master'],['ききとりの鬼','सुनाइको राक्षस','Listening Demon'],['N1への挑戦者','N1 चुनौतीकर्ता','N1 Challenger']];
+const PASS_N=50,PASS_XP=250;
+function passReward(t){return t%10===0?{k:'title',v:t/10}:t%5===0?{k:'ticket',v:1}:{k:'coin',v:40+t*3}}
+function passCard(p){const tier=Math.min(PASS_N,Math.floor((p.pxp||0)/PASS_XP));const left=tier-(p.passClaim||0);return `<button class="card" id="passgo" style="width:100%;font:inherit;text-align:left;cursor:pointer;margin-top:14px;background:linear-gradient(90deg,#fff3c4,#ffe0f0);display:flex;gap:12px;align-items:center;color:var(--ink)">${im('1f39f','')}<div style="flex:1"><b>${T('シーズンパス','सिजन पास','Season pass')} ${tier}/${PASS_N}</b><div class="xpbar" style="margin-top:4px"><b style="width:${tier>=PASS_N?100:((p.pxp||0)%PASS_XP)/PASS_XP*100}%"></b></div></div>${left>0?`<span class="pill" style="background:var(--pink);color:#fff;border-color:var(--pinkD);animation:pulse 1s infinite">🎁 ${left}</span>`:''}</button>`}
+function vPass(){const p=P();const tier=Math.min(PASS_N,Math.floor((p.pxp||0)/PASS_XP));const cl=p.passClaim||0;
+ $('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f39f','')} ${T('シーズンパス','सिजन पास','Season pass')}</h1><p class="mut">SEASON ${esc(p.season)} · ${NE(`${PASS_XP} XP = १ तह · महिनाको अन्त्यमा रिसेट`,`${PASS_XP} XP per tier · resets each month`)}</p>
+ ${tier>cl?`<button class="btn p full" id="claimall" style="animation:pulse 1s infinite">🎁 ${T('まとめて うけとる','सबै लिनुहोस्','Claim all')} (${tier-cl})</button>`:''}
+ <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px">${[...Array(PASS_N)].map((_,k)=>{const t=k+1,r=passReward(t);const done=t<=cl,ready=t<=tier&&!done;return`<div style="border-radius:14px;padding:6px 2px;text-align:center;border:3px solid ${ready?'var(--pink)':done?'#a8ecc2':'var(--line)'};background:${done?'#d8ffe6':ready?'#ffe0f0':'#fff'};${t>tier?'opacity:.55':''}"><small style="font-weight:900">${t}</small>${im(r.k==='title'?'1f451':r.k==='ticket'?'1f39f':'1fa99','')}<div style="font-size:11px;font-weight:900">${r.k==='title'?esc(TITLES[r.v][0]):r.k==='ticket'?'×1':r.v}</div></div>`}).join('')}</div>
+ <h2>${T('しょうごう','उपाधि','Titles')}</h2><div style="display:flex;flex-wrap:wrap;gap:6px">${TITLES.map((t,i)=>{const own=(p.titles||[0]).includes(i);return`<button class="chipb${p.title===i?' on':''}" data-t="${i}" ${own?'':'disabled style="opacity:.4"'}>${esc(t[0])}</button>`}).join('')}</div></div>`;
+ bindTop();const ca=$('#claimall');if(ca)ca.onclick=e=>{let c=0,tk=0;const nt=[];for(let t=cl+1;t<=tier;t++){const r=passReward(t);if(r.k==='coin')c+=r.v;else if(r.k==='ticket')tk++;else{p.titles=p.titles||[0];if(!p.titles.includes(r.v)){p.titles.push(r.v);nt.push(r.v)}}}p.coins+=c;p.tickets+=tk;p.passClaim=tier;save();const[x,y]=ctr(e.target);burst(x,y,120,14);confetti(150);sfx.rare();voice('bonus');bigText(`+${c}`,'#ffc82e');if(nt.length)setTimeout(()=>{bigText(TITLES[nt[nt.length-1]][0]+'!','#ff5fa8')},900);vPass()};
+ $('#view').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{p.title=+b.dataset.t;save();sfx.coin();vPass()})}
+
+/* sniper */
+const IMC={};function imgObj(c){if(!IMC[c]){const i=new Image();i.src=IMG(c);IMC[c]=i}return IMC[c]}
+function gShoot(){const p=P();const pool=ITEMS.filter(x=>x.kind==='v'&&x.lv>=p.sel&&x.lv<=Math.min(5,p.sel+1));let score=0,combo=0,time=45,target=null,hits=0,heads=0,tg=[],run=true,last=NOW();
+ gameShell(T('ことばスナイパー','शब्द स्नाइपर','Word Sniper'),`<div class="card" style="text-align:center;margin-bottom:8px;padding:8px"><span class="mut" style="font-size:13px">${NE('यो अर्थको शब्द भएको ड्रोन खसाल्नुहोस्!','Shoot the drone with this meaning!')}</span><div id="tg" style="font-size:24px;font-weight:900;line-height:1.2"></div></div><div style="position:relative"><canvas id="sc" style="width:100%;height:min(62svh,560px);display:block;border-radius:20px;background:linear-gradient(#0f1a4a,#3b2a8a 60%,#ff7a59);touch-action:none"></canvas><div id="cmb" style="position:absolute;left:12px;top:8px;color:#fff;font-weight:900;font-size:22px;text-shadow:0 2px 0 #000"></div></div>`);
+ const cv2=$('#sc'),g=cv2.getContext('2d');const dpr=Math.min(2,devicePixelRatio||1);let W=0,H=0;const fit=()=>{W=cv2.clientWidth;H=cv2.clientHeight;cv2.width=W*dpr;cv2.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)};fit();
+ const stars=[...Array(40)].map(()=>[Math.random(),Math.random()*.6,Math.random()*1.5+.5]);const DR=['1f47e','1f916','1f47b','1f479','1f680'];
+ const newT=()=>{target=pick(pool);$('#tg').innerHTML=NE(esc(target.ne),esc(target.en));if(!tg.some(t=>t.w.ka===target.ka))spawn(target)};
+ const spawn=w=>{const r=Math.max(26,Math.min(38,W/12));const fromL=Math.random()<.5;tg.push({w,r,x:fromL?-r:W+r,y:r+20+Math.random()*(H*.62),vx:(fromL?1:-1)*(40+Math.random()*50+Math.min(score,600)/12),ph:Math.random()*6,img:pick(DR),hp:1})};
+ newT();
+ const sp=setInterval(()=>{if(tg.length<6){const opts=others('v',target.lv,'ka',target.ka,3);spawn(Math.random()<.35?target:pick(opts))}},700);
+ gTimer=setInterval(()=>{time--;$('#gt').textContent=time+'s';if(time<=5&&time>0)tone(880,.08,'square',0,.08);if(time<=0){run=false;clearInterval(sp);gEnd(score,Math.round(score/6),Math.round(score/3))}},1000);$('#gt').textContent=time+'s';
+ const exps=[];
+ const frame=()=>{if(!run||!document.body.contains(cv2))return;const now=NOW(),dt=Math.min(.05,(now-last)/1000);last=now;g.clearRect(0,0,W,H);
+  stars.forEach(s=>{g.fillStyle='rgba(255,255,255,.7)';g.fillRect(s[0]*W,s[1]*H,s[2],s[2])});
+  g.fillStyle='#2a1a5a';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=W/8)g.lineTo(x,H*.86-Math.sin(x/W*9)*H*.05);g.lineTo(W,H);g.fill();
+  for(const t of tg){t.x+=t.vx*dt;t.ph+=dt*3;const y=t.y+Math.sin(t.ph)*10;const im2=imgObj(t.img);if(im2.complete)g.drawImage(im2,t.x-t.r,y-t.r,t.r*2,t.r*2);
+   g.strokeStyle='rgba(255,80,80,.0)';g.font=`900 ${Math.max(15,t.r*.55)}px "M PLUS Rounded 1c",sans-serif`;g.textAlign='center';const tw=g.measureText(t.w.ka).width+16;g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.roundRect?g.roundRect(t.x-tw/2,y+t.r+2,tw,t.r*.75,8):g.rect(t.x-tw/2,y+t.r+2,tw,t.r*.75);g.fill();g.fillStyle='#22184a';g.fillText(t.w.ka,t.x,y+t.r+t.r*.58);t.cy=y}
+  tg=tg.filter(t=>t.x>-80&&t.x<W+80);
+  for(const e of exps){e.t+=dt;g.globalAlpha=Math.max(0,1-e.t*2);g.fillStyle=e.c;g.beginPath();g.arc(e.x,e.y,e.r+e.t*140,0,7);g.fill();g.globalAlpha=1}
+  while(exps.length&&exps[0].t>.6)exps.shift();
+  requestAnimationFrame(frame)};requestAnimationFrame(frame);
+ cv2.addEventListener('pointerdown',ev=>{const r=cv2.getBoundingClientRect();const x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=1e9;for(const t of tg){const d=Math.hypot(t.x-x,(t.cy||t.y)-y);if(d<t.r+22&&d<bd){bd=d;best=t}}
+  tone(1200,.05,'square',0,.06);if(!best){combo=0;$('#cmb').textContent='';return}
+  if(best.w.ka===target.ka){const head=bd<best.r*.45;combo++;hits++;const pts=(head?25:10)*Math.min(8,combo);score+=pts;if(head){heads++;bigText('HEADSHOT!','#ff4757');flash('#fff')}else if(combo>=3)bigText(combo+' KILL STREAK','#ffc82e');
+   exps.push({x:best.x,y:best.cy,r:best.r,t:0,c:'#ffd52e'},{x:best.x,y:best.cy,r:best.r*.5,t:0,c:'#ff4757'});burst(ev.clientX,ev.clientY,head?90:45,head?15:10);shake();sfx.ok(combo);buzz(head?[30,20,60]:40);floatTxt('+'+pts,ev.clientX,ev.clientY);say(best.w.ka);
+   tg=tg.filter(t=>t!==best);$('#gs').textContent=score;$('#cmb').textContent=combo>=2?'×'+Math.min(8,combo)+' COMBO':'';mission('ok',1);newT()}
+  else{combo=0;time=Math.max(0,time-3);$('#cmb').textContent='-3s';sfx.ng();shake();flash('#ff4757');buzz([80,40,80]);exps.push({x:best.x,y:best.cy,r:best.r,t:0,c:'#ff4757'});tg=tg.filter(t=>t!==best)}});
+ gSpawn=sp}
+
+/* class board (real players, via the artifact database) */
+const BOARD={db:null,uid:null,rows:[],ro:false,wait:null,state:'off'};
+async function boardInit(){try{if(!window.claude||!window.claude.use)return;const db=await window.claude.use('db');const user=await window.claude.use('user');if(!db||!user)return;const uid=await user.id();if(!uid)return;BOARD.db=db;BOARD.uid=uid;BOARD.state='loading';
+ const to=setTimeout(()=>{if(BOARD.state==='loading'){BOARD.state='slow';renderBoard()}},10000);
+ db.collection('board').limit(500).onSnapshot(snap=>{clearTimeout(to);BOARD.state='ok';const rows=[];snap.docs.forEach(d=>{const b=d.data()||{};const ps=b.profiles||{};for(const k in ps){const r=ps[k];if(r&&typeof r==='object')rows.push({k:d.id+'/'+k,mine:d.id===BOARD.uid,n:String(r.n||'?').slice(0,16),av:/^[0-9a-f-]{4,20}$/.test(r.av||'')?r.av:'',wk:String(r.wk||''),wxp:+r.wxp||0,rp:+r.rp||0,lv:+r.lv||1})}});BOARD.rows=rows;renderBoard()},e=>{clearTimeout(to);BOARD.state='err';renderBoard()});
+ renderBoard();boardPush()}catch(e){}}
+let pushChain=Promise.resolve();
+function boardPush(){if(!BOARD.db||!BOARD.uid||BOARD.ro)return;const wk=weekKey(NOW());const profiles={};DB.profiles.forEach(p=>{rollWeek(p);profiles[p.id.replace(/[^A-Za-z0-9_-]/g,'')]={n:p.name.slice(0,16),av:p.avatar||'',wk:p.week||wk,wxp:p.weekXp||0,rp:p.rp||0,lv:lvOf(p.xp)}});
+ pushChain=pushChain.then(()=>BOARD.db.doc('board/'+BOARD.uid).set({profiles,t:NOW()})).catch(e=>{if(e&&e.code==='invalid_argument')BOARD.ro=true})}
+function renderBoard(){const el=$('#realboard');if(!el)return;if(!BOARD.db){el.hidden=true;return}el.hidden=false;const p=P();const wk=weekKey(NOW());
+ const rows=BOARD.rows.filter(r=>r.wk===wk).sort((a,b)=>b.wxp-a.wxp).slice(0,15);
+ el.innerHTML=`<h2 style="margin:0 0 4px">${im('1f3c6')} ${T('クラス ランキング','कक्षाको र्‍याङ्किङ','Class ranking')} <small class="mut">LIVE</small></h2><p class="note">${NE('यो एपका साथीहरूसँग हप्ताको XP प्रतियोगिता (वास्तविक खेलाडी)','Weekly XP vs. real classmates using this app')}</p>
+ ${BOARD.state==='loading'?`<p class="mut">${NE('लोड हुँदैछ…','Loading…')}</p>`:BOARD.state==='slow'?`<p class="mut">${NE('अहिले जोडिन सकिएन','Cannot reach the ranking right now')}</p>`:BOARD.state==='err'?`<p class="mut">${NE('र्‍याङ्किङ देखाउन सकिएन','Ranking unavailable')}</p>`:''}
+ ${rows.map((r,i)=>{const me=r.mine&&p&&r.k.endsWith('/'+p.id.replace(/[^A-Za-z0-9_-]/g,''));return`<div class="lg${me?' me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="av" style="width:30px;height:30px;font-size:13px;border:3px solid ${tierOf(r.rp).c}">${r.av?im(r.av,''):esc(r.n.slice(0,1))}</span><span>${esc(r.n)} <small class="mut">${esc(tierOf(r.rp).name)}</small></span><b>${r.wxp}</b></div>`}).join('')||(BOARD.state==='ok'?`<p class="mut">${NE('यस हप्ता अहिलेसम्म कोही छैन। पहिलो बन्नुहोस्!','No one yet this week. Be the first!')}</p>`:'')}
+ ${BOARD.ro?`<p class="note">${NE('तपाईंको स्कोर पठाउन अनुमति छैन (हेर्न मात्र)','You can view but not post scores')}</p>`:''}`}
+
 /* ---------- boot ---------- */
-function boot(){if(P())enterHome();else go('prof')}
+function boot(){if(P())enterHome();else go('prof');boardInit()}
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 document.addEventListener('pointerdown',()=>ac(),{once:true});
 splash();
