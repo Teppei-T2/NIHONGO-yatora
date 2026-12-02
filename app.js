@@ -402,7 +402,7 @@ function vGd(i){const p=P(),g=D.GD[i];if(!p.gdSeen[i]){p.gdSeen[i]=1;mission('gd
 /* ---------- reading ---------- */
 function vRead(){const p=P();$('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f4d6','')} ${T('ちょうぶん どっかい','लामो पाठ पढाइ','Reading')}</h1>
  <p class="mut">${NE('पढेर प्रश्नको उत्तर दिनुहोस्। ज्याक्मारुको आवाजमा सुन्न पनि सकिन्छ।','Read and answer. You can also listen to the whole passage.')}</p>
- <div class="gl">${D.R.map((r,i)=>{const u=unlocked(p,r[0]);return`<button class="gi" data-r="${i}" ${u?'':'disabled style="opacity:.5"'}><span class="lvb">N${r[0]}</span><span><b>${rb(r[1]).replace(/<rt>[^<]*<\/rt>/g,'')}</b><span class="sub">${u?(p.readDone[i]?'✅ '+p.readDone[i]+'/'+r[5].length:NE('नयाँ','New')):'🔒'}</span></span>${im('1f4dc','')}</button>`}).join('')}</div></div>`;
+ <div class="gl">${D.R.map((r,i)=>[r,i]).sort((a,b)=>b[0][0]-a[0][0]||a[1]-b[1]).map(([r,i])=>{const u=unlocked(p,r[0]);return`<button class="gi" data-r="${i}" ${u?'':'disabled style="opacity:.5"'}><span class="lvb">N${r[0]}</span><span><b>${rb(r[1]).replace(/<rt>[^<]*<\/rt>/g,'')}</b><span class="sub">${u?(p.readDone[i]?'✅ '+p.readDone[i]+'/'+r[5].length:NE('नयाँ','New')):'🔒'}</span></span>${im('1f4dc','')}</button>`}).join('')}</div></div>`;
  bindTop();$('#view').querySelector('.gl').onclick=e=>{const b=e.target.closest('[data-r]');if(b&&!b.disabled)go('reader',+b.dataset.r)}}
 function vReader(i){const p=P(),r=D.R[i];const ans={};
  $('#view').innerHTML=`<div class="wrap"><button class="btn w" id="rb">← ${T('もどる','फर्कने','Back')}</button>
