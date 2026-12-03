@@ -52,11 +52,16 @@ let AC=null,AIDX=null,AIDXp=null;const BUF={},BUFp={};let curSrc=null;
    - 裏に回ると状態が "interrupted" になるので、running 以外なら毎回 resume する
    - タッチのたびに無音を1回鳴らして音の機能を有効にし直す */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-let AC_UNLOCKED=false;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();AC.onstatechange=()=>{if(AC.state!=='running')AC_UNLOCKED=false}}catch(e){}}if(AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}return AC}
-function unlockAudio(){const c=ac();if(!c||AC_UNLOCKED&&c.state==='running')return;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);AC_UNLOCKED=c.state==='running'}catch(e){}}
+let AC_UNLOCKED=false,AC_STALE=false;
+function ac(){if(!AC){try{const c=new (window.AudioContext||window.webkitAudioContext)();AC=c;c.onstatechange=()=>{if(c!==AC)return;if(c.state!=='running')AC_UNLOCKED=false;if(c.state==='interrupted')AC_STALE=true}}catch(e){}}if(AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}return AC}
+/* 別のアプリに切り替えて戻ると、iPhone では音の出口（AudioContext）が止まったまま／「動いているのに無音」になることがある。
+   戻ってきたら古い出口を捨て、次にタップした瞬間に新しく作り直す（タップの中で作らないと iPhone は音を出させない）。 */
+function freshAC(){AC_STALE=false;AC_UNLOCKED=false;GEN++;SEQ++;BUSY=0;try{if(curSrc)curSrc.stop()}catch(e){}curSrc=null;const old=AC;AC=null;try{if(old)old.close().catch(()=>{})}catch(e){}for(const k in BUF)delete BUF[k];for(const k in BUFp)delete BUFp[k];BUFUSE.length=0}
+function unlockAudio(){if(AC_STALE&&!document.hidden)freshAC();const c=ac();if(!c||AC_UNLOCKED&&c.state==='running')return;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);AC_UNLOCKED=c.state==='running'}catch(e){}}
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true,capture:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)AC_UNLOCKED=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){AC_STALE=true;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}else AC_UNLOCKED=false});
+window.addEventListener('pageshow',e=>{if(e.persisted)AC_STALE=true});
+['touchstart','pointerdown'].forEach(ev=>document.addEventListener(ev,()=>{if(AC_STALE&&!document.hidden){freshAC();unlockAudio()}},{passive:true,capture:true}));
 /* 失敗は覚えない（次に呼ばれたらもう一度読み込む）。展開済みの音は最大 BUFMAX 個まで（iPhone のメモリ対策） */
 function loadIdx(){if(!AIDXp)AIDXp=fetch('audio/index.json').then(r=>r.json()).then(j=>AIDX=j).catch(()=>{AIDXp=null;AIDX=null});return AIDXp}
 const BUFMAX=8,BUFUSE=[],PIN=new Set();
