@@ -65,10 +65,10 @@ var CD = [
  ['1f431','c',30,'風',20,30,''],['1f436','c',30,'地',30,30,''],['1f43c','c',40,'地',20,50,'防御型'],['1f439','c',20,'地',10,30,''],['1f427','c',30,'水',20,40,''],
  ['1f422','c',40,'水',10,60,'防御型'],['1f40c','c',20,'水',10,40,'防御型'],['1f418','c',60,'地',40,60,''],['1f98a','c',50,'火',30,40,'先制'],['1f42f','c',60,'火',50,40,'強打'],
  ['1f989','c',40,'風',30,30,'呪文無効'],['1f99c','c',30,'風',20,30,'収入'],['1f985','c',50,'風',40,30,'先制'],['1f47b','c',40,'無',30,30,'呪文無効'],['1f916','c',50,'無',30,50,'呪文無効'],
- ['1f432','c',80,'火',60,50,'強打'],['1f996','c',90,'地',70,50,''],['1f47e','c',70,'無',50,50,'道連れ'],['1f984','c',80,'風',50,60,'貫通'],['1f409','c',110,'水',70,70,'先制,貫通'],
+ ['1f432','c',80,'火',60,50,'強打'],['1f996','c',90,'地',70,50,'強打'],['1f47e','c',70,'無',50,50,'道連れ'],['1f984','c',80,'風',50,60,'貫通'],['1f409','c',110,'水',70,70,'先制,貫通'],
  ['1f479','c',100,'火',80,60,'強打'],['1f410','c',30,'地',20,30,''],['1f404','c',40,'地',20,50,'収入'],['1f412','c',30,'風',30,20,'先制'],['1f403','c',50,'水',40,50,''],
  ['1f99a','c',50,'風',30,40,'看板'],['1f98f','c',70,'地',50,60,'貫通'],['1f98b','c',20,'風',10,20,''],['1f99e','c',40,'水',30,40,''],['1f42a','c',40,'地',20,50,'収入'],
- ['1f43a','c',50,'風',40,30,'強打'],['1f9a5','c',30,'地',10,50,'防御型'],['1f988','c',60,'水',50,40,'先制'],['1f992','c',50,'地',30,50,''],['1f40b','c',80,'水',50,80,''],
+ ['1f43a','c',50,'風',40,30,'強打'],['1f9a5','c',30,'地',10,50,'防御型'],['1f988','c',60,'水',50,40,'先制'],['1f992','c',50,'地',30,50,''],['1f40b','c',80,'水',50,80,'呪文無効'],
  ['1f98d','c',70,'地',60,50,'強打'],['1f9a3','c',90,'地',60,70,'貫通'],['1f981','c',100,'火',80,60,'先制'],['1f99b','c',100,'水',60,90,'道連れ'],
  ['1fa98','e',20,{st:20}],['1f33a','e',20,{hp:30}],['1f38f','e',20,{st:30,hp:-10}],['1f3ee','e',20,{first:1}],['1f527','e',10,{st:10,hp:10}],['1f528','e',20,{st:20}],
  ['1f529','e',10,{hp:20}],['1fa9b','e',30,{nullEq:1}],['1f9ba','e',20,{hp:30}],['1f9ef','e',30,{nullAb:1}],
@@ -196,11 +196,15 @@ function newGame(meSorc) {
   G = { pl: [me, npc], cur: 0, round: 1, land: SQ.map(function (s) { return s.k === 'land' ? { owner: -1, lv: 0, el: s.el, cr: null, hpNow: 0, trap: null } : null; }), log: [], over: false, used: false };
   [me, npc].forEach(function (p) { for (var i = 0; i < 5; i++) drawCard(p, true); });
 }
-function savedDeck() {
-  var p = window.YT && YT.P(); if (!p || !p.bdeck || !p.bdeck.length) return null;
-  var coll = p.coll || {}, cnt = {}, d = p.bdeck.filter(function (id) { if (!DEF[id] || DEF[id].t === 'o') return false; cnt[id] = (cnt[id] || 0) + 1; return cnt[id] <= capOf(id, coll); });
-  return d.length >= DMIN ? d.slice(0, DMAX) : null;
+// 保存したデッキ（組みかけでもそのまま。持っていない枚数のぶんだけ のぞく）
+function deckList() {
+  var p = window.YT && YT.P(); if (!p || !p.bdeck) return [];
+  var coll = p.coll || {}, cnt = {};
+  return p.bdeck.filter(function (id) { if (!DEF[id] || DEF[id].t === 'o') return false; cnt[id] = (cnt[id] || 0) + 1; return cnt[id] <= capOf(id, coll); });
 }
+// 対戦に使えるデッキ（ちょうど40枚のときだけ）
+function savedDeck() { var d = deckList(); return d.length === DMAX ? d : null; }
+var BFEE = 500, BWIN = 1000; // 参加料（コイン）と 勝ったときのコイン
 var DMIN = 40, DMAX = 40; // デッキはちょうど40枚（カルドセプト・リボルトと同じ）
 var CAPR = { N: 4, R: 4, SR: 4, SSR: 4 }; // 同じカードは4枚まで（持っている枚数まで）
 function capOf(id, coll) { var d = DEF[id]; if (d.masc || id === 'tama') return 4; return Math.min(CAPR[d.rare] || 1, (coll || {})[id] || 0); }
@@ -214,8 +218,7 @@ function grantStarter() {
   P.bstarter = 1; P.bdeck = ids.slice(); YT.save(); return ids;
 }
 function myDeck() {
-  var sd = savedDeck(); if (sd) return shuffle(sd.slice());
-  return autoDeck();
+  return shuffle((savedDeck() || autoDeck()).slice());
 }
 var RK = { SSR: 4, SR: 3, R: 2, N: 1 };
 // 種類ごとの枚数をそろえてデッキを作る。pool: [[id, 枚数]]
@@ -905,12 +908,12 @@ function endGame(w, why) {
   if (G.over) return; G.over = true;
   if (w < 0) { var a0 = assets(0), a1 = assets(1); w = a0 >= a1 ? 0 : 1; log('ラウンド終了。資産の多いほうの勝利。'); }
   var WHY = { goal: G.pl[w].name + 'が 目標資産 ' + GOAL + 'ゴールドで 城に到着した。', round: MAXR + 'ラウンドが 終わった。資産の多いほうの勝利。', broke: G.pl[1 - w].name + 'の ゴールドと 土地が なくなった（破産）。', jackpot: G.pl[w].name + 'が 伝説の大当たり（5000分の1）を引いた！' }[why] || '';
-  var me = G.pl[0], win = w === 0, reward = win ? 150 : 30;
+  var me = G.pl[0], win = w === 0, reward = win ? BWIN : 0;
   try { var P = YT.P(); P.coins += reward; P.boardW = (P.boardW || 0) + (win ? 1 : 0); P.boardN = (P.boardN || 0) + 1; YT.save(); } catch (e) {}
   sfx(win ? 'win' : 'ng');
-  var m = modal('<h2 style="text-align:center;font-size:30px">' + (win ? '🏆 勝利！' : '😢 まけ…') + '</h2><div class="tx">' + kt(G.pl[w].name + 'の 勝利。') + '\n【理由】' + kt(WHY) + '\n' + kt('資産') + '：' + me.name + ' ' + assets(0) + 'G ／ ' + G.pl[1].name + ' ' + assets(1) + 'G\n🪙 コイン +' + reward + '</div><div class="row"><button class="b g" id="bdag">もう一回</button><button class="b k" id="bdcl">おわる</button></div>');
+  var m = modal('<h2 style="text-align:center;font-size:30px">' + (win ? '🏆 勝利！' : '😢 まけ…') + '</h2><div class="tx">' + kt(G.pl[w].name + 'の 勝利。') + '\n【理由】' + kt(WHY) + '\n' + kt('資産') + '：' + me.name + ' ' + assets(0) + 'G ／ ' + G.pl[1].name + ' ' + assets(1) + 'G\n🪙 コイン +' + reward + '</div><div class="row"><button class="b g" id="bdag">もう一回（' + BFEE + '🪙）</button><button class="b k" id="bdcl">おわる</button></div>');
   $('#bdcl', m).onclick = function () { closeM(); closeBoard(); };
-  $('#bdag', m).onclick = function () { closeM(); start(G.pl[0].sorc.id); };
+  $('#bdag', m).onclick = function () { var so = G.pl[0].sorc.id; if (!payFee()) return; closeM(); start(so); };
 }
 function closeBoard() { var r = $('#bd'); if (r) r.remove(); closeM(); G = null; try { YT.go('game'); } catch (e) {} }
 
@@ -928,29 +931,40 @@ var RULE = [
 '【戦闘】攻める側が先（守る側だけ先制なら守る側が先）。守る側は、属性が土地と同じなら 体力+（レベル × 10）。ダメージは のこる（周回でも回復しない）。',
 '【デッキ】' + DMAX + '枚ちょうど。同じカードは4枚まで（持っている枚数まで）。はじめに40枚のスターターがもらえる。'
 ];
-function open() {
+function welcome(after) {
   var got = grantStarter();
   if (got) {
-    var m = modal('<h2>🎁 スターターデッキ 40枚！</h2><p class="note">だれでも すぐ あそべる カードを プレゼント。ガチャで つよい カードを あつめて、デッキを つよくしよう！</p><div class="dgrid" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:46vh;overflow:auto">' +
+    var m = modal('<h2>🎁 ようこそ！ カード40枚 プレゼント！</h2><p class="note">ヤトラ・ボード（ゲームタブ）で つかえる デッキだよ。ガチャで つよい カードを あつめて、デッキを つよくしよう！</p><div class="dgrid" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:46vh;overflow:auto">' +
       got.filter(function (id, i) { return got.indexOf(id) === i; }).map(function (id) { return ycard(DEF[id], { w: 72 }); }).join('') + '</div><div class="row"><button class="b g" id="bdst">やったー！</button></div>');
     sfx('win'); try { window.YT && YT.confetti && YT.confetti(160); } catch (e) {}
-    $('#bdst', m).onclick = function () { closeM(); open(); }; return;
+    $('#bdst', m).onclick = function () { closeM(); if (after) after(); }; return true;
   }
+  return false;
+}
+function open() {
+  if (welcome(open)) return;
   var P = window.YT && YT.P(), coll = (P && P.coll) || {};
   var sorcs = ['yaku'].concat(Object.keys(DEF).filter(function (id) { return DEF[id].t === 'o' && id !== 'yaku' && coll[id]; }));
-  var sv = savedDeck(), dk = sv || autoDeck(), cnt = { c: 0, e: 0, s: 0, l: 0, t: 0 }; dk.forEach(function (id) { cnt[DEF[id].t]++; });
+  var dk = deckList(), ok40 = dk.length === DMAX, coins = (P && P.coins) || 0, cnt = { c: 0, e: 0, s: 0, l: 0, t: 0 }; dk.forEach(function (id) { cnt[DEF[id].t]++; });
   var o = modal('<h2>🏯 ヤトラ・ボード</h2><p class="note">ガチャのキャラで戦う、すごろく＋陣取りのカードゲーム</p><div class="tx" style="font-size:14px;line-height:2">' + RULE.map(kt).join('\n') + '</div>' +
-    '<p style="margin:6px 0;font-weight:900">あなたのデッキ' + (sv ? '' : '（おまかせ）') + '：' + dk.length + '枚（' + kt('クリーチャー') + cnt.c + '・' + kt('装備') + cnt.e + '・' + kt('呪文') + cnt.s + '・' + kt('土地') + cnt.l + '・' + kt('罠') + cnt.t + '）</p>' +
+    '<p style="margin:6px 0;font-weight:900">あなたのデッキ：<span style="color:' + (ok40 ? '#5cff9d' : '#ff6b81') + '">' + dk.length + '/' + DMAX + '枚</span>（' + kt('クリーチャー') + cnt.c + '・' + kt('装備') + cnt.e + '・' + kt('呪文') + cnt.s + '・' + kt('土地') + cnt.l + '・' + kt('罠') + cnt.t + '）</p>' +
+    (ok40 ? '' : '<p class="note" style="color:#ff9db0;font-size:14px">' + kt('デッキが ' + DMAX + '枚ではないので 対戦できない。デッキを組もう。') + '</p>') +
     '<div class="row" style="margin:0 0 6px"><button class="b" id="bddk">🃏 デッキを組む</button></div>' +
+    '<p style="margin:6px 0;font-weight:900;text-align:center">🪙 参加料 ' + BFEE + 'コイン（勝つと ' + BWIN + 'コイン！）　持っている：' + coins + '</p>' +
     '<p style="margin:6px 0;font-weight:900">' + kt('ソーサラー') + 'を' + kt('選ぶ') + '：</p><div class="row" id="bdso">' + sorcs.map(function (id, k) { var d = DEF[id]; return '<button class="cd to' + (k === 0 ? ' ok' : '') + '" data-id="' + id + '" style="border:2px solid #fff">' + pic(d) + '<div>' + esc(d.name) + '</div></button>'; }).join('') + '</div>' +
     '<div class="tx" id="bdsx" style="font-size:14px">' + kt(fxText(DEF.yaku)) + '</div>' +
-    '<div class="row"><button class="b g" id="bdgo">NPCと対戦</button><button class="b p" id="bdon">オンライン対戦</button><button class="b k" id="bdcl">もどる</button></div>');
+    '<div class="row"><button class="b g" id="bdgo"' + (ok40 && coins >= BFEE ? '' : ' disabled') + '>NPCと対戦（' + BFEE + '🪙）</button><button class="b p" id="bdon">オンライン対戦</button><button class="b k" id="bdcl">もどる</button></div>');
   var sel = 'yaku';
   o.querySelectorAll('#bdso .cd').forEach(function (b) { b.onclick = function () { sel = b.dataset.id; o.querySelectorAll('#bdso .cd').forEach(function (x) { x.classList.toggle('ok', x === b); }); $('#bdsx', o).innerHTML = kt(fxText(DEF[sel])); }; });
   $('#bdcl', o).onclick = closeM;
   $('#bddk', o).onclick = function () { closeM(); deckEdit(open); };
   $('#bdon', o).onclick = function () { var n = modal('<h2>🌐 オンライン対戦</h2><div class="tx">' + kt('じゅんびちゅう。サーバーの用意ができたら、友だちと対戦できるようになる。いまは NPC と対戦してね。') + '</div><div class="row"><button class="b k" id="bdc2">OK</button></div>'); $('#bdc2', n).onclick = function () { n.remove(); }; };
-  $('#bdgo', o).onclick = function () { closeM(); start(sel); };
+  $('#bdgo', o).onclick = function () { if (!payFee()) return; closeM(); start(sel); };
+}
+function payFee() {
+  var P = YT.P(); if (!savedDeck()) return false;
+  if ((P.coins || 0) < BFEE) { var m = modal('<div class="tx">' + kt('コインが たりない。参加料は ' + BFEE + 'コイン。クイズで ためよう！') + '</div><div class="row"><button class="b k" id="bdc3">OK</button></div>'); $('#bdc3', m).onclick = function () { m.remove(); }; return false; }
+  P.coins -= BFEE; YT.save(); return true;
 }
 function start(sorc) {
   var r = $('#bd'); if (r) r.remove();
@@ -970,7 +984,7 @@ function deckEdit(back) {
   var ids = Object.keys(DEF).filter(function (id) { return DEF[id].t !== 'o' && (coll[id] || DEF[id].masc || id === 'tama'); });
   var TO = { c: 0, e: 1, s: 2, l: 3, t: 4 };
   ids.sort(function (a, b) { var x = DEF[a], y = DEF[b]; return TO[x.t] - TO[y.t] || RK[y.rare] - RK[x.rare] || x.cost - y.cost; });
-  var cnt = {}; (savedDeck() || autoDeck()).forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; });
+  var cnt = {}; deckList().forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; });
   function mx(id) { return capOf(id, coll); }
   function total() { var n = 0; Object.keys(cnt).forEach(function (k) { n += cnt[k]; }); return n; }
   function byT(t) { var n = 0; Object.keys(cnt).forEach(function (k) { if (DEF[k].t === t) n += cnt[k]; }); return n; }
@@ -986,7 +1000,7 @@ function deckEdit(back) {
       '<div class="dgrid">' + list.map(function (id) { return '<button data-id="' + id + '">' + ycard(DEF[id], { w: 96, n: cnt[id] || 0, off: !cnt[id] }) + '<span class="inf" data-i="' + id + '">i</span></button>'; }).join('') + '</div>' +
       '<div class="dbar"><div class="dsum"><span class="' + (ok ? 'good' : 'bad') + '">' + n + '/' + DMAX + '枚</span>　' + kt(TY.c) + c + '・' + kt(TY.e) + byT('e') + '・' + kt(TY.s) + byT('s') + '・' + kt(TY.l) + byT('l') + '・' + kt(TY.t) + byT('t') +
       (c < 16 ? '<br><span class="bad">' + kt('クリーチャーは 16枚以上が おすすめ') + '</span>' : '') + '</div>' +
-      '<div class="row"><button class="b p" id="dkau">おまかせ</button><button class="b k" id="dkcl">ぜんぶ はずす</button><button class="b g" id="dksv"' + (ok ? '' : ' disabled') + '>ほぞん</button></div></div>';
+      '<div class="row"><button class="b p" id="dkau">おまかせ</button><button class="b k" id="dkcl">ぜんぶ はずす</button><button class="b g" id="dksv">' + (ok ? 'ほぞん' : 'とちゅうで ほぞん') + '</button></div></div>';
     var y = window.scrollY;
     $('#dkx', root).onclick = close;
     root.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; draw(); root.scrollTop = 0; }; });
@@ -1010,5 +1024,5 @@ function info(id, extra) {
   var o = modal(cardHTML(DEF[id]) + (extra || '') + '<div class="row"><button class="b k" id="bdcl">とじる</button></div>');
   $('#bdcl', o).onclick = closeM; o.onclick = function (e) { if (e.target === o) closeM(); }; return o;
 }
-window.YBoard = { open: open, deck: deckEdit, _fx: fxText, _render: function () { render(); }, card: function (id, op) { return DEF[id] ? ycard(DEF[id], op) : ''; }, info: info, starter: grantStarter, has: function (id) { return !!DEF[id]; }, _G: function () { return G; }, _DEF: DEF };
+window.YBoard = { open: open, welcome: welcome, deck: deckEdit, _fx: fxText, _render: function () { render(); }, card: function (id, op) { return DEF[id] ? ycard(DEF[id], op) : ''; }, info: info, starter: grantStarter, has: function (id) { return !!DEF[id]; }, _G: function () { return G; }, _DEF: DEF };
 })();
