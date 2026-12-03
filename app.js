@@ -61,7 +61,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)AC_UNLOCKE
 function loadIdx(){if(!AIDXp)AIDXp=fetch('audio/index.json').then(r=>r.json()).then(j=>AIDX=j).catch(()=>{AIDXp=null;AIDX=null});return AIDXp}
 const BUFMAX=8,BUFUSE=[],PIN=new Set();
 function touchBuf(f){const i=BUFUSE.indexOf(f);if(i>=0)BUFUSE.splice(i,1);BUFUSE.push(f);while(BUFUSE.length>BUFMAX){const j=BUFUSE.findIndex(x=>!PIN.has(x));if(j<0)break;const old=BUFUSE.splice(j,1)[0];delete BUF[old];delete BUFp[old]}}
-function loadBuf(f){touchBuf(f);if(!BUFp[f])BUFp[f]=fetch('audio/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ng)=>ac().decodeAudioData(b,ok,ng))).then(b=>BUF[f]=b).catch(()=>{delete BUFp[f];return null});return BUFp[f]}
+/* 先読み: 次に使う音声ファイルを、鳴らす前にダウンロードだけしておく（展開はしないのでメモリを食わない）。最大 RAWMAX 個 */
+const RAW={},RAWU=[],RAWMAX=24;
+function rawGet(f){if(!RAW[f]){RAW[f]=fetch('audio/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete RAW[f];return null});RAWU.push(f);while(RAWU.length>RAWMAX)delete RAW[RAWU.shift()]}return RAW[f]}
+function prefetchKeys(keys){if(!keys||!keys.length)return;loadIdx().then(()=>{if(AIDX)keys.forEach(k=>{const e=AIDX[k];if(e)rawGet(e[0])})})}
+function loadBuf(f){touchBuf(f);if(!BUFp[f])BUFp[f]=rawGet(f).then(b=>{if(!b)throw 0;return new Promise((ok,ng)=>ac().decodeAudioData(b.slice(0),ok,ng))}).then(b=>BUF[f]=b).catch(()=>{delete BUFp[f];delete RAW[f];return null});return BUFp[f]}
 /* 音声は1本ずつ順番に流す。
    - GEN: 新しい音で「割り込む」たびに増える。古い呼び出しは読み込み後に取り消される（二重再生を防ぐ）
    - BUSY: 今の音が終わる時刻。follow=true の音はそれまで待ってから流す（途中で切らない） */
@@ -75,7 +79,7 @@ let SEQ=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* 聴解などの連続再生。押したら今の音を止めて最初から流す。
    録音が見つからない／読み込めない時は端末の読み上げ（TTS）で必ず音を出す（無音にしない）。 */
 const SEQTXT={};
-async function playSeq(keys){stopAudio();const my=SEQ;for(const k of keys){if(my!==SEQ)return;
+async function playSeq(keys){stopAudio();const my=SEQ;await loadIdx();if(my!==SEQ)return;if(AIDX)keys.forEach(k=>{const e=AIDX[k];if(e)loadBuf(e[0])});for(const k of keys){if(my!==SEQ)return;
   const ok=await playKey(k,1,true);if(my!==SEQ)return;
   if(!ok){const t=SEQTXT[k];if(t){ttsFallback(t);await sleep(Math.max(1200,t.length*230))}continue}
   while(my===SEQ&&playing())await sleep(60);await sleep(250)}}
@@ -337,7 +341,7 @@ function renderQ(){const q=Q.qs[Q.i];$('#fb').hidden=true;$('#qp').style.width=(
  let h=`<div class="qcard">${q.jl?`<span class="pill" style="padding:1px 10px;font-size:13px;margin-bottom:6px">JLPT · ${esc(q.jl)}</span>`:''}<div class="qtype">${q.type}</div>${q.html}</div>`;
  if(q.order)h+=`<div class="ans" id="oans"></div><div class="pool" id="opool"></div><p style="margin-top:14px"><button class="btn g full" id="ochk" disabled>${T('チェック','जाँच','Check')}</button></p>`;
  else h+=`<div class="chs">${q.ch.map((c,i)=>`<button class="ch" data-i="${i}">${c.html}</button>`).join('')}</div>`;
- $('#qbox').innerHTML=h;stopAudio();if(q.order)drawOrder(q);if(q.auto)setTimeout(()=>say(q.spell||q.say),300);if(q.autoSeq)setTimeout(()=>playSeq(q.seq),400);
+ $('#qbox').innerHTML=h;stopAudio();if(q.order)drawOrder(q);if(q.auto)setTimeout(()=>say(q.spell||q.say),300);if(q.autoSeq)setTimeout(()=>playSeq(q.seq),400);for(let j=1;j<=2;j++){const nq=Q.qs[Q.i+j];if(nq&&nq.seq)prefetchKeys(nq.seq)}
  if(Q.mode==='ranked'){Q.qStart=NOW();clearInterval(Q.qtm);Q.qtm=setInterval(()=>{if(!Q){return}const left=10-(NOW()-Q.qStart)/1000;const tb=$('#tb');if(tb)tb.style.width=Math.max(0,left*10)+'%';if(left<=0){clearInterval(Q.qtm);const qq=Q.qs[Q.i];if(qq.done)return;document.querySelectorAll('.ch').forEach(x=>{x.disabled=true;if(qq.ch&&qq.ch[+x.dataset.i]&&qq.ch[+x.dataset.i].key===qq.ans)x.classList.add('ok')});bigText('TIME UP','#ff4757');answer(false,null)}},100)}}
 function drawOrder(q){const inA=new Set(q.pick.map(x=>x.i));$('#oans').innerHTML=q.pick.map((x,k)=>`<button class="chip" data-a="${k}">${esc(x.t)}</button>`).join('')||`<span class="mut" style="padding:10px">${NE('यहाँ थिच्दै राख्नुहोस्','Tap words to place them')}</span>`;
  $('#opool').innerHTML=q.pool.map((x,k)=>inA.has(x.i)?'':`<button class="chip" data-p="${k}">${esc(x.t)}</button>`).join('');$('#ochk').disabled=q.spell?q.pick.length<1:q.pick.length!==q.pool.length}
@@ -795,4 +799,5 @@ function boot(){if(P())enterHome();else go('prof');boardInit()}
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 document.addEventListener('pointerdown',()=>ac(),{passive:true});
 splash();
+setTimeout(()=>loadIdx(),1200);
 })();
