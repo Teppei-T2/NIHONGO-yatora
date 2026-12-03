@@ -1,7 +1,7 @@
 /* オフラインでも動くようにするサービスワーカー
    - プログラム・教材（html / js / json）: ネット優先。つながらない時だけ保存済みを使う → 更新がすぐ届く
    - 音声・画像: 保存済みを優先（量が多いため）。新しいファイルは一度読んだ時に保存する */
-const C='yatra-v7';
+const C='yatra-v8';
 const CORE=['./','index.html','app.js','brand.js','data.js','data_n4.js','data_n3.js','data_n5.js','data_n4b.js','data_kanji.js','data_kanji2.js','data_more.js','data_n4c.js','manifest.json','audio/index.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

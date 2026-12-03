@@ -47,10 +47,19 @@ applyLang();
 
 /* ---------- audio (Zundamon sprites) ---------- */
 let AC=null,AIDX=null,AIDXp=null;const BUF={},BUFp={};let curSrc=null;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+/* iPhone（ホーム画面アプリ）対策:
+   - 消音スイッチがオンでも鳴るよう「音楽と同じ扱い」にする（iOS 17 以降）
+   - 裏に回ると状態が "interrupted" になるので、running 以外なら毎回 resume する
+   - タッチのたびに無音を1回鳴らして音の機能を有効にし直す */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let AC_UNLOCKED=false;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();AC.onstatechange=()=>{if(AC.state!=='running')AC_UNLOCKED=false}}catch(e){}}if(AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}return AC}
+function unlockAudio(){const c=ac();if(!c||AC_UNLOCKED&&c.state==='running')return;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);AC_UNLOCKED=c.state==='running'}catch(e){}}
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)AC_UNLOCKED=false});
 function loadIdx(){if(!AIDXp)AIDXp=fetch('audio/index.json').then(r=>r.json()).then(j=>AIDX=j).catch(()=>AIDX={});return AIDXp}
 function loadBuf(f){if(!BUFp[f])BUFp[f]=fetch('audio/'+f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac().decodeAudioData(b,ok,ng))).then(b=>BUF[f]=b).catch(()=>null);return BUFp[f]}
-async function playKey(key,vol){const c=ac();if(!c)return false;await loadIdx();const e=AIDX&&AIDX[key];if(!e)return false;const b=await loadBuf(e[0]);if(!b)return false;
+async function playKey(key,vol){const c=ac();if(!c)return false;if(c.state!=='running'){try{await Promise.race([c.resume(),sleep(400)])}catch(e){}}await loadIdx();const e=AIDX&&AIDX[key];if(!e)return false;const b=await loadBuf(e[0]);if(!b)return false;
   try{if(curSrc)curSrc.stop()}catch(x){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=vol||1;s.buffer=b;s.connect(g);g.connect(c.destination);s.start(0,e[1],e[2]+.05);curSrc=s;return true}
 let SEQ=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function playSeq(keys){const my=++SEQ;for(const k of keys){if(my!==SEQ)return;await loadIdx();const e=AIDX&&AIDX[k];if(!e)continue;await playKey(k);await sleep(e[2]*1000+350)}}
@@ -764,6 +773,6 @@ function vOno(page){const p=P();if(page===undefined)page=p.onoSeen?-1:0;
 /* ---------- boot ---------- */
 function boot(){if(P())enterHome();else go('prof');boardInit()}
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-document.addEventListener('pointerdown',()=>ac(),{once:true});
+document.addEventListener('pointerdown',()=>ac(),{passive:true});
 splash();
 })();
