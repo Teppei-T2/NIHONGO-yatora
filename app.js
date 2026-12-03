@@ -67,13 +67,19 @@ function loadBuf(f){touchBuf(f);if(!BUFp[f])BUFp[f]=fetch('audio/'+f).then(r=>{i
    - BUSY: 今の音が終わる時刻。follow=true の音はそれまで待ってから流す（途中で切らない） */
 let GEN=0,BUSY=0;
 function playing(){return performance.now()<BUSY-50}
-async function playKey(key,vol,follow){const my=follow?GEN:++GEN;const c=ac();if(!c)return false;if(c.state!=='running'){try{await Promise.race([c.resume(),sleep(400)])}catch(e){}}await loadIdx();const e=AIDX&&AIDX[key];if(!e)return false;const b=await loadBuf(e[0]);if(!b)return false;
+async function playKey(key,vol,follow){const my=follow?GEN:++GEN;const c=ac();if(!c)return false;if(c.state!=='running'){try{await Promise.race([c.resume(),sleep(400)])}catch(e){}if(c.state!=='running')return false}await loadIdx();const e=AIDX&&AIDX[key];if(!e)return false;const b=await loadBuf(e[0]);if(!b)return false;
   if(follow){while(my===GEN&&playing())await sleep(60)}
   if(my!==GEN)return true;
-  try{if(curSrc)curSrc.stop()}catch(x){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=vol||1;s.buffer=b;s.connect(g);g.connect(c.destination);const d=e[2]+.2;s.start(0,e[1],d);curSrc=s;BUSY=performance.now()+d*1000;return true}
+  try{if(curSrc)curSrc.stop()}catch(x){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=vol||1;s.buffer=b;s.connect(g);g.connect(c.destination);const d=e[2]+.2;s.start(0,e[1],d);curSrc=s;BUSY=c.state==='running'?performance.now()+d*1000:0;return true}
 let SEQ=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function playSeq(keys){const my=++SEQ;GEN++;for(const k of keys){if(my!==SEQ)return;await loadIdx();const e=AIDX&&AIDX[k];if(!e)continue;await playKey(k,1,true);if(my!==SEQ)return;while(my===SEQ&&playing())await sleep(60);await sleep(250)}}
-function stopAudio(){SEQ++;GEN++;BUSY=0;try{if(curSrc)curSrc.stop()}catch(e){}}
+/* 聴解などの連続再生。押したら今の音を止めて最初から流す。
+   録音が見つからない／読み込めない時は端末の読み上げ（TTS）で必ず音を出す（無音にしない）。 */
+const SEQTXT={};
+async function playSeq(keys){stopAudio();const my=SEQ;for(const k of keys){if(my!==SEQ)return;
+  const ok=await playKey(k,1,true);if(my!==SEQ)return;
+  if(!ok){const t=SEQTXT[k];if(t){ttsFallback(t);await sleep(Math.max(1200,t.length*230))}continue}
+  while(my===SEQ&&playing())await sleep(60);await sleep(250)}}
+function stopAudio(){SEQ++;GEN++;BUSY=0;try{if(curSrc)curSrc.stop()}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
 function ttsFallback(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 async function say(text,follow){const ok=await playKey(kk(text),1,follow);if(!ok)ttsFallback(rd(text))}
 const sayNext=t=>say(t,true);
@@ -285,6 +291,7 @@ function prep(it,mode){if(it.kind.length===1&&'jwchn'.indexOf(it.kind)>=0)return
   const order=shuffle(opts);q.ch=order.map((o,j)=>({key:o.t,html:audioCh?`<b style="font-size:26px">${j+1}</b>`:esc(o.t)}));
   q.type=T(audioCh?'きいて、いちばん いい へんじを えらんで ください':'はなしを きいて、こたえを えらんで ください',audioCh?'सुनेर सबैभन्दा उपयुक्त जवाफ छान्नुहोस्':'कुराकानी सुनेर उत्तर छान्नुहोस्',audioCh?'Listen and choose the best response':'Listen and choose the answer');
   q.seq=audioCh?[q.lkey,...order.flatMap((o,j)=>['NUM'+(j+1),o.a])]:[q.lkey];
+  SEQTXT[q.lkey]=it.lines.map(x=>x[1]).join('。');order.forEach((o,j)=>{SEQTXT[o.a]=o.t;SEQTXT['NUM'+(j+1)]=(j+1)+'ばん'});
   q.html=`<div style="display:flex;gap:12px;justify-content:center;align-items:center"><button class="speak" data-seq="1">▶</button>${audioCh?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${order.map((o,j)=>`<button class="chip" data-one="${o.a}">▶ ${j+1}</button>`).join('')}</div>`:''}</div><p class="note">${NE('बटन थिचेर जति पटक पनि सुन्न सकिन्छ','Tap to listen as many times as you like')}</p>`;
   q.autoSeq=true;const SP={N:'ナレーター',M:'おとこ',F:'おんな'};
   q.note=`<div style="text-align:left;font-size:15px;line-height:1.7">${it.lines.filter(l=>l[0]!=='N'||it.lines.length<3).map(l=>`<div><b>${SP[l[0]]}</b>：${esc(l[1])}</div>`).join('')}${audioCh?`<div style="margin-top:6px">${order.map((o,j)=>`<div>${j+1}. ${esc(o.t)}${o.ok?' ✅':''}</div>`).join('')}</div>`:''}</div><div class="tr ne">${esc(it.ne)}</div><div class="tr en">${esc(it.en)}</div>`}
