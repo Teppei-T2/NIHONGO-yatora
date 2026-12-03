@@ -687,7 +687,7 @@ async function terrCmd(pi) {
     bt.push(['🔁 手札のクリーチャーと 交換', 'sw', sw]);
     var o = modal('<h2>🏰 領地コマンド</h2><div class="tx">' + kt(l.el + '属性・レベル' + l.lv + '・価値' + LVV[l.lv] + 'G' + (l.cr ? '・' + DEF[l.cr].name : '')) + '</div><div class="row" style="flex-direction:column">' +
       bt.map(function (b, k) { return '<button class="b ' + (b[1] === 'sw' ? 'p' : b[1][0] === 'l' ? 'g' : '') + '" data-k="' + k + '"' + (b[2] ? '' : ' disabled') + '>' + kt(b[0]) + '</button>'; }).join('') + '<button class="b k" id="tcno">やめる</button></div>');
-    var pickd = await new Promise(function (res) { o.querySelectorAll('[data-k]').forEach(function (e) { e.onclick = function () { closeM(); res(bt[+e.dataset.k][1]); }; }); $('#tcno', o).onclick = function () { closeM(); res(null); }; });
+    var pickd = await new Promise(function (res) { o.querySelectorAll('button[data-k]').forEach(function (e) { e.onclick = function () { closeM(); res(bt[+e.dataset.k][1]); }; }); $('#tcno', o).onclick = function () { closeM(); res(null); }; });
     if (!pickd) continue;
     if (pickd.slice(0, 2) === 'lv') { var to = +pickd.slice(2), cc = lvCost(p, l, to - l.lv); p.gold -= cc; l.lv = to; log(p.name + 'は 土地をレベル' + to + 'に上げた（' + cc + 'G）。'); }
     else if (pickd.slice(0, 2) === 'el') { p.gold -= ELCOST; l.el = pickd.slice(2); log(p.name + 'は 土地の属性を ' + l.el + 'に変えた（' + ELCOST + 'G）。'); }
