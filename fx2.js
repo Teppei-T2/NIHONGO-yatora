@@ -156,9 +156,11 @@ function bnew(top) {
 function bcount() { return LV === 'max' ? Math.min(40, Math.round(innerWidth * innerHeight / 16000)) : LV === 'low' ? 12 : 0; }
 function bgReset() { BG = []; var n = bcount(); for (var i = 0; i < n; i++) BG.push(bnew(false)); if (!n) bx.clearRect(0, 0, innerWidth, innerHeight); }
 bgReset();
+var bHid = 0;
 function bloop(ts) {
   requestAnimationFrame(bloop);
   if (document.hidden || !BG.length) return;
+  if (document.querySelector('#quiz:not([hidden])')) { if (!bHid) { bx.clearRect(0, 0, innerWidth, innerHeight); bHid = 1; } return; } bHid = 0; // 出題中は背景に隠れて見えないので描かない
   if (ts - bLast < 33) return; // 30fps で十分（電池にやさしく）
   bLast = ts;
   var W = innerWidth, H = innerHeight, fever = !!document.querySelector('#quiz.fever:not([hidden])');

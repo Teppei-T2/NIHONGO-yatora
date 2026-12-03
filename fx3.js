@@ -9,6 +9,7 @@ function lv() { return document.documentElement.dataset.fx || 'max'; }
 
 /* ---------- 見た目（CSS） ---------- */
 var HOLO = 'linear-gradient(115deg,#ff3fa4,#ffd23f,#3fffb2,#3fb8ff,#b35bff,#ff3fa4,#ffd23f)';
+var STARS = "url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><path d='M9 3l1.6 4.4L15 9l-4.4 1.6L9 15l-1.6-4.4L3 9l4.4-1.6z' fill='%23fff'/><path d='M33 25l1.1 3L37 29l-2.9 1L33 33l-1.1-3L29 29l2.9-1z' fill='%23fff6b0'/><circle cx='40' cy='8' r='1.6' fill='%23fff'/><circle cx='22' cy='20' r='1.2' fill='%23ffe3f6'/><circle cx='14' cy='38' r='1.8' fill='%23fff'/><circle cx='44' cy='42' r='1' fill='%23d6f7ff'/><path d='M24 38l.8 2.2L27 41l-2.2.8L24 44l-.8-2.2L21 41l2.2-.8z' fill='%23fff'/></svg>\")";
 var GLIT = // ラメ（小さな光の粒を何層も重ねる）
   'radial-gradient(circle at 20% 30%,rgba(255,255,255,.95) 0 1.2px,transparent 2px),' +
   'radial-gradient(circle at 70% 60%,rgba(255,215,80,.9) 0 1.4px,transparent 2.2px),' +
@@ -26,24 +27,31 @@ var css = [
 /* 平常時: いままでのフィーバーの派手さを、ふだんの状態にする */
 'html:not([data-fx=off]) #quiz:not(.fever){background:linear-gradient(120deg,#ff8cc6,#ffe07a,#7dfcb8,#8fc4ff,#c9a2ff,#ff8cc6);background-size:400% 400%;animation:rain 7s linear infinite}',
 'html:not([data-fx=off]) #quiz>.qtop,html:not([data-fx=off]) #quiz>.tbar,html:not([data-fx=off]) #quiz>.qmain{position:relative;z-index:1}',
-/* 出題パネル: ホログラムの縁＋ラメ＋光が横切る */
-'html:not([data-fx=off]) #quiz .qcard{position:relative;isolation:isolate;overflow:hidden;border:5px solid transparent;' +
-  'background:linear-gradient(160deg,#fff 0%,#fff7fd 45%,#f3fbff 100%) padding-box,' + HOLO + ' border-box;background-size:100% 100%,300% 100%;' +
-  'animation:f3holo 4s linear infinite;box-shadow:0 8px 0 #22184a,0 0 26px rgba(255,120,210,.55),0 0 60px rgba(120,200,255,.35)}',
-'html:not([data-fx=off]) #quiz .qcard::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:' + GLIT + ';background-size:14px 14px,17px 17px,13px 13px,19px 19px,15px 15px;animation:f3glit 1.6s steps(6) infinite alternate}',
-'html:not([data-fx=off]) #quiz .qcard::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:38%;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);mix-blend-mode:soft-light;animation:f3sweep 2.8s ease-in-out infinite}',
-/* 選択カード: パール地＋ホログラムの縁＋ラメ（正解・不正解の色はそのまま） */
+/* 出題パネル・選択カード（v3.6）: 白をなくして宝石色に。動きは transform と opacity だけ（GPUで軽い） */
+'@keyframes f3drift{to{transform:translate(48px,48px)}}',
+'@keyframes f3twk{0%,100%{opacity:.35}50%{opacity:1}}',
+'@keyframes f3glow{0%,100%{opacity:.35}50%{opacity:.95}}',
+'html:not([data-fx=off]) #quiz .qcard{position:relative;isolation:isolate;overflow:hidden;border:6px solid transparent;' +
+  'background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 38%) padding-box,linear-gradient(135deg,#ff9fd6 0%,#ffd86b 34%,#8ff0cf 66%,#a9b8ff 100%) padding-box,' + HOLO + ' border-box;' +
+  'box-shadow:0 8px 0 #22184a,0 0 28px rgba(255,80,190,.6),0 0 70px rgba(80,180,255,.4),inset 0 0 0 3px rgba(255,255,255,.55),inset 0 -14px 26px rgba(120,40,200,.28)}',
+'html:not([data-fx=off]) #quiz .qcard::before{content:"";position:absolute;inset:-48px;z-index:-1;pointer-events:none;background:' + STARS + ';background-size:48px 48px;will-change:transform,opacity;animation:f3drift 3.2s linear infinite,f3twk 1.4s ease-in-out infinite}',
+'html:not([data-fx=off]) #quiz .qcard::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:42%;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);will-change:transform;animation:f3sweep 2.6s ease-in-out infinite}',
 'html:not([data-fx=off]) #quiz .ch{position:relative;isolation:isolate;overflow:hidden}',
-'html:not([data-fx=off]) #quiz .ch:not(.ok):not(.ng){border:4px solid transparent;' +
-  'background:linear-gradient(150deg,#ffffff,#fff0fa 40%,#eef8ff 75%,#fffbe8) padding-box,' + HOLO + ' border-box;background-size:100% 100%,300% 100%;' +
-  'animation:f3holo 3s linear infinite;box-shadow:0 6px 0 #22184a,0 0 16px rgba(255,120,210,.45)}',
-'html:not([data-fx=off]) #quiz .ch:not(.ok):not(.ng):nth-child(2){animation-delay:-.75s}html:not([data-fx=off]) #quiz .ch:not(.ok):not(.ng):nth-child(3){animation-delay:-1.5s}html:not([data-fx=off]) #quiz .ch:not(.ok):not(.ng):nth-child(4){animation-delay:-2.25s}',
-'html:not([data-fx=off]) #quiz .ch::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:' + GLIT + ';background-size:13px 13px,16px 16px,12px 12px,18px 18px,14px 14px;animation:f3glit 1.3s steps(5) infinite alternate}',
-'html:not([data-fx=off]) #quiz .ch::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:45%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);mix-blend-mode:soft-light;animation:f3sweep 2.4s ease-in-out infinite}',
+'html:not([data-fx=off]) #quiz .ch:not(.ok):not(.ng){color:#fff;border:3px solid rgba(255,255,255,.9);text-shadow:0 2px 0 rgba(40,0,60,.55),0 0 8px rgba(40,0,60,.35);' +
+  'box-shadow:0 6px 0 #22184a,0 0 18px rgba(255,80,190,.55),inset 0 3px 0 rgba(255,255,255,.45),inset 0 -8px 16px rgba(30,0,60,.3);' +
+  'background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 46%),linear-gradient(145deg,#ff2e93,#ff7a3d)}',
+'html:not([data-fx=off]) #quiz .ch:not(.ok):not(.ng):nth-child(2){background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 46%),linear-gradient(145deg,#7b2cff,#2f8bff);box-shadow:0 6px 0 #22184a,0 0 18px rgba(120,80,255,.6),inset 0 3px 0 rgba(255,255,255,.45),inset 0 -8px 16px rgba(30,0,60,.3)}',
+'html:not([data-fx=off]) #quiz .ch:not(.ok):not(.ng):nth-child(3){background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 46%),linear-gradient(145deg,#00a884,#00c2ff);box-shadow:0 6px 0 #22184a,0 0 18px rgba(0,210,200,.6),inset 0 3px 0 rgba(255,255,255,.45),inset 0 -8px 16px rgba(30,0,60,.3)}',
+'html:not([data-fx=off]) #quiz .ch:not(.ok):not(.ng):nth-child(4){background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 46%),linear-gradient(145deg,#ff8a00,#e8005c);box-shadow:0 6px 0 #22184a,0 0 18px rgba(255,150,0,.6),inset 0 3px 0 rgba(255,255,255,.45),inset 0 -8px 16px rgba(30,0,60,.3)}',
+'html:not([data-fx=off]) #quiz .ch:not(.ok):not(.ng) .en,html:not([data-fx=off]) #quiz .ch:not(.ok):not(.ng) *{color:#fff}',
+'html:not([data-fx=off]) #quiz .ch::before{content:"";position:absolute;inset:-48px;z-index:-1;pointer-events:none;background:' + STARS + ';background-size:48px 48px;will-change:transform,opacity;animation:f3drift 2.6s linear infinite,f3twk 1.1s ease-in-out infinite}',
+'html:not([data-fx=off]) #quiz .ch:nth-child(2)::before{animation-delay:-.7s,-.3s}html:not([data-fx=off]) #quiz .ch:nth-child(3)::before{animation-delay:-1.4s,-.6s}html:not([data-fx=off]) #quiz .ch:nth-child(4)::before{animation-delay:-2s,-.9s}',
+'html:not([data-fx=off]) #quiz .ch::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:45%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);will-change:transform;animation:f3sweep 2.4s ease-in-out infinite}',
 'html:not([data-fx=off]) #quiz .ch:nth-child(2)::after{animation-delay:.3s}html:not([data-fx=off]) #quiz .ch:nth-child(3)::after{animation-delay:.6s}html:not([data-fx=off]) #quiz .ch:nth-child(4)::after{animation-delay:.9s}',
-'html:not([data-fx=off]) #quiz .chip{border:3px solid transparent;background:linear-gradient(150deg,#ffffff,#fff0fa 45%,#eef8ff) padding-box,' + HOLO + ' border-box;background-size:100% 100%,300% 100%;animation:f3holo 3s linear infinite;box-shadow:0 5px 0 #22184a,0 0 12px rgba(255,120,210,.45)}',
+'html:not([data-fx=off]) #quiz .ch:disabled:not(.ok):not(.ng){filter:saturate(.55) brightness(.9)}',
+'html:not([data-fx=off]) #quiz .chip{border:3px solid #fff;color:#22184a;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 50%),linear-gradient(145deg,#fff06a,#ffb020);box-shadow:0 5px 0 #22184a,0 0 12px rgba(255,190,0,.6)}',
 'html:not([data-fx=off]) #quiz .ch.ok{box-shadow:0 6px 0 var(--greenD),0 0 30px #3fffb2,0 0 70px #ffd23f}',
-'html[data-fx=low] #quiz .qcard::before,html[data-fx=low] #quiz .ch::before{animation:none}',
+'html[data-fx=low] #quiz .qcard::before,html[data-fx=low] #quiz .ch::before{animation:none;opacity:.6}',
 /* フィーバー: クラブの最高潮 */
 'html:not([data-fx=off]) #quiz.fever{background:radial-gradient(circle at 50% 28%,#4a0f8f 0%,#1a0640 45%,#07000f 100%);animation:none}',
 'html:not([data-fx=off]) #quiz.fever .qcard{animation:f3holo 1.2s linear infinite,f3neon .94s ease-in-out infinite;border-width:6px}',
@@ -81,15 +89,15 @@ var mtxt = 'FEVER ×2 ★ フィーバー ★ ज्वरो! ★ PARTY TIME �
 mq.innerHTML = '<span>' + mtxt + mtxt + mtxt + mtxt + '</span>';
 document.body.appendChild(cv); document.body.appendChild(edge); document.body.appendChild(mq);
 var cx = cv.getContext('2d'), W = 0, H = 0, DPR = 1;
-function size() { DPR = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+function size() { DPR = 1; W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
 addEventListener('resize', size); size();
 
-var conf = [], dots = [], on = false, t0 = 0, lastBeat = -1, raf = 0;
-for (var i = 0; i < 70; i++) dots.push({ a: Math.random() * 6.28, r: .2 + Math.random() * .9, s: .6 + Math.random() * 1.8, y: Math.random() });
+var lastDraw = 0, conf = [], dots = [], on = false, t0 = 0, lastBeat = -1, raf = 0;
+for (var i = 0; i < 36; i++) dots.push({ a: Math.random() * 6.28, r: .2 + Math.random() * .9, s: .6 + Math.random() * 1.8, y: Math.random() });
 var COLS = ['#ff3fa4', '#ffd23f', '#3fffb2', '#3fb8ff', '#b35bff', '#ffffff'];
 function burst(n) {
   for (var i = 0; i < n; i++) conf.push({ x: Math.random() * W, y: -20 - Math.random() * 80, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, w: 6 + Math.random() * 7, h: 3 + Math.random() * 5, c: COLS[i % COLS.length] });
-  if (conf.length > 260) conf.splice(0, conf.length - 260);
+  if (conf.length > 140) conf.splice(0, conf.length - 140);
 }
 function beam(x, y, ang, len, col, wide) {
   var ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
@@ -99,13 +107,14 @@ function beam(x, y, ang, len, col, wide) {
 function frame(now) {
   if (!on) return;
   raf = requestAnimationFrame(frame);
+  if (now - lastDraw < 32) return; lastDraw = now; // 30fps（軽く）
   var t = (now - t0) / 1000, L = lv(), max = L === 'max';
   var b = (now - t0) / BEAT, bi = Math.floor(b), ph = b - bi;
   if (bi !== lastBeat) {
     lastBeat = bi;
     if (max) { var q = document.querySelector('#quiz.fever .qcard'), c = document.querySelector('#quiz.fever .chs');
       [q, c].forEach(function (e) { if (e) { e.classList.remove('f3b'); void e.offsetWidth; e.classList.add('f3b'); } }); }
-    if (bi % 4 === 0) burst(max ? 60 : 20);
+    if (bi % 4 === 0) burst(max ? 36 : 14);
   }
   cx.clearRect(0, 0, W, H);
   cx.globalCompositeOperation = 'lighter';
@@ -152,7 +161,7 @@ function check() {
   var f = lv() !== 'off' && !!document.querySelector('#quiz.fever:not([hidden])');
   if (f === on) return;
   on = f; document.body.classList.toggle('f3on', f);
-  if (f) { t0 = performance.now(); lastBeat = -1; conf.length = 0; burst(lv() === 'max' ? 120 : 30); raf = requestAnimationFrame(frame); }
+  if (f) { t0 = performance.now(); lastBeat = -1; conf.length = 0; burst(lv() === 'max' ? 70 : 20); raf = requestAnimationFrame(frame); }
   else { cancelAnimationFrame(raf); cx.clearRect(0, 0, W, H); }
 }
 setInterval(check, 200);
