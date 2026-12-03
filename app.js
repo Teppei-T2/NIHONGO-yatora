@@ -59,14 +59,22 @@ function unlockAudio(){const c=ac();if(!c||AC_UNLOCKED&&c.state==='running')retu
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)AC_UNLOCKED=false});
 function loadIdx(){if(!AIDXp)AIDXp=fetch('audio/index.json').then(r=>r.json()).then(j=>AIDX=j).catch(()=>AIDX={});return AIDXp}
 function loadBuf(f){if(!BUFp[f])BUFp[f]=fetch('audio/'+f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac().decodeAudioData(b,ok,ng))).then(b=>BUF[f]=b).catch(()=>null);return BUFp[f]}
-async function playKey(key,vol){const c=ac();if(!c)return false;if(c.state!=='running'){try{await Promise.race([c.resume(),sleep(400)])}catch(e){}}await loadIdx();const e=AIDX&&AIDX[key];if(!e)return false;const b=await loadBuf(e[0]);if(!b)return false;
-  try{if(curSrc)curSrc.stop()}catch(x){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=vol||1;s.buffer=b;s.connect(g);g.connect(c.destination);s.start(0,e[1],e[2]+.05);curSrc=s;return true}
+/* 音声は1本ずつ順番に流す。
+   - GEN: 新しい音で「割り込む」たびに増える。古い呼び出しは読み込み後に取り消される（二重再生を防ぐ）
+   - BUSY: 今の音が終わる時刻。follow=true の音はそれまで待ってから流す（途中で切らない） */
+let GEN=0,BUSY=0;
+function playing(){return AC&&AC.currentTime<BUSY-.05}
+async function playKey(key,vol,follow){const my=follow?GEN:++GEN;const c=ac();if(!c)return false;if(c.state!=='running'){try{await Promise.race([c.resume(),sleep(400)])}catch(e){}}await loadIdx();const e=AIDX&&AIDX[key];if(!e)return false;const b=await loadBuf(e[0]);if(!b)return false;
+  if(follow){while(my===GEN&&playing())await sleep(60)}
+  if(my!==GEN)return true;
+  try{if(curSrc)curSrc.stop()}catch(x){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=vol||1;s.buffer=b;s.connect(g);g.connect(c.destination);const d=e[2]+.2;s.start(0,e[1],d);curSrc=s;BUSY=c.currentTime+d;return true}
 let SEQ=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function playSeq(keys){const my=++SEQ;for(const k of keys){if(my!==SEQ)return;await loadIdx();const e=AIDX&&AIDX[k];if(!e)continue;await playKey(k);await sleep(e[2]*1000+350)}}
-function stopAudio(){SEQ++;try{if(curSrc)curSrc.stop()}catch(e){}}
+async function playSeq(keys){const my=++SEQ;GEN++;for(const k of keys){if(my!==SEQ)return;await loadIdx();const e=AIDX&&AIDX[k];if(!e)continue;await playKey(k,1,true);if(my!==SEQ)return;while(my===SEQ&&playing())await sleep(60);await sleep(250)}}
+function stopAudio(){SEQ++;GEN++;BUSY=0;try{if(curSrc)curSrc.stop()}catch(e){}}
 function ttsFallback(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
-async function say(text){const ok=await playKey(kk(text));if(!ok)ttsFallback(rd(text))}
-function voice(cat){if(!DB.voice)return;const l=D.VOICE[cat];if(l)playKey(kk(pick(l)),.95)}
+async function say(text,follow){const ok=await playKey(kk(text),1,follow);if(!ok)ttsFallback(rd(text))}
+const sayNext=t=>say(t,true);
+function voice(cat){if(!DB.voice)return;const l=D.VOICE[cat];if(!l)return;if(playing())return;playKey(kk(pick(l)),.95,true)}
 function warm(){ac();loadIdx().then(()=>{loadBuf('v.mp3');loadBuf('w.mp3')})}
 
 /* ---------- synth SFX ---------- */
@@ -346,7 +354,7 @@ function answer(ok,el){const q=Q.qs[Q.i];q.done=true;if(Q.mode==='ranked'){clear
  const praise=[['すごい！','गजब!','Great!'],['てんさい！','जिनियस!','Genius!'],['かんぺき！','एकदम सही!','Perfect!'],['やったね！','स्याबास!','Well done!']];const pr=pick(praise);
  $('#fbh').innerHTML=ok?`${crit?'CRITICAL! ':''}${pr[0]} <span class="sub">${NE(pr[1],pr[2])}</span>`:`ざんねん… <span class="sub">${NE('ठिक छ, यो फेरि आउँछ!','It is OK, this will come again!')}</span>`;
  $('#fbt').innerHTML=q.note+(q.listen?` <button class="play" data-say-seq="1" style="width:38px;height:38px;font-size:14px">▶</button>`:'')+(q.say?` <button class="play" data-say="${esc(q.say)}" style="width:38px;height:38px;font-size:14px;vertical-align:middle">▶</button>`:'');
- if(q.say&&!q.auto&&ok)setTimeout(()=>say(q.say),700);$('#fbn').focus()}
+ if(q.say&&!q.auto&&ok)setTimeout(()=>sayNext(q.say),300);$('#fbn').focus()}
 function next(){if(!Q)return;stopAudio();if(Q.mode==='place'&&placeStep())return;Q.i++;if(Q.i>=Q.qs.length||(Q.mode==='boss'&&Q.hearts<=0))finish();else renderQ()}
 function finish(){clearInterval(Q.tm);const p=P();const n=Q.qs.length,pct=Q.ok/n;const sec=Math.min(900,(NOW()-Q.t0)/1000|0);
  if(Q.mode==='place'){const o=Q.lvOk;const passed=LV.filter(l=>(o[l]||0)>=4);const failed=LV.find(l=>o[l]!==undefined&&o[l]<4);const st=failed||1;const first=!p.placed;p.start=first?st:Math.min(p.start,st);p.sel=p.start;p.placed=1;save();
@@ -738,7 +746,7 @@ async function vWrite(arg){const p=P();await loadStrokes();if(route!=='write')re
    if(ok){addDone(si);si++;miss=0;sfx.ok(si);const r=box.getBoundingClientRect();burst(r.left+s[s.length-1][0]/109*r.width,r.top+s[s.length-1][1]/109*r.height,18,6);setStart();if(si>=S.length)finishChar()}
    else{miss++;missAll++;sfx.ng();buzz(60);hint();if(miss>=3){addDone(si);si++;miss=0;setStart();if(si>=S.length)finishChar()}}};
   const finishChar=()=>{const st=missAll===0?3:missAll<=2?2:1;stars+=st;xp+=st*5;p.wr[ch]=(p.wr[ch]||0)+1;const id='kj'+ch;const s=p.stats[id]||{b:0,d:0,w:0,n:0};s.n++;if(st>=2){s.b=Math.min(6,s.b+1);s.d=NOW()+INT[s.b]}p.stats[id]=s;save();
-   $('#wguide').setAttribute('stroke','#d8ffe6');bigText('★'.repeat(st),'#ffc82e');if(st===3){confetti(80);voice('ok')}say(kjReads(k)[0]||ch);setTimeout(()=>{idx++;run()},1300)};
+   $('#wguide').setAttribute('stroke','#d8ffe6');bigText('★'.repeat(st),'#ffc82e');if(st===3){confetti(80);voice('ok')}setTimeout(()=>sayNext(kjReads(k)[0]||ch),150);setTimeout(()=>{idx++;run()},1300)};
   $('#wguideb').onclick=()=>{const gd=$('#wguide');gd.style.opacity=gd.style.opacity==='0'?'1':'0'};
   $('#wshow').onclick=()=>{const h=$('#whint');h.innerHTML=paths.map(d=>`<path d="${esc(d)}"/>`).join('');animateStrokes(h,140);setTimeout(()=>{if(h.isConnected)h.innerHTML=''},paths.length*900+600)};
   $('#wskip').onclick=()=>{idx++;run()}};
@@ -768,7 +776,7 @@ function vOno(page){const p=P();if(page===undefined)page=p.onoSeen?-1:0;
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn g" id="oquiz">${im('1f3af','')} ${T('クイズ','क्विज','Quiz')}</button><button class="btn w" id="olesson">${im('1f4d6','')} ${T('はじめから','पाठ फेरि हेर्ने','Lesson again')}</button></div>
  ${Object.keys(groups).map(gk=>`<h2>${esc(gk)} <small class="mut">${NE(...(GN[gk]||['','']))}</small></h2><div class="gl">${groups[gk].map(o=>`<button class="gi" data-say="${esc(o[0])}" data-ex="${esc(o[5])}">${im(o[8],'')}<span style="flex:1"><b style="font-size:21px">${esc(o[0])}</b> <small class="mut">${o[1]==='on'?'擬音語':'擬態語'}</small><span class="sub">${NE(esc(o[2]),esc(o[3]))}</span>${o[4]?`<span class="ne" style="font-size:14px;background:#e8fff0;border-radius:8px;padding:0 6px">नेपाली: ${esc(o[4])}</span>`:''}<span style="display:block;font-size:15px;margin-top:2px">${esc(o[5])}</span></span><span>▶</span></button>`).join('')}</div>`).join('')}</div>`;
  bindTop();$('#oquiz').onclick=()=>startQuiz('ono');$('#olesson').onclick=()=>vOno(0);
- $('#view').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{say(b.dataset.say);setTimeout(()=>say(b.dataset.ex),1300)})}
+ $('#view').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{say(b.dataset.say);setTimeout(()=>sayNext(b.dataset.ex),200)})}
 
 /* ---------- boot ---------- */
 function boot(){if(P())enterHome();else go('prof');boardInit()}
