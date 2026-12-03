@@ -170,10 +170,12 @@ function ycard(d, o) {
   var col = d.t === 'c' ? EL[d.el] : d.t === 'l' && d.fx.setEl ? EL[d.fx.setEl] : TCOL[d.t];
   var ft = d.t === 'c' ? '<b class="yel" style="background:' + EL[d.el] + '">' + d.el + '</b><b>⚔' + d.st + '</b><b>❤' + d.hp + '</b>' : '<b>' + TSH[d.t] + '</b>';
   var co = o.cost != null ? o.cost : d.cost;
+  var abs = d.t === 'c' ? d.ab.slice() : d.t === 'e' ? [d.fx.first && '先制', d.fx.pierce && '貫通', d.fx.nullAb && '能力無効', d.fx.nullEq && '装備無効'].filter(Boolean) : [];
+  var abH = abs.length ? '<div class="yab">' + abs.map(function (a) { return '<i class="' + (a === '先制' ? 'f' : '') + '">' + (a === '先制' ? '⚡' : '') + a + '</i>'; }).join('') + '</div>' : '';
   return '<div class="yc yR-' + d.rare + (o.off ? ' yoff' : '') + '" style="--w:' + (o.w || 90) + 'px;--e:' + col + '">' +
     '<div class="yin"><div class="yart">' + pic(d, 'yimg') + '</div>' +
     (d.t !== 'o' ? '<span class="yco">' + co + '</span>' : '') + '<span class="yra">' + d.rare + '</span>' +
-    '<div class="ynm">' + esc(d.name) + '</div><div class="yft">' + ft + '</div>' +
+    abH + '<div class="ynm">' + esc(d.name) + '</div><div class="yft">' + ft + '</div>' +
     (o.n != null ? '<span class="ycnt' + (o.n ? '' : ' z') + '">×' + o.n + '</span>' : '') + '</div></div>';
 }
 
@@ -329,6 +331,12 @@ var CSS = [
 '.yc .yart{position:absolute;left:8%;right:8%;top:9%;height:58%;z-index:1;display:grid;place-items:center}',
 '.yc .yimg,.yc .yart .bdm{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 calc(var(--w)*.03) calc(var(--w)*.03) rgba(0,0,0,.5))}.yc .yart .bdm svg{width:100%;height:100%}',
 '.yc .ynm{position:relative;z-index:2;width:100%;font-weight:900;background:linear-gradient(90deg,transparent,rgba(20,6,50,.85) 15%,rgba(20,6,50,.85) 85%,transparent);padding:calc(var(--w)*.02) 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 4px #000}',
+':is(#bd,#bdo) .bfirst{margin:6px auto 0;text-align:center;font-weight:900;font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);width:fit-content}',
+':is(#bd,#bdo) .bfirst.on{font-size:17px;background:linear-gradient(90deg,#ff8a00,#ffd23f);color:#3a1d00;box-shadow:0 0 16px #ffd23f;animation:bfz .5s ease-out 2}',
+'@keyframes bfz{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}',
+'.yc .yab{position:absolute;z-index:3;left:4%;right:4%;top:calc(var(--w)*.42);display:flex;flex-wrap:wrap;gap:2px;justify-content:center;pointer-events:none}',
+'.yc .yab i{font-style:normal;font-weight:900;font-size:calc(var(--w)*.1);line-height:1.25;padding:0 calc(var(--w)*.04);border-radius:99px;background:rgba(20,10,60,.85);color:#fff;box-shadow:0 0 0 1px #fff}',
+'.yc .yab i.f{background:linear-gradient(90deg,#ff8a00,#ffd23f);color:#3a1d00;box-shadow:0 0 0 1px #fff,0 0 calc(var(--w)*.08) #ffd23f}',
 '.yc .yft{position:relative;z-index:2;display:flex;gap:calc(var(--w)*.03);justify-content:center;font-size:.82em;padding:calc(var(--w)*.025) 0 calc(var(--w)*.04);font-weight:900}',
 '.yc .yft b{background:rgba(0,0,0,.5);border-radius:99px;padding:0 calc(var(--w)*.04)}.yc .yft .yel{color:#fff;box-shadow:0 0 0 1px #fff}',
 '.yc .yco{position:absolute;left:3%;top:3%;z-index:2;min-width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.9em;background:radial-gradient(circle at 35% 30%,#fff7b0,#ffb300 45%,#b86b00);color:#3a1d00;box-shadow:0 0 0 2px #fff}',
@@ -349,7 +357,7 @@ var CSS = [
 '#bdo{position:fixed;inset:0;z-index:55;background:rgba(10,4,30,.75);display:grid;place-items:center;padding:14px;overflow:auto}',
 '#bdo .bx{background:linear-gradient(160deg,#2a1260,#120634);border:3px solid #ffd23f;border-radius:20px;padding:14px;max-width:420px;width:100%;color:#fff;box-shadow:0 0 30px rgba(255,210,63,.5)}',
 '#bdo h2{margin:0 0 6px;font-size:21px}#bdo .tx{white-space:pre-line;font-size:16px;line-height:2;background:rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;margin:8px 0}',
-'#bdo .big{width:110px;height:110px;display:block;margin:4px auto}#bdo .big svg{width:100%;height:100%}',
+'#bdo .big{width:110px;height:110px;display:block;margin:4px auto}#bdo .big svg,#bdo .big img{width:100%;height:100%;object-fit:contain}',
 '#bdo .st{display:flex;gap:8px;justify-content:center;font-weight:900;font-size:17px;flex-wrap:wrap}',
 '#bdo .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}',
 '#bdo .note{font-size:12px;opacity:.8;text-align:center}',
@@ -765,7 +773,7 @@ function bstat(d, eq, ab, isAtk, landB, hpNow) {
   if (e.hp) s.hp += e.hp;
   if (!isAtk) s.hp += landB;
   s.mx = d.hp + (e.hp || 0) + (isAtk ? 0 : landB); // 体力の最大（バーの100%）
-  if ((useAb && d.ab.indexOf('先制') >= 0) || e.first) s.first = 1;
+  if ((useAb && d.ab.indexOf('先制') >= 0) || e.first) { s.first = 1; s.firstBy = e.first ? '装備「' + DEF[eq].name + '」' : '能力'; }
   if (useAb && d.ab.indexOf('貫通') >= 0) s.pierce = 1;
   return s;
 }
@@ -781,12 +789,13 @@ function simBattle(aD, aEq, dD, dEq, landLv, landEl, dHp, x) {
   if (x.dSt) { Dd.st += x.dSt; } if (x.dHp) { Dd.hp += x.dHp; Dd.mx += x.dHp; }
   A.st = Math.max(0, A.st); Dd.st = Math.max(0, Dd.st);
   var order = Dd.first && !A.first ? ['d', 'a'] : ['a', 'd'], log2 = [];
+  var why = Dd.first && !A.first ? '⚡先制！ 守る側が 先に攻撃（' + Dd.firstBy + '）' : A.first && Dd.first ? '両方 先制 → ふつうどおり 攻める側が先' : A.first ? '攻める側が先（先制あり）' : 'ふつうは 攻める側が先';
   var ah = A.hp, dh = Dd.hp;
   for (var k = 0; k < 2; k++) {
     if (order[k] === 'a') { if (ah <= 0) break; dh -= A.st; log2.push(['a', A.st, dh]); if (dh <= 0) break; }
     else { if (dh <= 0) break; ah -= Dd.st; log2.push(['d', Dd.st, ah]); if (ah <= 0) break; }
   }
-  return { A: A, D: Dd, lb: lb, ah: ah, dh: dh, steps: log2, aEq: aEq, dEq: dEq, aAb: aAb, dAb: dAb };
+  return { why: why, A: A, D: Dd, lb: lb, ah: ah, dh: dh, steps: log2, aEq: aEq, dEq: dEq, aAb: aAb, dAb: dAb };
 }
 // 戦闘の追加ボーナス（ソーサラー・土地の守り・衰弱の呪い）
 function bonusX(p, o, l) { return { aSt: (p.sorc.fx.stAll || 0) - (cursed(p, 'cWeak') ? 10 : 0), aHp: p.sorc.fx.hpAll || 0, dSt: (o.sorc.fx.stAll || 0) + (l.sb || 0) - (cursed(o, 'cWeak') ? 10 : 0), dHp: (o.sorc.fx.hpAll || 0) + (l.hb || 0) }; }
@@ -834,8 +843,8 @@ async function showBattle(p, o, aD, dD, R, aid, did) {
   var hpA = R.A.mx, hpD = R.D.mx; // バーは 最大体力が100%（傷ついていれば 最初から へっている）
   var m = modal('<h2 style="text-align:center">⚔ ' + kt('戦闘') + '</h2><div class="vs"><div><div class="big">' + pic(aD) + '</div><b>' + esc(aD.name) + '</b><br>' + kt('攻撃力') + ' ' + R.A.st + '<br>' + kt('体力') + ' <span id="bha">' + R.A.hp + '</span>/' + hpA + '<div class="hpbar"><i id="bia" style="width:' + Math.round(R.A.hp / hpA * 100) + '%"></i></div></div><div style="font-size:26px;font-weight:900">VS</div>' +
     '<div><div class="big">' + pic(dD) + '</div><b>' + esc(dD.name) + '</b><br>' + kt('攻撃力') + ' ' + R.D.st + '<br>' + kt('体力') + ' <span id="bhd">' + R.D.hp + '</span>/' + hpD + (R.D.hp < hpD ? '<br><small style="color:#ff9db0">' + kt('前の戦闘のダメージが のこっている') + '</small>' : '') + '<div class="hpbar"><i id="bid" style="width:' + Math.round(R.D.hp / hpD * 100) + '%"></i></div></div></div>' +
-    '<div class="tx" id="bdbl" style="font-size:14px;line-height:1.8">' + (R.lb ? kt('土地ボーナス') + '：' + kt('体力') + '+' + R.lb + '（' + kt('属性') + 'が同じ・Lv' + Math.round(R.lb / 10) + ' × 10）<br>' : (R.A.pierce ? kt('貫通') + 'で ' + kt('土地ボーナス') + 'なし<br>' : '')) +
-    (R.aEq ? '攻め：' + kt('装備') + '「' + DEF[R.aEq].name + '」<br>' : '') + (R.dEq ? '守り：' + kt('装備') + '「' + DEF[R.dEq].name + '」<br>' : '') + '</div><div class="row"><button class="b g" id="bdcl" disabled>…</button></div>');
+    '<div class="bfirst' + (R.D.first && !R.A.first ? ' on' : '') + '">' + kt(R.why) + '</div>' + '<div class="tx" id="bdbl" style="font-size:14px;line-height:1.8">' + (R.aAb && aD.ab.length ? '攻め：' + kt('能力') + '「' + aD.ab.join('・') + '」<br>' : '') + (R.dAb && dD.ab.length ? '守り：' + kt('能力') + '「' + dD.ab.join('・') + '」<br>' : '') + (R.lb ? kt('土地ボーナス') + '：' + kt('体力') + '+' + R.lb + '（' + kt('属性') + 'が同じ・Lv' + Math.round(R.lb / 10) + ' × 10）<br>' : (R.A.pierce ? kt('貫通') + 'で ' + kt('土地ボーナス') + 'なし<br>' : '')) +
+    (R.aEq ? '攻め：' + kt('装備') + '「' + DEF[R.aEq].name + '」' + kt(fxText(DEF[R.aEq])) + '<br>' : '') + (R.dEq ? '守り：' + kt('装備') + '「' + DEF[R.dEq].name + '」' + kt(fxText(DEF[R.dEq])) + '<br>' : '') + '</div><div class="row"><button class="b g" id="bdcl" disabled>…</button></div>');
   await sleep(700);
   for (var k = 0; k < R.steps.length; k++) {
     var s = R.steps[k], who = s[0] === 'a' ? aD.name : dD.name;
