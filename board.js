@@ -320,6 +320,11 @@ var CSS = [
 ':is(#bd,#bdo) .b{font:inherit;font-weight:900;font-size:15px;border:3px solid #fff;border-radius:14px;padding:9px 14px;color:#fff;background:linear-gradient(145deg,#ff2e93,#ff7a3d);box-shadow:0 4px 0 #22184a}',
 ':is(#bd,#bdo) .b.g{background:linear-gradient(145deg,#00a884,#00c2ff)}:is(#bd,#bdo) .b.p{background:linear-gradient(145deg,#7b2cff,#2f8bff)}:is(#bd,#bdo) .b.k{background:#4a4570}',
 ':is(#bd,#bdo) .b:disabled{opacity:.45}',
+'#bd .dock{position:sticky;bottom:0;z-index:6;background:linear-gradient(180deg,rgba(21,10,51,.92),#150a33 30%);border-top:2px solid rgba(255,210,63,.5);box-shadow:0 -6px 16px rgba(0,0,0,.45)}',
+'#bd .dock .act{min-height:84px;padding:6px 10px}#bd .dock .act p{margin:0;font-size:14px;line-height:1.5;width:100%;text-align:center}',
+'#bd .act .tg{font-size:14px;padding:7px 12px}',
+'#bd .sq.pk{animation:pkP .8s infinite alternate}@keyframes pkP{to{box-shadow:0 0 18px 4px #ffd23f}}',
+'#bd .hand .cd{touch-action:manipulation}',
 ':is(#bd,#bdo) .hand{display:flex;gap:6px;overflow-x:auto;padding:6px 10px calc(14px + env(safe-area-inset-bottom,0px));max-width:600px;margin:0 auto}',
 ':is(#bd,#bdo) .cd{flex:none;width:78px;border-radius:10px;border:2px solid #fff;padding:3px;text-align:center;font-size:11px;font-weight:900;position:relative;color:#fff;box-shadow:0 3px 0 #22184a}',
 ':is(#bd,#bdo) .cd img,:is(#bd,#bdo) .cd .bdm{width:44px;height:44px;display:block;margin:2px auto}:is(#bd,#bdo) .cd .bdm svg{width:100%;height:100%}',
@@ -437,6 +442,12 @@ function placeTok() {
 var HSEL = null; // 手札で光らせるカード（いま使えるもの）
 function renderHand() {
   var me = G.pl[0], h = $('#bdh'); if (!h) return;
+  var sig = me.hand.join(',') + '|' + me.gold;
+  if (h.dataset.sig === sig) { // 同じ手札なら 作り直さず 光だけ変える（タップが消えないように）
+    h.querySelectorAll('.cd').forEach(function (e) { var k = +e.dataset.k; e.classList.toggle('ok', !!(HSEL && HSEL(DEF[me.hand[k]], k))); });
+    return;
+  }
+  h.dataset.sig = sig;
   h.innerHTML = me.hand.map(function (id, k) {
     var d = DEF[id], ok = HSEL && HSEL(d, k);
     return '<div class="cd cdy' + (ok ? ' ok' : '') + '" data-k="' + k + '">' + ycard(d, { w: 82, cost: costOf(me, d) }) + '</div>';
@@ -491,8 +502,10 @@ function pickLand(filter, msg) { // 盤面のマスを選ぶ
   return new Promise(function (res) {
     var ok = []; for (var i = 0; i < 24; i++) if (filter(i)) ok.push(i);
     if (!ok.length) { res(-1); return; }
-    act('<p>' + kt(msg) + '</p><button class="b k" id="bdcan">やめる</button>');
-    ok.forEach(function (i) { var e = $('#bd .sq[data-i="' + i + '"]'); if (e) { e.style.outline = '4px solid #ffd23f'; e.style.zIndex = 2; e.onclick = function () { fin(i); }; } });
+    // 盤面のマスを押す か、下のボタンを押す（小さいマスが押しにくいとき用）
+    act('<p>' + kt(msg) + '（光っているマス か ボタン）</p>' + ok.map(function (i) { var l = G.land[i]; return '<button class="b p tg" data-t="' + i + '">' + (l.cr ? esc(DEF[l.cr].name) + ' ' + l.hpNow + '/' + DEF[l.cr].hp : esc(l.el) + ' Lv' + l.lv) + '</button>'; }).join('') + '<button class="b k tg" id="bdcan">やめる</button>');
+    ok.forEach(function (i) { var e = $('#bd .sq[data-i="' + i + '"]'); if (e) { e.style.outline = '4px solid #ffd23f'; e.style.zIndex = 2; e.classList.add('pk'); e.onclick = function () { fin(i); }; } });
+    $('#bda').querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { fin(+b.dataset.t); }; });
     $('#bdcan').onclick = function () { fin(-1); };
     function fin(i) { act(''); render(); res(i); }
   });
@@ -1079,7 +1092,7 @@ function start(sorc) {
   var r = $('#bd'); if (r) r.remove();
   newGame(sorc);
   var root = document.createElement('div'); root.id = 'bd';
-  root.innerHTML = '<div class="top"><button class="x" id="bdx">✕</button><h1>🏯 ヤトラ・ボード</h1><button class="b k" id="bdhelp" style="padding:5px 10px;font-size:13px">ルール</button></div><div class="brd" id="bdb"></div><div class="act" id="bda"></div><div class="hand" id="bdh"></div>';
+  root.innerHTML = '<div class="top"><button class="x" id="bdx">✕</button><h1>🏯 ヤトラ・ボード</h1><button class="b k" id="bdhelp" style="padding:5px 10px;font-size:13px">ルール</button></div><div class="brd" id="bdb"></div><div class="dock" id="bddock"><div class="act" id="bda"></div><div class="hand" id="bdh"></div></div>';
   document.body.appendChild(root);
   $('#bdx').onclick = function () { var m = modal('<div class="tx">ゲームを やめる？（進みは のこらない）</div><div class="row"><button class="b" id="bdy">やめる</button><button class="b k" id="bdn">つづける</button></div>'); $('#bdy', m).onclick = function () { G && (G.over = true); closeBoard(); }; $('#bdn', m).onclick = closeM; };
   $('#bdhelp').onclick = function () { var m = modal('<div class="tx" style="font-size:14px;line-height:2">' + RULE.map(kt).join('\n') + '</div><div class="row"><button class="b k" id="bdcl">とじる</button></div>'); $('#bdcl', m).onclick = closeM; };
