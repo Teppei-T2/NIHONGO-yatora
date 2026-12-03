@@ -228,3 +228,10 @@ N1合格の目安は、語彙 約10,000語、漢字 約2,000字、文法 約200�
 - 漢字の読み・熟語: KANJIDIC2 / JMdict（Electronic Dictionary Research and Development Group、CC BY-SA 4.0）を npm パッケージ kanji-data 経由で使用。`data_kanji.js` は同じ CC BY-SA 4.0 で扱う
 - 漢字データの作り直し: `tools/build_kanji.py`（ネパール語の意味は `tools/kanji_ne.txt`）
 - マスコット「ヤクまる」: このアプリのオリジナル
+
+## 演出（v3.3）
+- ホームの山: `img/mtn_photo.webp`（`tools/render_mtn.py` で計算して作った写真風CG。外部写真は不使用）。差し替えるときは同じ名前・3:2 横長・山頂を横70%/上7%付近に。
+- 光: `#mtn::before`（回る光の筋）・`#mtn::after`（太陽のにじみ・フレア・光が横切る）。
+- 学習カード（`.mode`）: 指の位置で傾く・光沢・キラキラ・脈打つ光（max のみ）。
+- 10連ガチャ: 10枚すべてカードで表示、タップで大きく表示（`.g10` / `.g10z`）。
+- 結果画面の「つぎ ▶」: ことば→かんじ→オノマトペ→ぶんぽう→ならべる→ちょうかい→ききわけ→にがて→どっかい→（最初へ）。

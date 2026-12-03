@@ -262,12 +262,7 @@ function drawMtn(){const s=$('#mtn');if(!s||!s.clientWidth)return;const p=P();if
  const st=[[0,'N5'],[2,'N4'],[4,'N3'],[6,'N2'],[8,'N1'],[10,'ゴール']];
  const avs=Math.min(W,H)*.13;
  s.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3ff"/><stop offset=".7" stop-color="#bfe8ff"/><stop offset="1" stop-color="#fff2c2"/></linearGradient><linearGradient id="mt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7f9cff"/><stop offset="1" stop-color="#4459c9"/></linearGradient><radialGradient id="sun"><stop offset="0" stop-color="#fff7b0"/><stop offset=".5" stop-color="#ffd52e"/><stop offset="1" stop-color="#ffd52e" stop-opacity="0"/></radialGradient></defs>
- <rect width="${W}" height="${H}" fill="url(#sk)"/><circle cx="${W*.12}" cy="${H*.28}" r="${H*.2}" fill="url(#sun)"/>${clouds}
- <path d="M0,${H*.6} L${W*.15},${H*.36} L${W*.3},${H*.52} L${W*.88},${H*.26} L${W},${H*.42} L${W},${H} L0,${H}Z" fill="#b5c8ff" opacity=".8"/>
- <path d="M${-W*.05},${H} L${W*.7},${H*.07} L${W*1.05},${H*.72} L${W*1.05},${H}Z" fill="url(#mt)"/>
- <path d="M${W*.7},${H*.07} L${W*1.05},${H*.72} L${W*1.05},${H} L${W*.8},${H}Z" fill="#2e3c9e" opacity=".45"/>
- <path d="M${W*.7},${H*.07} L${W*.6},${H*.2} L${W*.64},${H*.19} L${W*.67},${H*.24} L${W*.71},${H*.18} L${W*.75},${H*.23} L${W*.8},${H*.18}Z" fill="#fff"/>
- <path d="M0,${H*.86} Q${W*.3},${H*.76} ${W*.6},${H*.9} T${W},${H*.84} L${W},${H} L0,${H}Z" fill="#3ccf6e"/><path d="M0,${H*.94} Q${W*.4},${H*.87} ${W},${H*.97} L${W},${H} L0,${H}Z" fill="#20a956"/>
+ <image href="img/mtn_photo.webp" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMin slice"/>
  <polyline points="${pt.map(a=>a.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 11" stroke-linecap="round"/>
  ${flags}
  <image href="${IMG('1f1f3-1f1f5')}" x="${W*.01}" y="${H*.62}" width="${H*.16}" height="${H*.16}"/><image href="${IMG('1f3c6')}" x="${pt[10][0]-H*.07}" y="${pt[10][1]-H*.17}" width="${H*.14}" height="${H*.14}"/>
@@ -380,6 +375,10 @@ function answer(ok,el){const q=Q.qs[Q.i];q.done=true;if(Q.mode==='moshi'){const 
  $('#fbt').innerHTML=q.note+(q.listen?` <button class="play" data-say-seq="1" style="width:38px;height:38px;font-size:14px">▶</button>`:'')+(q.say?` <button class="play" data-say="${esc(q.say)}" style="width:38px;height:38px;font-size:14px;vertical-align:middle">▶</button>`:'');
  if(q.say&&!q.auto&&ok)setTimeout(()=>sayNext(q.say),300);$('#fbn').focus()}
 function next(){if(!Q)return;stopAudio();if(Q.mode==='place'&&placeStep())return;Q.i++;if(Q.i>=Q.qs.length||(Q.mode==='boss'&&Q.hearts<=0))finish();else renderQ()}
+/* 課題が終わったら「つぎ」: ホームのモードの順に次へ進む */
+const NX={vocab:['ことば'],kanji:['かんじ'],ono:['オノマトペ'],grammar:['ぶんぽう'],order:['ならべる'],chokai:['ちょうかい'],listen:['ききわけ'],review:['にがて'],read:['どっかい']};
+const NXO=['vocab','kanji','ono','grammar','order','chokai','listen','review','read'];
+function nextMode(m){const i=NXO.indexOf(m);return i<0?'grammar':NXO[(i+1)%NXO.length]}
 function finish(){clearInterval(Q.tm);const p=P();const n=Q.qs.length,pct=Q.ok/n;const sec=Math.min(900,(NOW()-Q.t0)/1000|0);
  if(Q.mode==='place'){const o=Q.lvOk;const passed=LV.filter(l=>(o[l]||0)>=4);const failed=LV.find(l=>o[l]!==undefined&&o[l]<4);const st=failed||1;const first=!p.placed;p.start=first?st:Math.min(p.start,st);p.sel=p.start;p.placed=1;save();
   route='res';$('#quiz').hidden=true;$('#view').hidden=false;$('#nav').hidden=true;
@@ -405,10 +404,10 @@ function vRes(R){const p=P();const msg={S:['てんさい！','तपाईं �
  ${R.newB.map(b=>`<p class="card" style="display:flex;gap:8px;align-items:center;justify-content:center">${im(b[1])} <b>${b[2]}</b> <span class="sub">${NE(b[3],b[4])}</span></p>`).join('')}
  <p>${T('たからばこを タップ！','सन्दुक थिच्नुहोस्!','Tap the treasure box!')}</p>
  <button class="chest shk" id="chest" aria-label="chest">${im('1f381','')}</button><p id="chestm" style="font-size:26px;font-weight:900;min-height:40px"></p>
- <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn g" id="ragain">${T('もういちど','फेरि','Again')}</button><button class="btn w" id="rhome">${T('ホーム','होम','Home')}</button></div></div>`;
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn p" id="rnext" style="flex-basis:100%">${T('つぎ','अर्को','Next')}: ${NX[nextMode(R.mode)][0]} ▶</button><button class="btn g" id="ragain">${T('もういちど','फेरि','Again')}</button><button class="btn w" id="rhome">${T('ホーム','होम','Home')}</button></div></div>`;
  if(R.rank==='S'||R.rank==='A'||R.win){sfx.win();confetti(160);voice('win')}
  if(R.lvup)setTimeout(()=>{if(route==='res'&&!Q)lvUp(lvOf(p.xp))},500);
- $('#ragain').onclick=()=>startQuiz(R.mode);$('#rhome').onclick=()=>go('home');
+ $('#ragain').onclick=()=>startQuiz(R.mode);$('#rnext').onclick=()=>{const m=nextMode(R.mode);if(m==='kanji'||m==='ono'||m==='read')go(m);else startQuiz(m)};$('#rhome').onclick=()=>go('home');
  let opened=false;$('#chest').onclick=e=>{if(opened)return;opened=true;const r=Math.random();const jp=r<.04,rare=r<.16;const c=jp?500:rare?150:15+(Math.random()*45|0)+(R.rank==='S'?30:0);p.coins+=c;let tk='';if(Math.random()<.08){p.tickets++;tk=` + ${im('1f39f')}`}save();
   const b=$('#chest');b.classList.remove('shk');b.innerHTML=im(jp?'1f48e':rare?'1f4b0':'1fa99','');const[x,y]=ctr(b);burst(x,y,jp?200:rare?120:60,jp?16:11);flash(jp?'#ffd52e':'#fff');
   $('#chestm').innerHTML=(jp?'JACKPOT!! ':rare?'レア！ ':'')+`+${c} ${im('1fa99')}${tk}`;if(jp){voice('jackpot');sfx.rare();bigText('JACKPOT!','#ffc82e')}else{sfx.coin();if(rare)voice('sr')}}}
@@ -509,9 +508,10 @@ function gacha(n,bid){bid=bid||'yak';const p=P();const res=[];for(let i=0;i<n;i+
   rv.style.background=ssr?'linear-gradient(135deg,#ff4757,#ffc82e,#1fc46b,#2f6bff,#8f5bff)':`radial-gradient(circle,${RCOL[R]},#22184a)`;if(ssr){rv.style.backgroundSize='300% 300%';rv.style.animation='rain 2s linear infinite'}
   flash(ssr?'#ffe14d':sr?'#e0b0ff':'#fff');if(ssr||sr){shake();sfx.rare();voice(ssr?'ssr':'sr');bigText(R+'!!',ssr?'#ffc82e':'#d79bff');confetti(ssr?260:120)}else sfx.win();
   rv.innerHTML=`<div class="rays"></div><div style="position:relative;display:grid;justify-items:center;gap:6px"><div class="rar">${R}</div><img class="big" src="${IMG(best[0])}" alt=""><b style="font-size:26px">${esc(best[1])}</b><span class="sub" style="color:#fff">${NE(esc(best[2]),esc(best[3]))}</span>
-   ${n>1?`<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:rgba(255,255,255,.2);border-radius:14px;padding:6px">${res.map(c=>`<div style="position:relative"><img src="${IMG(c[0])}" style="width:44px;height:44px"><span class="r R-${c[4]}" style="position:absolute;left:0;top:0;font-size:9px;border-radius:4px;padding:0 3px;color:#fff">${c[4]}</span></div>`).join('')}</div>`:''}
+   ${n>1?`<div class="g10">${res.map((c,i)=>`<button class="g10c R${c[4]}" data-gi="${i}" style="animation-delay:${.15+i*.12}s"><span class="r R-${c[4]}">${c[4]}</span><img src="${IMG(c[0])}" alt=""><small>${esc(c[1])}</small></button>`).join('')}</div><p class="sub" style="color:#fff;margin:2px 0 0">${NE('थिचेर ठूलो हेर्नुहोस्','Tap a card to see it big')}</p>`:''}
    ${bonus?`<b>${NE('दोहोरिएकोले','Duplicate bonus')} +${bonus} ${im('1fa99')}</b>`:'<b>NEW!</b>'}</div>`;
   const ok=document.createElement('div');ok.style.cssText='display:flex;gap:8px;margin-top:12px';ok.innerHTML=`<button class="btn p" id="again" style="flex:1">${T('もういっかい','फेरि','Again')}</button><button class="btn w" id="gok" style="flex:1">OK</button>`;o.querySelector('.modal').appendChild(ok);
+  o.querySelectorAll('[data-gi]').forEach(x=>x.onclick=()=>{const c=res[+x.dataset.gi];const z=ov(`<div class="modal g10z"><span class="r R-${c[4]}">${c[4]}</span><img class="big" src="${IMG(c[0])}" alt=""><b style="font-size:26px;display:block">${esc(c[1])}</b><span class="sub">${NE(esc(c[2]),esc(c[3]))}</span><button class="btn full" style="margin-top:12px">OK</button></div>`);z.style.zIndex=45;const cl=()=>z.remove();z.querySelector('button').onclick=cl;z.onclick=e=>{if(e.target===z)cl()}});
   o.querySelector('#gok').onclick=()=>{o.remove();go('game')};o.querySelector('#again').onclick=()=>{o.remove();const pp=P();if(pp.tickets>0)pp.tickets--;else if(!pay(COST.gacha))return go('game');save();gacha(1,bid)}},1500)}
 function vDex(){const p=P();$('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f4d6','')} ${T('ずかん','सङ्ग्रह','Collection')}</h1><p class="mut">${NE('थिचेर आफ्नो अवतार बनाउनुहोस्','Tap to set as your avatar')}</p>
  <div id="dex">${(D.BANNERS||[BAN('yak')]).map(b=>{const cs=D.CHARS.filter(c=>inBan(c,b.id));return`<h2 style="margin:14px 0 6px">${im(b.icon,'')} ${T(b.ja,b.ne,b.en)} <span class="mut" style="font-size:15px">${cs.filter(c=>p.coll[c[0]]).length}/${cs.length}</span></h2><div class="dex">${cs.map(c=>{const own=p.coll[c[0]];return`<button class="${own?'':'no'}${p.avatar===c[0]?' cur':''}" data-c="${c[0]}" ${own?'':'disabled'}><span class="r R-${c[4]}">${c[4]}</span>${im(c[0],'')}<small>${own?esc(c[1])+' ×'+own:'？？？'}</small></button>`}).join('')}</div>`}).join('')}</div>

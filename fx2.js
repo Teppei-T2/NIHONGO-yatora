@@ -57,6 +57,28 @@ var css = [
 '@keyframes fxflame{from{scale:1;rotate:-6deg}to{scale:1.2;rotate:6deg}}',
 '@keyframes fxpop{0%{scale:.4}60%{scale:1.4}100%{scale:1}}',
 '#quiz.fever .qscene .ground{background:linear-gradient(90deg,#ff5fa8,#ffc82e,#1fc46b,#2f6bff,#8f5bff);background-size:300% 100%;animation:rain 2s linear infinite}',
+/* ===== 光ドバドバ（v3.3） ===== */
+/* 山の地図: 太陽から回る光の筋・まぶしい光のふくらみ・ゆっくり流れる光 */
+'#mtn{isolation:isolate}',
+'html:not([data-fx=off]) #mtn::before{content:"";position:absolute;left:12%;top:19%;width:260%;aspect-ratio:1;translate:-50% -50%;z-index:2;pointer-events:none;background:repeating-conic-gradient(rgba(255,244,190,.38) 0 3deg,transparent 3deg 11deg,rgba(255,220,140,.22) 11deg 13deg,transparent 13deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 22%,transparent 48%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 22%,transparent 48%);mix-blend-mode:screen;animation:fxspin 60s linear infinite}',
+'html:not([data-fx=off]) #mtn::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at 12% 19%,rgba(255,255,240,.95) 0,rgba(255,226,140,.55) 9%,rgba(255,190,90,.18) 26%,transparent 46%),radial-gradient(circle at 46% 46%,rgba(140,255,200,.18) 0,transparent 5%),radial-gradient(circle at 63% 63%,rgba(150,170,255,.16) 0,transparent 9%),linear-gradient(105deg,transparent 40%,rgba(255,250,220,.4) 50%,transparent 60%);background-size:100% 100%,100% 100%,100% 100%,250% 100%;background-repeat:no-repeat;animation:fxsun 4s ease-in-out infinite,fxsweep 7s linear infinite}',
+'@keyframes fxspin{to{rotate:360deg}}',
+'@keyframes fxsun{0%,100%{opacity:.85}50%{opacity:1}}',
+'@keyframes fxsweep{0%{background-position:0 0,0 0,0 0,160% 0}100%{background-position:0 0,0 0,0 0,-60% 0}}',
+/* 学習モードのタイル: つやつや・指を追う光・3Dで傾く・光るふち・キラ星 */
+'html:not([data-fx=off]) .mode{transform:perspective(600px) rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg));transition:transform .18s ease-out;will-change:transform}',
+'html:not([data-fx=off]) .mode:active{transform:perspective(600px) rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg)) translateY(5px) scale(.97)}',
+'html:not([data-fx=off]) .mode::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,255,.55) 0,rgba(255,255,255,.12) 22%,transparent 45%),linear-gradient(180deg,rgba(255,255,255,.42) 0,rgba(255,255,255,.08) 38%,transparent 52%,rgba(0,0,0,.12) 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 0 18px rgba(255,255,255,.35)}',
+'html[data-fx=max] .mode{animation:fxtile 3.2s ease-in-out infinite}html[data-fx=max] .mode:nth-child(2n){animation-delay:-1.1s}html[data-fx=max] .mode:nth-child(3n){animation-delay:-2.2s}',
+'@keyframes fxtile{0%,100%{filter:brightness(1) saturate(1.1) drop-shadow(0 0 0 rgba(255,230,120,0))}50%{filter:brightness(1.12) saturate(1.35) drop-shadow(0 0 12px rgba(255,236,140,.85))}}',
+'.mode .fxsp{position:absolute;width:14px;height:14px;pointer-events:none;z-index:1;background:radial-gradient(circle,#fff 0,#fff 18%,transparent 20%),conic-gradient(from 45deg,transparent 0 10%,#fff 12%,transparent 14% 35%,#fff 37%,transparent 39% 60%,#fff 62%,transparent 64% 85%,#fff 87%,transparent 89%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 72%);mask:radial-gradient(circle,#000 30%,transparent 72%);animation:fxtw 1.8s ease-in-out infinite;filter:drop-shadow(0 0 4px #fff)}',
+'html:not([data-fx=max]) .mode .fxsp{display:none}',
+'@keyframes fxtw{0%,100%{opacity:0;scale:.2;rotate:0deg}50%{opacity:1;scale:1.2;rotate:90deg}}',
+'.mode b,.mode .sub{z-index:1}',
+'html[data-fx=max] .mode b{text-shadow:0 2px 0 rgba(0,0,0,.25),0 0 12px rgba(255,255,255,.75)}',
+/* カード（ウィンドウ）: あたたかい光のふち */
+'html[data-fx=max] #view .card{animation:fxcard 4.5s ease-in-out infinite}',
+'@keyframes fxcard{0%,100%{box-shadow:0 6px 0 var(--line),0 0 0 rgba(255,190,40,0)}50%{box-shadow:0 6px 0 var(--line),0 0 24px rgba(255,190,40,.55)}}',
 /* 弾むアニメ用 */
 '.fxj{animation:fxjelly .5s cubic-bezier(.3,1.6,.5,1)!important}',
 '@keyframes fxjelly{0%{scale:1 1}30%{scale:1.1 .9}55%{scale:.94 1.06}75%{scale:1.03 .97}100%{scale:1 1}}',
@@ -176,6 +198,39 @@ function popIn() {
   }
 }
 if (view && window.MutationObserver) new MutationObserver(function () { popIn(); setTimeout(addSetting, 0); }).observe(view, { childList: true });
+
+/* ---------- タイル: 指の位置で傾いて、光がついてくる ＋ キラ星を散らす ---------- */
+function tilt(e) {
+  if (LV === 'off') return;
+  var m = e.target && e.target.closest ? e.target.closest('.mode') : null;
+  if (!m) return;
+  var b = m.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
+  m.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); m.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+  if (LV === 'max') { m.style.setProperty('--rx', ((px - .5) * 16).toFixed(1) + 'deg'); m.style.setProperty('--ry', ((.5 - py) * 16).toFixed(1) + 'deg'); }
+}
+function untilt(e) {
+  var m = e.target && e.target.closest ? e.target.closest('.mode') : null;
+  if (!m) return;
+  setTimeout(function () { m.style.setProperty('--rx', '0deg'); m.style.setProperty('--ry', '0deg'); }, 120);
+}
+document.addEventListener('pointermove', tilt, { passive: true });
+document.addEventListener('pointerdown', tilt, { passive: true, capture: true });
+document.addEventListener('pointerup', untilt, { passive: true });
+document.addEventListener('pointercancel', untilt, { passive: true });
+document.addEventListener('pointerout', untilt, { passive: true });
+function sparkleTiles() {
+  if (LV !== 'max') return;
+  document.querySelectorAll('.mode').forEach(function (m) {
+    if (m.querySelector('.fxsp')) return;
+    for (var i = 0; i < 3; i++) {
+      var s = document.createElement('i'); s.className = 'fxsp';
+      s.style.left = (8 + Math.random() * 70) + '%'; s.style.top = (8 + Math.random() * 60) + '%';
+      s.style.animationDelay = (-Math.random() * 1.8).toFixed(2) + 's'; s.style.animationDuration = (1.4 + Math.random() * 1.2).toFixed(2) + 's';
+      m.appendChild(s);
+    }
+  });
+}
+setInterval(sparkleTiles, 700);
 
 /* ---------- クイズの下の景色（ヤクまるが ゴールへ走る） ---------- */
 var quiz = document.getElementById('quiz'), scene = null, sLast = { i: -1, ok: -1, combo: 0 };
