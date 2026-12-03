@@ -216,7 +216,19 @@ function deckList() {
 }
 // 対戦に使えるデッキ（ちょうど40枚のときだけ）
 function savedDeck() { var d = deckList(); return d.length === DMAX ? d : null; }
-var BFEE = 500; // 参加料（コイン）
+// α版（オーナー指定）：ALPHA = true のあいだは 参加料0・合言葉で解放。完成したら false にするだけで 参加料500・合言葉なし にもどる
+var ALPHA = true;
+var BFEE = ALPHA ? 0 : 500; // 参加料（コイン）
+var PASSH = 'edd3be1a'; // 合言葉のハッシュ（合言葉そのものは書かない）
+function passHash(s) { s = String(s || '').normalize('NFKC').trim(); var x = 0x811c9dc5; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(16); }
+function passGate(next) { // 合言葉を入れるまで 遊べない（1回入れたら その端末では ずっと解放）
+  var P = window.YT && YT.P(); if (!ALPHA || !P || P.bpass) return false;
+  var m = modal('<h2 style="text-align:center">🔒 ヤトラ・ボード（α版）</h2><div class="tx">' + kt('いまは テスト中です。合言葉を 入れると 遊べます。') + '</div><input id="bdpw" autocomplete="off" style="width:100%;font:inherit;font-size:20px;padding:10px;border-radius:12px;border:2px solid #ffd23f;margin:8px 0"><p id="bdpwm" style="color:#ff6b81;min-height:1.4em;margin:0;text-align:center"></p><div class="row"><button class="b g" id="bdpwok">ひらく</button><button class="b k" id="bdcl">もどる</button></div>');
+  $('#bdcl', m).onclick = closeM;
+  var go = function () { if (passHash($('#bdpw', m).value) === PASSH) { P.bpass = 1; YT.save(); closeM(); next(); } else { $('#bdpwm', m).textContent = '合言葉が ちがいます'; sfx('ng'); } };
+  $('#bdpwok', m).onclick = go; $('#bdpw', m).onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  return true;
+}
 // 順位ごとの報酬（4人対戦を基準）。1位・2位は 案（オーナー確認待ち）、3位・4位は オーナー指定
 var PRIZE = { 1: { coins: 3000, tickets: 10 }, 2: { coins: 1200, tickets: 5 }, 3: { coins: 0, tickets: 3 }, 4: { coins: 0, tickets: 2 } };
 // CPUとの2人対戦: 勝ち＝4人対戦の2位、負け＝3位
@@ -1064,6 +1076,7 @@ function welcome(after) {
   return false;
 }
 function open() {
+  if (passGate(open)) return;
   if (welcome(open)) return;
   var P = window.YT && YT.P(), coll = (P && P.coll) || {};
   var sorcs = ['yaku'].concat(Object.keys(DEF).filter(function (id) { return DEF[id].t === 'o' && id !== 'yaku' && coll[id]; }));
@@ -1072,10 +1085,10 @@ function open() {
     '<p style="margin:6px 0;font-weight:900">あなたのデッキ：<span style="color:' + (ok40 ? '#5cff9d' : '#ff6b81') + '">' + dk.length + '/' + DMAX + '枚</span>（' + kt('クリーチャー') + cnt.c + '・' + kt('装備') + cnt.e + '・' + kt('呪文') + cnt.s + '・' + kt('土地') + cnt.l + '・' + kt('罠') + cnt.t + '）</p>' +
     (ok40 ? '' : '<p class="note" style="color:#ff9db0;font-size:14px">' + kt('デッキが ' + DMAX + '枚ではないので 対戦できない。デッキを組もう。') + '</p>') +
     '<div class="row" style="margin:0 0 6px"><button class="b" id="bddk">🃏 デッキを組む</button></div>' +
-    '<p style="margin:6px 0;font-weight:900;text-align:center">🪙 参加料 ' + BFEE + 'コイン　持っている：' + coins + '</p><p style="margin:2px 0 6px;font-size:13px;text-align:center">🏆 勝ち：' + prizeTxt(prizeOf(1, 2)) + '<br>😢 負け：' + prizeTxt(prizeOf(2, 2)) + '</p>' +
+    '<p style="margin:6px 0;font-weight:900;text-align:center">🪙 参加料 ' + (ALPHA ? '0コイン（α版のあいだは 無料）' : BFEE + 'コイン') + '　持っている：' + coins + '</p><p style="margin:2px 0 6px;font-size:13px;text-align:center">🏆 勝ち：' + prizeTxt(prizeOf(1, 2)) + '<br>😢 負け：' + prizeTxt(prizeOf(2, 2)) + '</p>' +
     '<p style="margin:6px 0;font-weight:900">' + kt('ソーサラー') + 'を' + kt('選ぶ') + '：</p><div class="row" id="bdso">' + sorcs.map(function (id, k) { var d = DEF[id]; return '<button class="cd to' + (k === 0 ? ' ok' : '') + '" data-id="' + id + '" style="border:2px solid #fff">' + pic(d) + '<div>' + esc(d.name) + '</div></button>'; }).join('') + '</div>' +
     '<div class="tx" id="bdsx" style="font-size:14px">' + kt(fxText(DEF.yaku)) + '</div>' +
-    '<div class="row"><button class="b g" id="bdgo"' + (ok40 && coins >= BFEE ? '' : ' disabled') + '>NPCと対戦（' + BFEE + '🪙）</button><button class="b p" id="bdon">オンライン対戦</button><button class="b k" id="bdcl">もどる</button></div>');
+    '<div class="row"><button class="b g" id="bdgo"' + (ok40 && coins >= BFEE ? '' : ' disabled') + '>NPCと対戦' + (BFEE ? '（' + BFEE + '🪙）' : '') + '</button><button class="b p" id="bdon">オンライン対戦</button><button class="b k" id="bdcl">もどる</button></div>');
   var sel = 'yaku';
   o.querySelectorAll('#bdso .cd').forEach(function (b) { b.onclick = function () { sel = b.dataset.id; o.querySelectorAll('#bdso .cd').forEach(function (x) { x.classList.toggle('ok', x === b); }); $('#bdsx', o).innerHTML = kt(fxText(DEF[sel])); }; });
   $('#bdcl', o).onclick = closeM;
