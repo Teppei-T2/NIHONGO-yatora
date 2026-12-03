@@ -60,6 +60,10 @@ var AB = {
  '防御型': '防御型：攻撃できない（土地を守る専用）。', '呪文無効': '呪文無効：呪文のダメージを受けない。', '収入': '収入：自分が城を周回するたびに 30ゴールドを獲得。',
  '看板': '看板：この土地の通行料が1.5倍。', '道連れ': '道連れ：戦闘で倒されたとき、相手も倒す。'
 };
+// 呪い（プレイヤーにかかる・1人1つ・相手のターンで数える）BOARD_SPEC 8-2
+var CURSE = { cSlow: ['鈍足', 'サイコロの出た目が 1〜3 になる', 0], cSeal: ['封印', '呪文カードを使えない', 0], cWeak: ['衰弱', 'クリーチャーは 戦闘で攻撃力−10', 0], cPoor: ['不況', '土地の通行料が 半分', 0], bToll: ['繁栄', '自分の土地の通行料が 1.5倍', 1] };
+function curseOf(f) { for (var k in CURSE) if (f[k]) return k; return null; }
+function cursed(p, k) { return p.curse && p.curse.k === k; }
 // [id, 種類, 費用, 属性, 攻撃力, 体力, 能力] / 装備・呪文・土地・罠・ソーサラー は [id, 種類, 費用, 効果]
 var CD = [
  ['1f431','c',30,'風',20,30,''],['1f436','c',30,'地',30,30,''],['1f43c','c',40,'地',20,50,'防御型'],['1f439','c',20,'地',10,30,''],['1f427','c',30,'水',20,40,''],
@@ -128,6 +132,7 @@ function fxText(d) {
     if (f.steal) a.push('相手のゴールドの' + f.steal + '%を奪う。'); if (f.disc) a.push('相手の手札を' + f.disc + '枚捨てさせる。');
     if (f.dmgAll) a.push('相手のクリーチャー全部に' + f.dmgAll + 'ダメージ（結界の土地をのぞく）。'); if (f.lvDown) a.push('相手の土地1つのレベルを' + f.lvDown + '下げる（最低1）。');
     if (f.goldLand) a.push('自分の土地1つにつき' + f.goldLand + 'ゴールドを獲得。'); if (f.back) a.push('相手を' + f.back + 'マス後ろへもどす。');
+    var ck = curseOf(f); if (ck) a.push('😈呪い「' + CURSE[ck][0] + '」を' + (CURSE[ck][2] ? '自分' : '相手') + 'にかける：' + (CURSE[ck][2] ? '' : '相手の') + CURSE[ck][1] + '（相手の' + f[ck] + 'ターン）。呪いは1人1つ、新しい呪いで上書き。');
   }
   if (d.t === 'l') {
     if (f.lv) a.push('自分の土地1つのレベルを' + f.lv + '上げる。'); if (f.el) a.push('自分の土地1つの属性を、そこにいるクリーチャーの属性に変える。'); if (f.heal) a.push('その土地のクリーチャーの体力を全回復する。');
@@ -256,6 +261,8 @@ function tollOf(i) {
   var o = G.pl[l.owner], base = LVV[l.lv], n = chainN(l.owner, l.el), cm = CHM[Math.min(5, n)], v = base * .5 * cm, f = '価値' + base + ' × 0.5 × 連鎖' + cm;
   if (l.cr && DEF[l.cr].ab.indexOf('看板') >= 0) { v *= 1.5; f += ' × 1.5'; }
   if (l.tb) { v *= 1 + l.tb / 100; f += ' × ' + (1 + l.tb / 100); }
+  if (cursed(o, 'bToll')) { v *= 1.5; f += ' × 1.5（繁栄）'; }
+  if (cursed(o, 'cPoor')) { v *= .5; f += ' × 0.5（不況）'; }
   if (o.sorc.fx.tollUp) { v *= 1 + o.sorc.fx.tollUp / 100; f += ' × ' + (1 + o.sorc.fx.tollUp / 100); }
   var ET = { '地': o.sorc.fx.earthToll, '火': o.sorc.fx.fireToll, '水': o.sorc.fx.waterToll, '風': o.sorc.fx.windToll }[l.el];
   if (ET) { v *= 1 + ET / 100; f += ' × ' + (1 + ET / 100); }
@@ -291,10 +298,12 @@ var CSS = [
 ':is(#bd,#bdo) .pl{border-radius:10px;padding:3px 6px;font-size:11px;line-height:1.35;background:rgba(255,255,255,.1);border:2px solid transparent}',
 ':is(#bd,#bdo) .pl.on{border-color:#ffd23f;box-shadow:0 0 10px #ffd23f}',
 ':is(#bd,#bdo) .pl b{font-size:13px}',
+':is(#bd,#bdo) .pl .crs{display:inline-block;margin-top:2px;padding:0 6px;border-radius:8px;background:linear-gradient(90deg,#7a1fa2,#d6249f);color:#fff;font-weight:800;animation:crsP 1.2s ease-in-out infinite alternate}',
+'@keyframes crsP{to{box-shadow:0 0 10px #d6249f}}',
 ':is(#bd,#bdo) .blg{flex:1;min-height:0;overflow:auto;font-size:12px;line-height:1.4;background:rgba(0,0,0,.25);border-radius:10px;padding:4px 6px}',
 ':is(#bd,#bdo) .blg div:last-child{color:#ffd23f;font-weight:900}',
 ':is(#bd,#bdo) .dice{font-size:28px;font-weight:900;text-align:center;line-height:1}',
-':is(#bd,#bdo) .act{padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:560px;margin:0 auto}',
+':is(#bd,#bdo) .act{min-height:96px;align-content:center;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:560px;margin:0 auto}',
 ':is(#bd,#bdo) .act p{width:100%;margin:0;text-align:center;font-weight:900;font-size:15px}',
 ':is(#bd,#bdo) .b{font:inherit;font-weight:900;font-size:15px;border:3px solid #fff;border-radius:14px;padding:9px 14px;color:#fff;background:linear-gradient(145deg,#ff2e93,#ff7a3d);box-shadow:0 4px 0 #22184a}',
 ':is(#bd,#bdo) .b.g{background:linear-gradient(145deg,#00a884,#00c2ff)}:is(#bd,#bdo) .b.p{background:linear-gradient(145deg,#7b2cff,#2f8bff)}:is(#bd,#bdo) .b.k{background:#4a4570}',
@@ -381,7 +390,7 @@ function render() {
   var root = $('#bd'); if (!root || !G) return;
   var me = G.pl[0], np = G.pl[1];
   function plH(p, i) {
-    return '<div class="pl ' + (G.cur === i ? 'on' : '') + '" style="color:' + p.col + '"><b style="color:#fff">' + esc(p.name) + '</b><br><span style="color:#fff">💰' + p.gold + 'G　資産' + assets(i) + '</span><br><span style="color:#fff">🃏' + p.hand.length + '　' + kt('関所') + (p.gates.A ? 'A✓' : 'A・') + (p.gates.B ? 'B✓' : 'B・') + '</span></div>';
+    return '<div class="pl ' + (G.cur === i ? 'on' : '') + '" style="color:' + p.col + '"><b style="color:#fff">' + esc(p.name) + '</b><br><span style="color:#fff">💰' + p.gold + 'G　資産' + assets(i) + '</span><br><span style="color:#fff">🃏' + p.hand.length + '　' + kt('関所') + (p.gates.A ? 'A✓' : 'A・') + (p.gates.B ? 'B✓' : 'B・') + '</span>' + (p.curse ? '<br><span class="crs">😈' + CURSE[p.curse.k][0] + '・のこり' + p.curse.n + '</span>' : '') + '</div>';
   }
   var b = '';
   for (var i = 0; i < 24; i++) b += sqHTML(i);
@@ -424,7 +433,7 @@ function cardHTML(d, p) {
     (d.t !== 'o' ? '<div class="st">' + kt('費用') + ' ' + costOf(p, d) + 'ゴールド</div>' : '') + '<div class="tx">' + kt(fxText(d)) + '</div><p class="note">漢字の ことばを タップすると、いみが でます</p>';
 }
 function cardInfo(id, useK) {
-  var d = DEF[id], o = modal(cardHTML(d) + '<div class="row">' + (useK >= 0 ? '<button class="b g" id="bduse">使う</button>' : '') + '<button class="b k" id="bdcl">とじる</button></div>');
+  var d = DEF[id], o = modal(cardHTML(d) + '<div class="row">' + (useK >= 0 ? '<button class="b g" id="bduse">使う</button>' : (PICK && G && !G.over && G.cur === 0 && whyNot(0, d) ? '<p class="note" style="width:100%;color:#ffd23f;font-size:14px">' + kt('いまは 使えない：' + whyNot(0, d)) + '</p>' : '')) + '<button class="b k" id="bdcl">とじる</button></div>');
   $('#bdcl', o).onclick = closeM;
   if (useK >= 0) $('#bduse', o).onclick = function () { closeM(); if (PICK) PICK(useK); };
 }
@@ -489,12 +498,12 @@ async function turn() {
   if (G.over) return;
   var pi = G.cur, p = G.pl[pi]; G.used = false; G.acted = 0; render();
   log('―― ' + p.name + 'の番 ――');
-  if (p.rest > 0) { p.rest--; log(p.name + 'は 休み。'); await sleep(700); return next(); }
+  if (p.rest > 0) { p.rest--; log(p.name + 'は 休み。'); await sleep(700); tickCurse(pi); return next(); }
   var got = drawCard(p); render(); await sleep(300);
   // サイコロの前: 呪文・土地・罠を1枚使える
   if (p.me) {
     while (true) {
-      var ch = await choose([['🎲 サイコロを振る', 'roll', 'g']], '準備フェーズ：呪文・土地・罠のカードを 何枚でも使える（光っているカード）。', function (d) { return ['s', 'l', 't'].indexOf(d.t) >= 0 && costOf(p, d) <= p.gold; });
+      var ch = await choose([['🎲 サイコロを振る', 'roll', 'g']], '準備フェーズ：呪文・土地・罠のカードを 何枚でも使える（光っているカード）。', function (d) { return canUse(pi, d); });
       if (ch === 'roll') break;
       if (ch && ch.hand !== undefined) { var r = await useCard(pi, ch.hand); render(); if (G.over) return; }
     }
@@ -503,6 +512,7 @@ async function turn() {
   if (p.two) { var s2 = await rollDie(); extra = '＋' + s2; steps += s2; p.two = 0; }
   if (p.dbl) { steps *= 2; extra += '×2'; p.dbl = 0; }
   if (p.dice) { steps += p.dice; extra += '＋' + p.dice; p.dice = 0; }
+  if (cursed(p, 'cSlow') && steps > 3) { steps = (steps - 1) % 3 + 1; extra += '→鈍足で' + steps; }
   log(p.name + 'の出た目：' + steps + (extra ? '（' + extra + '）' : ''));
   for (var s = 0; s < steps; s++) {
     p.pos = (p.pos + 1) % 24; placeTok(); await sleep(170);
@@ -523,7 +533,12 @@ async function turn() {
     if (p.me) { var c = await choose([], '手札が多すぎる。捨てるカードを1枚選ぶ。', function () { return true; }); if (c && c.hand !== undefined) { p.disc.push(p.hand.splice(c.hand, 1)[0]); } }
     else { p.hand.sort(function (a, b) { return DEF[a].cost - DEF[b].cost; }); p.disc.push(p.hand.shift()); }
   }
+  tickCurse(pi);
   render(); await sleep(400); next();
+}
+// 呪いは「相手のターン」で数える：自分にかかった呪い（繁栄以外）と、相手の繁栄が 1減る
+function tickCurse(pi) {
+  G.pl.forEach(function (q, k) { if (!q.curse) return; var mine = CURSE[q.curse.k][2]; if ((k === pi) !== !!mine) { if (--q.curse.n <= 0) { log(q.name + 'の呪い「' + CURSE[q.curse.k][0] + '」が とけた。'); q.curse = null; } } });
 }
 function next() {
   if (G.over) return;
@@ -659,10 +674,33 @@ async function terrCmd(pi) {
     G.acted = 1; sfx('win'); render(); return;
   }
 }
+/* いま使えるか（対象がいないカードは 光らせない） */
+function canUse(pi, d) {
+  var f = d.fx || {}, p = G.pl[pi];
+  if (['s', 'l', 't'].indexOf(d.t) < 0 || costOf(p, d) > p.gold) return false;
+  if (d.t === 's' && cursed(p, 'cSeal')) return false;
+  var some = function (fn) { return G.land.some(function (l, i) { return l && fn(l, i); }); };
+  if (d.t === 'l') return some(function (l) { return l.owner === pi && (!f.lv || l.lv < 5); });
+  if (d.t === 't') return some(function (l) { return l.owner === pi && !l.trap; });
+  if (f.dmg && !some(function (l) { return l.owner === 1 - pi && l.cr && !l.prot && DEF[l.cr].ab.indexOf('呪文無効') < 0; })) return false;
+  if (f.lvDown && !some(function (l) { return l.owner === 1 - pi && !l.prot && l.lv > 1; })) return false;
+  return true;
+}
+function whyNot(pi, d) {
+  var f = d.fx || {}, p = G.pl[pi];
+  if (['s', 'l', 't'].indexOf(d.t) < 0) return d.t === 'c' ? 'クリーチャーは、空き地に止まったときに 召喚できる。' : d.t === 'e' ? '装備は、戦闘のときに 使える。' : '';
+  if (costOf(p, d) > p.gold) return 'ゴールドが 足りない。';
+  if (d.t === 's' && cursed(p, 'cSeal')) return '封印の呪いで、呪文を使えない。';
+  if (d.t === 'l' || d.t === 't') return '自分の土地が まだない。クリーチャーを召喚して 土地を手に入れよう。';
+  if (f.dmg) return 'ダメージを与えられる 相手のクリーチャーが いない。';
+  if (f.lvDown) return 'レベルを下げられる 相手の土地が ない。';
+  return '';
+}
 /* カードを使う（サイコロの前） */
 async function useCard(pi, k) {
   var p = G.pl[pi], id = p.hand[k], d = DEF[id], f = d.fx, c = costOf(p, d), opp = G.pl[1 - pi], tgt = -1;
   if (c > p.gold) return false;
+  if (d.t === 's' && cursed(p, 'cSeal')) { log(p.name + 'は 封印の呪いで 呪文を使えない。'); return false; }
   if (d.t === 'l') {
     tgt = p.me ? await pickLand(function (i) { var l = G.land[i]; return l && l.owner === pi && (!f.lv || l.lv < 5); }, '使う土地を選ぶ（自分の土地）。') : npcLandTarget(pi, f);
     if (tgt < 0) return false;
@@ -705,6 +743,7 @@ async function useCard(pi, k) {
     if (f.dmgAll) { lands(1 - pi).forEach(function (j) { var L3 = G.land[j]; if (!L3.cr || L3.prot || DEF[L3.cr].ab.indexOf('呪文無効') >= 0) return; L3.hpNow -= f.dmgAll; if (L3.hpNow <= 0) { opp.disc.push(L3.cr); G.land[j] = { owner: -1, lv: 0, el: L3.el, cr: null, hpNow: 0, trap: null }; log(DEF[opp.disc[opp.disc.length - 1]].name + 'が 倒れた。'); } }); log('相手のクリーチャー全部に ' + f.dmgAll + 'ダメージ。'); }
     if (f.lvDown) { var Lt = G.land[tgt]; Lt.lv = Math.max(1, Lt.lv - f.lvDown); log('相手の土地が レベル' + Lt.lv + 'に 下がった。'); }
     if (p.sorc.fx.spellGold) { p.gold += p.sorc.fx.spellGold; log('ソーサラーの能力で +' + p.sorc.fx.spellGold + 'ゴールド。'); }
+    var ck = curseOf(f); if (ck) { var tp = CURSE[ck][2] ? p : opp; if (tp.curse) log(tp.name + 'の呪い「' + CURSE[tp.curse.k][0] + '」は 上書きされた。'); tp.curse = { k: ck, n: f[ck] }; log('😈 ' + tp.name + 'に 呪い「' + CURSE[ck][0] + '」：' + CURSE[ck][1] + '（相手の' + f[ck] + 'ターン）。'); }
     if (f.steal) { var v = r10(Math.max(0, opp.gold) * f.steal / 100); opp.gold -= v; p.gold += v; log(opp.name + 'から ' + v + 'ゴールドを奪った（' + (opp.gold + v) + ' × ' + f.steal + '%）。'); }
     if (f.disc) for (var z = 0; z < f.disc && opp.hand.length; z++) { var cc = opp.hand.splice(rnd(opp.hand.length), 1)[0]; opp.disc.push(cc); log(opp.name + 'は「' + DEF[cc].name + '」を捨てた。'); }
     if (f.dmg) {
@@ -760,7 +799,7 @@ async function battle(pi, i, k) {
     var r3 = await choose([['装備なし', 'no', 'k']], p.name + 'が ' + aD.name + '（攻撃力' + aD.st + '）で攻めてきた！' + (aEq ? '装備「' + DEF[aEq].name + '」つき。' : '') + '守りの装備を使う？', function (d) { return d.t === 'e' && costOf(o, d) <= o.gold; });
     if (r3 && r3.hand !== undefined) { dEq = o.hand.splice(r3.hand, 1)[0]; o.gold -= costOf(o, DEF[dEq]); }
   } else { var dk = npcEq(o, dD, aD, l, false, aEq); if (dk >= 0) { dEq = o.hand.splice(dk, 1)[0]; o.gold -= costOf(o, DEF[dEq]); } }
-  var BX = { aSt: p.sorc.fx.stAll || 0, aHp: p.sorc.fx.hpAll || 0, dSt: (o.sorc.fx.stAll || 0) + (l.sb || 0), dHp: (o.sorc.fx.hpAll || 0) + (l.hb || 0) };
+  var BX = { aSt: (p.sorc.fx.stAll || 0) - (cursed(p, 'cWeak') ? 10 : 0), aHp: p.sorc.fx.hpAll || 0, dSt: (o.sorc.fx.stAll || 0) + (l.sb || 0) - (cursed(o, 'cWeak') ? 10 : 0), dHp: (o.sorc.fx.hpAll || 0) + (l.hb || 0) };
   var R = simBattle(aD, aEq, dD, dEq, l.lv, l.el, l.hpNow, BX);
   if (l.sb || l.hb) log('土地の守り：' + (l.sb ? '攻撃力+' + l.sb + ' ' : '') + (l.hb ? '体力+' + l.hb : ''));
   await showBattle(p, o, aD, dD, R, aid, l.cr);
@@ -853,8 +892,9 @@ async function npcPre(pi) {
   var p = G.pl[pi]; await sleep(500);
   var best = -1, score = 0;
   p.hand.forEach(function (id, k) {
-    var d = DEF[id], f = d.fx || {}, c = costOf(p, d), sc = 0; if (c > p.gold || ['s', 'l', 't'].indexOf(d.t) < 0) return;
-    if (d.t === 's') { if (f.gold) sc = f.gold - c; if (f.draw) sc = 30 * f.draw; if (f.steal) sc = G.pl[1 - pi].gold * f.steal / 100 - c; if (f.dmg && npcDmgTarget(pi) >= 0) sc = 60; if (f.heal) sc = lands(pi).some(function (i) { var l = G.land[i]; return l.cr && l.hpNow < DEF[l.cr].hp; }) ? 40 : 0; if (f.disc) sc = 25; if (f.dice || f.dbl || f.two) sc = 10; if (f.goldLand) sc = f.goldLand * lands(pi).length - c; if (f.dmgAll) sc = 25 * lands(1 - pi).length; if (f.lvDown) sc = lands(1 - pi).some(function (i) { return G.land[i].lv > 1 && !G.land[i].prot; }) ? 70 : 0; if (f.back) sc = 15; }
+    var d = DEF[id], f = d.fx || {}, c = costOf(p, d), sc = 0; if (!canUse(pi, d)) return;
+    if (d.t === 's' && cursed(p, 'cSeal')) return;
+    if (d.t === 's') { if (f.gold) sc = f.gold - c; if (f.draw) sc = 30 * f.draw; if (f.steal) sc = G.pl[1 - pi].gold * f.steal / 100 - c; if (f.dmg && npcDmgTarget(pi) >= 0) sc = 60; if (f.heal) sc = lands(pi).some(function (i) { var l = G.land[i]; return l.cr && l.hpNow < DEF[l.cr].hp; }) ? 40 : 0; if (f.disc) sc = 25; if (f.dice || f.dbl || f.two) sc = 10; if (f.goldLand) sc = f.goldLand * lands(pi).length - c; if (f.dmgAll) sc = 25 * lands(1 - pi).length; if (f.lvDown) sc = lands(1 - pi).some(function (i) { return G.land[i].lv > 1 && !G.land[i].prot; }) ? 70 : 0; if (f.back) sc = 15; var ck = curseOf(f); if (ck) { var tp = CURSE[ck][2] ? p : G.pl[1 - pi]; sc = tp.curse && (tp.curse.k === ck || (tp === p && !CURSE[tp.curse.k][2])) ? 0 : ck === 'bToll' ? 20 * lands(pi).length : ck === 'cPoor' ? 15 * lands(1 - pi).length : 50; } }
     if (d.t === 'l' && npcLandTarget(pi, f) >= 0) sc = (f.lv ? 80 * f.lv : 0) + (f.toll ? 50 : 0) + (f.inc ? 40 : 0) + (f.hb || f.sb ? 35 : 0) + (f.gold || 0) / 2 + (f.draw ? 25 : 0) + 15;
     if (d.t === 't' && npcTrapTarget(pi) >= 0) sc = 45;
     if (p.gold - c < 120) sc -= 40;
