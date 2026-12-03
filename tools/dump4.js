@@ -1,5 +1,5 @@
 // すべての教材から、まだ音声がないものの一覧を作る（app.js の kk() と同じ正規化）
-const D=require('../data.js');require('../data_n4.js');require('../data_n3.js');require('../data_n5.js');require('../data_kanji.js');require('../data_kanji2.js');
+const D=require('../data.js');require('../data_n4.js');require('../data_n3.js');require('../data_n5.js');require('../data_n4b.js');require('../data_kanji.js');require('../data_kanji2.js');
 const idx=require('../audio/index.json');
 const rd=s=>String(s).replace(/\{([^|}]+)\|([^}]+)\}/g,'$2');
 const kk=s=>rd(s).replace(/（[^）]*）/g,'').replace(/[\s　＿【】]/g,'').replace(/[「」]/g,'');

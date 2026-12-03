@@ -6,7 +6,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 k2h = lambda s: ''.join(chr(ord(c)-0x60) if 'ァ' <= c <= 'ヶ' else c for c in s)
 meta = json.load(open(DATA+'/kanji-meta.json'))
 lv = {}
-for l in (5, 4):
+for l in (5, 4, 3):
     for k in json.load(open(DATA+'/lists/jlpt-%d.json' % l)): lv[k] = l
 ne = {}
 for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kanji_ne.txt'), encoding='utf-8'):
@@ -54,8 +54,8 @@ for f in os.listdir(DATA+'/words'):
         if k not in lv: continue
         for w in arr:
             v = w['variants'][0]; wr = v['written']; pr = v.get('priorities', [])
-            if wr in KW or len(wr) != 2 or not all(c in lv for c in wr): continue
-            if 'ichi1' not in pr or not ('news1' in pr or 'spec1' in pr): continue
+            if wr in KW or not (2 <= len(wr) <= 3) or not all(c in lv for c in wr): continue
+            if 'ichi1' not in pr: continue
             sp = align(wr, v['pronounced'])
             if not sp: continue
             g = '; '.join(w['meanings'][0]['glosses'][:2])
