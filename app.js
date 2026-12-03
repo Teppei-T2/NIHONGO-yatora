@@ -460,8 +460,7 @@ function vGame(){const p=P();
  $('#view').innerHTML=`<div class="wrap">${topbar(p)}<div class="masc-row">${masc('h')}<div class="bubble">${T('コインで あそぶのだ！','कोइनले खेलौं!','Play with your coins!')}</div></div>
  <div class="games" id="games">
   <button class="game" data-g="shoot" style="background:linear-gradient(160deg,#22184a,#ff4757);grid-column:1/-1;min-height:170px">${im('1f3af','')}<b>${T('ことばスナイパー','शब्द स्नाइपर','Word Sniper')}</b><span class="sub" style="color:#fff">${NE('सही शब्द भएको ड्रोन खसाल्नुहोस्! HEADSHOT = बोनस','Shoot the drone with the right word! HEADSHOT = bonus')}</span><span class="cost">FREE</span></button>
-  <button class="game" data-g="gacha" style="background:linear-gradient(160deg,#ff5fa8,#8f5bff);grid-column:1/-1;min-height:170px">${im('1f3b0','')}<b>${T('ヤクまるガチャ','ग्याचा','Gacha')}</b><span class="sub" style="color:#fff">${NE('दुर्लभ साथी जम्मा गर्नुहोस्! SSR 3%','Collect rare buddies! SSR 3%')}</span><span class="cost">${im('1fa99','')}${COST.gacha} / ${im('1f39f','')}1</span></button>
-  <button class="game" data-g="gacha10" style="background:linear-gradient(160deg,#ffc82e,#ff4757)">${im('1f48e','')}<b>10れん</b><span class="sub" style="color:#fff">${NE('SR पक्का!','SR guaranteed!')}</span><span class="cost">${im('1fa99','')}900</span></button>
+  ${bannerCards(p)}
   <button class="game" data-g="catch" style="background:linear-gradient(160deg,#2f6bff,#00a6b8)">${im('1f680','')}<b>${T('ことばキャッチ','शब्द समात्ने','Word catch')}</b><span class="cost">${im('1fa99','')}${COST.catch}</span></button>
   <button class="game" data-g="mem" style="background:linear-gradient(160deg,#1fc46b,#0f8a48)">${im('1f0cf','')}<b>${T('しんけいすいじゃく','जोडी मिलाउने','Memory')}</b><span class="cost">${im('1fa99','')}${COST.mem}</span></button>
   <button class="game" data-g="slot" style="background:linear-gradient(160deg,#ff8a1f,#ff4757)">${im('1f3b2','')}<b>${T('クイズスロット','क्विज स्लट','Quiz slot')}</b><span class="cost">${im('1fa99','')}${COST.slot}</span></button>
@@ -472,8 +471,8 @@ function vGame(){const p=P();
  <p style="margin-top:14px"><button class="btn w full" id="dexb">${im('1f4d6','')} ${T('ずかん','सङ्ग्रह','Collection')} ${Object.keys(p.coll).length}/${D.CHARS.length}</button></p></div>`;
  bindTop();$('#dexb').onclick=()=>go('dex');
  $('#games').parentNode.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;sfx.tap();
-  if(g==='gacha'){if(p.tickets>0)p.tickets--;else if(!pay(COST.gacha))return;save();gacha(1)}
-  else if(g==='gacha10'){if(!pay(900))return;gacha(10)}
+  if(g==='gacha'){const bid=b.dataset.b||'yak';if(p.tickets>0)p.tickets--;else if(!pay(COST.gacha))return;save();gacha(1,bid)}
+  else if(g==='gacha10'){if(!pay(900))return;gacha(10,b.dataset.b||'yak')}
   else if(g==='boost'){if(!pay(150))return;p.boostUntil=Math.max(NOW(),p.boostUntil)+15*60000;save();bigText('XP ×2!','#8f5bff');sfx.win();go('game')}
   else if(g==='freeze'){if(!pay(150))return;p.freeze++;save();sfx.coin();go('game')}
   else if(g==='shoot'){p.minis++;mission('mini',1);gShoot()}
@@ -483,11 +482,19 @@ function pay(c){const p=P();if(p.coins<c){toast(`コインが たりない… <s
 /* gacha */
 const RATE=[['SSR',.03],['SR',.12],['R',.3],['N',1]];
 const RCOL={N:'#8a8aa8',R:'#2f6bff',SR:'#b04bff',SSR:'#ff4fa0'};
-function roll(minR){let r=Math.random(),rar='N';for(const[k,v]of RATE){if(r<v){rar=k;break}r-=v}if(minR==='SR'&&(rar==='N'||rar==='R'))rar='SR';return pick(D.CHARS.filter(c=>c[4]===rar))}
-function gacha(n){const p=P();const res=[];for(let i=0;i<n;i++)res.push(roll(n===10&&i===9?'SR':null));
+/* ガチャの種類。日本時間で日ごとに1つが「ピックアップ」（SSR 3%→6%） */
+const BAN=id=>(D.BANNERS||[]).find(b=>b.id===id)||{id:'yak',ja:'ヤクまるガチャ',ne:'ग्याचा',en:'Gacha',icon:'1f3b0',c1:'#ff5fa8',c2:'#8f5bff',sub:['','']};
+function pickupId(){const L=D.BANNERS||[];if(!L.length)return'yak';return L[Math.floor((NOW()+9*3600e3)/864e5)%L.length].id}
+const inBan=(c,bid)=>(c[5]||'yak')===bid;
+function bannerCards(p){return (D.BANNERS||[BAN('yak')]).map(b=>{const all=D.CHARS.filter(c=>inBan(c,b.id)),own=all.filter(c=>p.coll[c[0]]).length,pu=pickupId()===b.id;
+ return`<div class="game banner" style="background:linear-gradient(160deg,${b.c1},${b.c2});grid-column:1/-1;cursor:default">${pu?`<span class="pu">PICK UP! SSR ×2</span>`:''}
+  <div style="display:flex;align-items:center;gap:10px">${im(b.icon,'')}<div style="text-align:left;flex:1"><b>${T(b.ja,b.ne,b.en)}</b><span class="sub" style="color:#fff;display:block">${NE(b.sub[0],b.sub[1])} · SSR ${pu?6:3}%</span><span class="sub" style="color:#fff">${im('1f4d6','')} ${own}/${all.length}</span></div></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn w" style="flex:1" data-g="gacha" data-b="${b.id}"><b>1かい</b>${im('1fa99','')}${COST.gacha} / ${im('1f39f','')}1</button><button class="btn y" style="flex:1" data-g="gacha10" data-b="${b.id}"><b>10れん</b>${im('1fa99','')}900 · SR!</button></div></div>`}).join('')}
+function roll(minR,bid){bid=bid||'yak';const rate=RATE.map(([k,v])=>[k,k==='SSR'&&pickupId()===bid?v*2:v]);let r=Math.random(),rar='N';for(const[k,v]of rate){if(r<v){rar=k;break}r-=v}if(minR==='SR'&&(rar==='N'||rar==='R'))rar='SR';const pool=D.CHARS.filter(c=>c[4]===rar&&inBan(c,bid));return pick(pool.length?pool:D.CHARS.filter(c=>c[4]===rar))}
+function gacha(n,bid){bid=bid||'yak';const p=P();const res=[];for(let i=0;i<n;i++)res.push(roll(n===10&&i===9?'SR':null,bid));
  let bonus=0;res.forEach(c=>{const had=p.coll[c[0]]||0;p.coll[c[0]]=had+1;if(had)bonus+={N:5,R:15,SR:50,SSR:200}[c[4]]});p.coins+=bonus;p.pulls+=n;checkBadges(p);save();
  const best=res.slice().sort((a,b)=>'SSR SR R N'.split(' ').indexOf(a[4])-'SSR SR R N'.split(' ').indexOf(b[4]))[0];
- voice('gacha');const o=ov(`<div class="modal" style="padding:14px"><div class="reveal" id="rv" style="background:radial-gradient(circle,#4a3a9a,#22184a)"><div style="position:relative;display:grid;justify-items:center;gap:8px">${im('1f381','big')}<b style="font-size:22px">${NE('के निस्कन्छ?','What will it be?')}</b></div></div></div>`);
+ voice('gacha');const o=ov(`<div class="modal" style="padding:14px"><div class="reveal" id="rv" style="background:radial-gradient(circle,#4a3a9a,#22184a)"><div style="position:relative;display:grid;justify-items:center;gap:8px">${im('1f381','big')}<b style="font-size:18px">${esc(BAN(bid).ja)}</b><b style="font-size:22px">${NE('के निस्कन्छ?','What will it be?')}</b></div></div></div>`);
  const rv=o.querySelector('#rv');const gift=rv.querySelector('img');gift.style.animation='wob .25s infinite';sfx.spin();
  setTimeout(()=>{const R=best[4];const ssr=R==='SSR',sr=R==='SR';
   rv.style.background=ssr?'linear-gradient(135deg,#ff4757,#ffc82e,#1fc46b,#2f6bff,#8f5bff)':`radial-gradient(circle,${RCOL[R]},#22184a)`;if(ssr){rv.style.backgroundSize='300% 300%';rv.style.animation='rain 2s linear infinite'}
@@ -496,9 +503,9 @@ function gacha(n){const p=P();const res=[];for(let i=0;i<n;i++)res.push(roll(n==
    ${n>1?`<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:rgba(255,255,255,.2);border-radius:14px;padding:6px">${res.map(c=>`<div style="position:relative"><img src="${IMG(c[0])}" style="width:44px;height:44px"><span class="r R-${c[4]}" style="position:absolute;left:0;top:0;font-size:9px;border-radius:4px;padding:0 3px;color:#fff">${c[4]}</span></div>`).join('')}</div>`:''}
    ${bonus?`<b>${NE('दोहोरिएकोले','Duplicate bonus')} +${bonus} ${im('1fa99')}</b>`:'<b>NEW!</b>'}</div>`;
   const ok=document.createElement('div');ok.style.cssText='display:flex;gap:8px;margin-top:12px';ok.innerHTML=`<button class="btn p" id="again" style="flex:1">${T('もういっかい','फेरि','Again')}</button><button class="btn w" id="gok" style="flex:1">OK</button>`;o.querySelector('.modal').appendChild(ok);
-  o.querySelector('#gok').onclick=()=>{o.remove();go('game')};o.querySelector('#again').onclick=()=>{o.remove();const pp=P();if(pp.tickets>0)pp.tickets--;else if(!pay(COST.gacha))return go('game');save();gacha(1)}},1500)}
+  o.querySelector('#gok').onclick=()=>{o.remove();go('game')};o.querySelector('#again').onclick=()=>{o.remove();const pp=P();if(pp.tickets>0)pp.tickets--;else if(!pay(COST.gacha))return go('game');save();gacha(1,bid)}},1500)}
 function vDex(){const p=P();$('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f4d6','')} ${T('ずかん','सङ्ग्रह','Collection')}</h1><p class="mut">${NE('थिचेर आफ्नो अवतार बनाउनुहोस्','Tap to set as your avatar')}</p>
- <div class="dex" id="dex">${D.CHARS.map(c=>{const own=p.coll[c[0]];return`<button class="${own?'':'no'}${p.avatar===c[0]?' cur':''}" data-c="${c[0]}" ${own?'':'disabled'}><span class="r R-${c[4]}">${c[4]}</span>${im(c[0],'')}<small>${own?esc(c[1])+' ×'+own:'？？？'}</small></button>`}).join('')}</div>
+ <div id="dex">${(D.BANNERS||[BAN('yak')]).map(b=>{const cs=D.CHARS.filter(c=>inBan(c,b.id));return`<h2 style="margin:14px 0 6px">${im(b.icon,'')} ${T(b.ja,b.ne,b.en)} <span class="mut" style="font-size:15px">${cs.filter(c=>p.coll[c[0]]).length}/${cs.length}</span></h2><div class="dex">${cs.map(c=>{const own=p.coll[c[0]];return`<button class="${own?'':'no'}${p.avatar===c[0]?' cur':''}" data-c="${c[0]}" ${own?'':'disabled'}><span class="r R-${c[4]}">${c[4]}</span>${im(c[0],'')}<small>${own?esc(c[1])+' ×'+own:'？？？'}</small></button>`}).join('')}</div>`}).join('')}</div>
  <p style="margin-top:14px"><button class="btn p full" id="tog">${im('1f3b0','')} ${T('ガチャへ','ग्याचा','To gacha')}</button></p></div>`;
  bindTop();$('#tog').onclick=()=>go('game');$('#dex').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;p.avatar=b.dataset.c;save();sfx.coin();const[x,y]=ctr(b);burst(x,y,40);vDex()}}
 
@@ -546,11 +553,13 @@ function vRec(){const p=P();const days=Object.keys(p.log).sort();const tot=days.
  <h2>${T('ぶんや べつ せいかいりつ','विषयअनुसार शुद्धता','Accuracy by type')}</h2><div class="card">${Object.keys(KIND_NAME).map(k=>{const t=p.typ[k]||[0,0];const a=t[0]+t[1]?Math.round(t[0]/(t[0]+t[1])*100):0;return`<div style="display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr) 90px;gap:8px;align-items:center;margin:6px 0"><span><b>${KIND_NAME[k][0]}</b><span class="sub">${NE(KIND_NAME[k][1],KIND_NAME[k][2])}</span></span><div class="minibar" style="height:14px"><b style="width:${a}%"></b></div><span style="text-align:right;font-variant-numeric:tabular-nums">${a}% <small class="mut">(${t[0]+t[1]})</small></span></div>`}).join('')}</div>
  <h2>${T('さいきんの きろく','हालका सत्र','Recent sessions')}</h2><div class="card">${p.hist.slice(0,15).map(h=>{const d=new Date(h.t);return`<div class="hr"><span>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · N${h.lv} ${MN[h.m]||h.m}</span><b>${h.ok}/${h.n} · +${h.xp}XP</b></div>`}).join('')||'<p class="mut">—</p>'}</div>
  <h2>${T('せってい・データ','सेटिङ / डाटा','Settings / data')}</h2><div class="card">
+ <form id="rnf" style="margin-bottom:14px"><label for="rnm"><b>${T('なまえを かえる','नाम बदल्नुहोस्','Change name')}</b></label><div style="display:flex;gap:8px;margin-top:6px"><input class="input" id="rnm" maxlength="16" autocomplete="off" value="${esc(p.name)}" style="flex:1;min-width:0"><button class="btn g" id="rnb">${T('ほぞん','सेभ','Save')}</button></div><span id="rnmsg" class="mut"></span></form>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn w" id="snd">${DB.snd?'🔊':'🔇'} ${T('こうかおん','आवाज','Sound')}</button><button class="btn w" id="vce">${DB.voice?'🗣':'🔇'} ${T('ボイス','भ्वाइस','Voice')}</button></div>
  <p class="note" style="margin-top:12px">${NE('प्रगति यही फोन/ब्राउजरमा सेभ हुन्छ। फोन बदल्दा तलको कोड कपि गरेर नयाँ फोनमा टाँस्नुहोस्।','Progress is saved in this phone/browser. To move it, copy the code below into the new phone.')}</p>
  <textarea class="input" id="expt" rows="3" readonly></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="expb">${T('コピー','कपि','Copy')}</button><button class="btn" id="rept">${T('きろくを コピー','रेकर्ड कपि','Copy report')}</button><button class="btn y" id="retest">${im('1f3af','')} ${T('レベルテスト','तह जाँच','Level test')}</button><button class="btn w" id="swb">${T('ユーザー きりかえ','प्रयोगकर्ता बदल्ने','Switch user')}</button><button class="btn r" id="delb">${T('けす','मेटाउने','Delete')}</button></div><p id="expm" class="mut"></p>
  <p class="note">VOICEVOX:ずんだもん / No.7 / 四国めたん / 玄野武宏 · Images: Microsoft Fluent Emoji (MIT) · Kanji strokes: KanjiVG (CC BY-SA 3.0) · Kanji data: KANJIDIC2 / JMdict (EDRDG, CC BY-SA 4.0) · ${BR.name?esc(BR.name):''}</p></div></div>`;
  bindTop();
+ $('#rnf').onsubmit=e=>{e.preventDefault();const n=$('#rnm').value.trim().slice(0,16);if(!n){$('#rnm').focus();$('#rnmsg').textContent='なまえを いれてね / नाम लेख्नुहोस् / Enter a name';return}if(n===p.name)return;p.name=n;save();try{boardPush()}catch(x){}sfx.coin();toast(`${esc(n)} ${T('に かえました','मा बदलियो','saved')}`,'2b50');vRec()};
  $('#snd').onclick=()=>{DB.snd=!DB.snd;save();vRec()};$('#vce').onclick=()=>{DB.voice=!DB.voice;save();vRec()};$('#swb').onclick=()=>go('prof');$('#retest').onclick=()=>startQuiz('place');
  const cp=(s,msg)=>{$('#expt').value=s;$('#expt').select();try{navigator.clipboard.writeText(s).then(()=>$('#expm').textContent=msg,()=>$('#expm').textContent='↑ コピーしてね / कपि गर्नुहोस्')}catch(e){$('#expm').textContent='↑ コピーしてね'}};
  $('#expb').onclick=()=>cp(btoa(unescape(encodeURIComponent(JSON.stringify(p)))),'コピーしました / कपि भयो / Copied');
