@@ -254,6 +254,7 @@ var CSS = [
 ':is(#bd,#bdo) .sq .bdm.cr svg{width:100%;height:100%}',
 ':is(#bd,#bdo) .sq .lv{position:relative;background:rgba(0,0,0,.45);border-radius:6px;padding:0 3px;line-height:1.3;font-size:9px}',
 ':is(#bd,#bdo) .sq.own0{border:3px solid #ff5fa8;box-shadow:0 0 8px #ff5fa8,inset 0 -6px 10px rgba(0,0,0,.25)}:is(#bd,#bdo) .sq.own1{border:3px solid #2f8bff;box-shadow:0 0 8px #2f8bff,inset 0 -6px 10px rgba(0,0,0,.25)}',
+':is(#bd,#bdo) .sq .shp{position:absolute;left:8%;right:8%;top:4%;height:5px;border-radius:9px;background:rgba(0,0,0,.6);overflow:hidden;z-index:2}:is(#bd,#bdo) .sq .shp i{display:block;height:100%}',
 ':is(#bd,#bdo) .sq .trap{position:absolute;right:1px;top:1px;font-size:11px}',
 ':is(#bd,#bdo) .sq .ic{position:absolute;inset:14%;width:72%;height:72%;object-fit:contain;opacity:.95}',
 ':is(#bd,#bdo) .tok{position:absolute;width:13.5%;height:13.5%;z-index:3;transition:left .18s,top .18s;pointer-events:none}',
@@ -344,7 +345,7 @@ function sqHTML(i) {
   else {
     bg = 'linear-gradient(160deg,' + EL[l.el] + ',rgba(0,0,0,.55))';
     if (l.owner >= 0) cls += ' own' + l.owner;
-    if (l.cr) inner += pic(DEF[l.cr], 'cr');
+    if (l.cr) { var mh = DEF[l.cr].hp, hr = Math.max(0, Math.min(1, l.hpNow / mh)); inner += pic(DEF[l.cr], 'cr') + '<span class="shp"><i style="width:' + Math.round(hr * 100) + '%;background:' + (hr > .6 ? '#1fe08a' : hr > .3 ? '#ffd23f' : '#ff4757') + '"></i></span>'; }
     inner += '<span class="lv">' + l.el + (l.owner >= 0 ? ' Lv' + l.lv : '') + '</span>';
     if (l.trap && (l.owner === 0)) inner += '<span class="trap">⚠</span>'; else if (l.trap) inner += '<span class="trap">？</span>';
   }
@@ -652,6 +653,7 @@ function bstat(d, eq, ab, isAtk, landB, hpNow) {
   if (useAb && isAtk && d.ab.indexOf('強打') >= 0) { s.st = Math.round(s.st * 1.5); s.f = '（' + s.f + '）× 1.5（強打）'; }
   if (e.hp) s.hp += e.hp;
   if (!isAtk) s.hp += landB;
+  s.mx = d.hp + (e.hp || 0) + (isAtk ? 0 : landB); // 体力の最大（バーの100%）
   if ((useAb && d.ab.indexOf('先制') >= 0) || e.first) s.first = 1;
   if (useAb && d.ab.indexOf('貫通') >= 0) s.pierce = 1;
   return s;
@@ -662,7 +664,7 @@ function simBattle(aD, aEq, dD, dEq, landLv, landEl, dHp) {
   var aAb = !de.nullAb, dAb = !ae.nullAb;
   var lb = landEl === dD.el ? 10 * landLv : 0;
   var A = bstat(aD, aEq, aAb, true, 0, aD.hp), Dd = bstat(dD, dEq, dAb, false, 0, dHp);
-  if (A.pierce) lb = 0; Dd.hp += lb;
+  if (A.pierce) lb = 0; Dd.hp += lb; Dd.mx += lb;
   var order = Dd.first && !A.first ? ['d', 'a'] : ['a', 'd'], log2 = [];
   var ah = A.hp, dh = Dd.hp;
   for (var k = 0; k < 2; k++) {
@@ -696,7 +698,7 @@ async function battle(pi, i, k) {
   if (dDead && DEF[l.cr].ab.indexOf('道連れ') >= 0 && R.dAb) { aDead = true; log('道連れ！ ' + aD.name + 'も 倒れた。'); }
   if (aEq) p.disc.push(aEq); if (dEq) o.disc.push(dEq);
   if (dDead && !aDead) {
-    o.disc.push(l.cr); l.owner = pi; l.cr = aid; l.hpNow = Math.min(aDef(aid).hp, R.ah); l.trap = null;
+    o.disc.push(l.cr); l.owner = pi; l.cr = aid; l.hpNow = Math.max(1, Math.min(aDef(aid).hp, R.ah - ((R.aEq && DEF[R.aEq].fx.hp) || 0))); l.trap = null;
     log(p.name + 'の 勝利！ 土地を奪った。'); sfx('win');
   } else if (dDead && aDead) {
     o.disc.push(l.cr); p.disc.push(aid); G.land[i] = { owner: -1, lv: 0, el: l.el, cr: null, hpNow: 0, trap: null };
@@ -711,9 +713,9 @@ async function battle(pi, i, k) {
 }
 function aDef(id) { return DEF[id]; }
 async function showBattle(p, o, aD, dD, R, aid, did) {
-  var hpA = R.A.hp, hpD = R.D.hp;
-  var m = modal('<h2 style="text-align:center">⚔ ' + kt('戦闘') + '</h2><div class="vs"><div><div class="big">' + pic(aD) + '</div><b>' + esc(aD.name) + '</b><br>' + kt('攻撃力') + ' ' + R.A.st + '<br>' + kt('体力') + ' <span id="bha">' + hpA + '</span><div class="hpbar"><i id="bia" style="width:100%"></i></div></div><div style="font-size:26px;font-weight:900">VS</div>' +
-    '<div><div class="big">' + pic(dD) + '</div><b>' + esc(dD.name) + '</b><br>' + kt('攻撃力') + ' ' + R.D.st + '<br>' + kt('体力') + ' <span id="bhd">' + hpD + '</span><div class="hpbar"><i id="bid" style="width:100%"></i></div></div></div>' +
+  var hpA = R.A.mx, hpD = R.D.mx; // バーは 最大体力が100%（傷ついていれば 最初から へっている）
+  var m = modal('<h2 style="text-align:center">⚔ ' + kt('戦闘') + '</h2><div class="vs"><div><div class="big">' + pic(aD) + '</div><b>' + esc(aD.name) + '</b><br>' + kt('攻撃力') + ' ' + R.A.st + '<br>' + kt('体力') + ' <span id="bha">' + R.A.hp + '</span>/' + hpA + '<div class="hpbar"><i id="bia" style="width:' + Math.round(R.A.hp / hpA * 100) + '%"></i></div></div><div style="font-size:26px;font-weight:900">VS</div>' +
+    '<div><div class="big">' + pic(dD) + '</div><b>' + esc(dD.name) + '</b><br>' + kt('攻撃力') + ' ' + R.D.st + '<br>' + kt('体力') + ' <span id="bhd">' + R.D.hp + '</span>/' + hpD + (R.D.hp < hpD ? '<br><small style="color:#ff9db0">' + kt('前の戦闘のダメージが のこっている') + '</small>' : '') + '<div class="hpbar"><i id="bid" style="width:' + Math.round(R.D.hp / hpD * 100) + '%"></i></div></div></div>' +
     '<div class="tx" id="bdbl" style="font-size:14px;line-height:1.8">' + (R.lb ? kt('土地ボーナス') + '：' + kt('体力') + '+' + R.lb + '（' + kt('属性') + 'が同じ・Lv' + Math.round(R.lb / 10) + ' × 10）<br>' : (R.A.pierce ? kt('貫通') + 'で ' + kt('土地ボーナス') + 'なし<br>' : '')) +
     (R.aEq ? '攻め：' + kt('装備') + '「' + DEF[R.aEq].name + '」<br>' : '') + (R.dEq ? '守り：' + kt('装備') + '「' + DEF[R.dEq].name + '」<br>' : '') + '</div><div class="row"><button class="b g" id="bdcl" disabled>…</button></div>');
   await sleep(700);
@@ -845,7 +847,7 @@ var RULE = [
 '【自分の土地】ゴールドを支払って、レベルを上げられる。レベルが上がると、価値と通行料が上がる。',
 '【相手の土地】通行料を支払うか、クリーチャーで戦闘する。勝てば土地を奪える。',
 '【通行料】価値 × 0.5 × 連鎖（同じ属性の土地が多いほど高い）。',
-'【戦闘】攻撃側が先に攻撃（先制があれば守り側が先）。守り側は、土地と属性が同じなら 体力+（レベル × 10）。',
+'【戦闘】攻撃側が先に攻撃（先制があれば守り側が先）。守り側は、土地と属性が同じなら 体力+（レベル × 10）。戦闘のダメージは のこる（盤面の 体力バー）。自分が城を周回すると 全回復。',
 '【周回ボーナス】関所AとBを両方通ってから城を通過すると、100 ＋ 土地の数 × 20 ゴールドを獲得。',
 '【計算チャレンジ】通行料・攻撃力・ボーナスの計算に正解すると、ボーナスがもらえる。',
 '【カードの種類】クリーチャー（土地を守る・攻める）、装備（戦闘中だけ強くなる）、呪文（サイコロの前に使う）、土地（自分の土地を強くする）、罠（相手が止まると発動）、ソーサラー（あなた自身の能力。ゲームの前に選ぶ）。',
@@ -933,5 +935,5 @@ function info(id, extra) {
   var o = modal(cardHTML(DEF[id]) + (extra || '') + '<div class="row"><button class="b k" id="bdcl">とじる</button></div>');
   $('#bdcl', o).onclick = closeM; o.onclick = function (e) { if (e.target === o) closeM(); }; return o;
 }
-window.YBoard = { open: open, deck: deckEdit, card: function (id, op) { return DEF[id] ? ycard(DEF[id], op) : ''; }, info: info, starter: grantStarter, has: function (id) { return !!DEF[id]; }, _G: function () { return G; }, _DEF: DEF };
+window.YBoard = { open: open, deck: deckEdit, _render: function () { render(); }, card: function (id, op) { return DEF[id] ? ycard(DEF[id], op) : ''; }, info: info, starter: grantStarter, has: function (id) { return !!DEF[id]; }, _G: function () { return G; }, _DEF: DEF };
 })();
