@@ -23,7 +23,9 @@
 :root{color-scheme:light;--bg:#fff8dc;--card:#ffffff;--ink:#22184a;--mut:#6a5f8e;--line:#ffd98a;--blue:#2f6bff;--blueD:#1b45c4;--red:#ff4757;--redD:#c22a37;--green:#1fc46b;--greenD:#0f8a48;--yel:#ffc82e;--yelD:#d99a00;--pink:#ff5fa8;--pinkD:#c8337c;--pur:#8f5bff;--purD:#5f33c9;--org:#ff8a1f;--orgD:#c45f00}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0}
+html,body{margin:0;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html{touch-action:manipulation}
+button,.ch,.chip,.mode,.lvt,.gi,.pill{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 body{color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Mukta",system-ui,sans-serif;overflow-x:clip;background:linear-gradient(180deg,#fff1b8 0,#ffe3f1 45%,#d8efff 100%) fixed;background-color:var(--bg);min-height:100svh;-webkit-user-select:none;user-select:none}
 .ne{font-family:"Mukta","M PLUS Rounded 1c",sans-serif}
 body.l-ne .en,body.l-en .ne,body.l-ne .sep,body.l-en .sep,.ch .sep,.qbig .sep{display:none!important}
@@ -276,4 +278,5 @@ details summary{cursor:pointer;font-weight:900;font-size:18px;padding:6px 0}
 <script src="data_kanji.js"></script>
 <script src="data_kanji2.js"></script>
 <script src="data_more.js"></script>
+<script src="data_n4c.js"></script>
 <script src="app.js"></script>
