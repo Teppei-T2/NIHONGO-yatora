@@ -467,6 +467,7 @@ const COST={gacha:100,catch:30,mem:20,slot:20};
 function vGame(){const p=P();
  $('#view').innerHTML=`<div class="wrap">${topbar(p)}<div class="masc-row">${masc('h')}<div class="bubble">${T('コインで あそぶのだ！','कोइनले खेलौं!','Play with your coins!')}</div></div>
  <div class="games" id="games">
+  <button class="game" data-g="board" style="background:linear-gradient(160deg,#ff8a00,#7b2cff 60%,#22184a);grid-column:1/-1;min-height:150px">${im('1f3ef','')}<b>ヤトラ・ボード</b><span class="sub" style="color:#fff">${NE('ग्याचाका पात्रले खेल्ने कार्ड बोर्ड खेल','Card board game with your gacha buddies')}</span></button>
   <button class="game" data-g="shoot" style="background:linear-gradient(160deg,#22184a,#ff4757);grid-column:1/-1;min-height:170px">${im('1f3af','')}<b>${T('ことばスナイパー','शब्द स्नाइपर','Word Sniper')}</b><span class="sub" style="color:#fff">${NE('सही शब्द भएको ड्रोन खसाल्नुहोस्! HEADSHOT = बोनस','Shoot the drone with the right word! HEADSHOT = bonus')}</span><span class="cost">FREE</span></button>
   ${bannerCards(p)}
   <button class="game" data-g="catch" style="background:linear-gradient(160deg,#2f6bff,#00a6b8)">${im('1f680','')}<b>${T('ことばキャッチ','शब्द समात्ने','Word catch')}</b><span class="cost">${im('1fa99','')}${COST.catch}</span></button>
@@ -483,6 +484,7 @@ function vGame(){const p=P();
   else if(g==='gacha10'){if(!pay(900))return;gacha(10,b.dataset.b||'yak')}
   else if(g==='boost'){if(!pay(150))return;p.boostUntil=Math.max(NOW(),p.boostUntil)+15*60000;save();bigText('XP ×2!','#8f5bff');sfx.win();go('game')}
   else if(g==='freeze'){if(!pay(150))return;p.freeze++;save();sfx.coin();go('game')}
+  else if(g==='board'){if(window.YBoard)YBoard.open()}
   else if(g==='shoot'){p.minis++;mission('mini',1);gShoot()}
   else{if(!pay(COST[g]))return;p.minis++;mission('mini',1);({catch:gCatch,mem:gMem,slot:gSlot})[g]()}})}
 function pay(c){const p=P();if(p.coins<c){toast(`コインが たりない… <span class="sub">${NE('कोइन पुगेन। क्विज खेल्नुहोस्!','Not enough coins. Play a quiz!')}</span>`,'1fa99');sfx.ng();return false}p.coins-=c;save();return true}
@@ -817,7 +819,7 @@ function boot(){if(P())enterHome();else go('prof');boardInit()}
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 document.addEventListener('pointerdown',()=>ac(),{passive:true});
 /* fx2.js（演出）が読むための窓口。読み取りだけ。 */
-window.YT={get Q(){return Q},get route(){return route},masc:(m)=>masc(m)};
+window.YT={get Q(){return Q},get route(){return route},masc:(m)=>masc(m),P:()=>P(),save:()=>save(),sfx:sfx,go:(r)=>go(r),voice:(c)=>voice(c)};
 splash();
 setTimeout(()=>loadIdx(),1200);
 })();
