@@ -3,3 +3,4 @@ tools/clips.json
 *.tgz
 tools/*.log
 tools/clips*.json
+/clips*.json
