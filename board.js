@@ -89,6 +89,18 @@ CD.forEach(function (r) {
   if (r[1] === 'c') { d.el = r[3]; d.st = r[4]; d.hp = r[5]; d.ab = r[6] ? r[6].split(',') : []; } else d.fx = r[3];
   DEF[r[0]] = d;
 });
+// data_objs.js の追加オブジェクト（D.CARDSPEC）。費用はレア度で決まる
+var COST = { c: null, e: { N: 10, R: 20, SR: 30, SSR: 40 }, s: { N: 10, R: 20, SR: 30, SSR: 40 }, l: { N: 40, R: 60, SR: 90, SSR: 140 }, t: { N: 20, R: 30, SR: 40, SSR: 50 }, o: { N: 0, R: 0, SR: 0, SSR: 0 } };
+Object.keys(D.CARDSPEC || {}).forEach(function (id) {
+  var a = D.CARDSPEC[id].split('|'), ch = (D.CHARS || []).find(function (x) { return x[0] === id; }) || [];
+  var d = { id: id, t: a[0], name: ch[1] || id, rare: ch[4] || 'N', img: ch[6], yomi: ch[7] };
+  if (a[0] === 'c') { d.el = a[1]; d.cost = +a[2]; d.st = +a[3]; d.hp = +a[4]; d.ab = a[5] ? a[5].split(',') : []; }
+  else {
+    d.fx = {}; (a[1] || '').split(',').forEach(function (kv) { if (!kv) return; var q = kv.split(':'); d.fx[q[0]] = isNaN(+q[1]) ? q[1] : +q[1]; });
+    d.cost = COST[a[0]][d.rare];
+  }
+  DEF[id] = d;
+});
 // はじめから使えるカード（ガチャが少なくても遊べるように）
 DEF.kyak = { id: 'kyak', t: 'c', cost: 20, name: 'こヤク', el: '地', st: 20, hp: 30, ab: [], rare: 'N', masc: 1 };
 DEF.tama = { id: 'tama', t: 's', cost: 0, name: 'ちょきん', fx: { gold: 60 }, rare: 'N', img: '1fa99' };
@@ -110,6 +122,8 @@ function fxText(d) {
   }
   if (d.t === 'l') {
     if (f.lv) a.push('自分の土地1つのレベルを' + f.lv + '上げる。'); if (f.el) a.push('自分の土地1つの属性を、そこにいるクリーチャーの属性に変える。'); if (f.heal) a.push('その土地のクリーチャーの体力を全回復する。');
+    if (f.setEl) a.push('自分の土地1つの属性を「' + f.setEl + '」に変える。');
+    if (f.toll) a.push('自分の土地1つの通行料を ずっと+' + f.toll + '%する。');
   }
   if (d.t === 't') {
     a.push('自分の土地1つに設置する。相手がその土地に止まったら発動：');
@@ -125,6 +139,21 @@ function fxText(d) {
 function pic(d, cls) {
   if (d.masc && window.YT) return '<span class="bdm ' + (cls || '') + '">' + YT.masc('n') + '</span>';
   return '<img class="' + (cls || '') + '" src="' + IMG(d.img || d.id) + '" alt="">';
+}
+
+/* ---------- ホロ枠カード（図鑑・ガチャ・手札・デッキで共通） ---------- */
+var TCOL = { e: '#3d7bff', s: '#00b5a5', l: '#3fae3a', t: '#c2185b', o: '#ffb300' };
+var TSH = { c: 'クリーチャー', e: 'そうび', s: 'じゅもん', l: 'とち', t: 'わな', o: 'ソーサラー' };
+function ycard(d, o) {
+  o = o || {}; if (typeof d === 'string') d = DEF[d]; if (!d) return '';
+  var col = d.t === 'c' ? EL[d.el] : d.t === 'l' && d.fx.setEl ? EL[d.fx.setEl] : TCOL[d.t];
+  var ft = d.t === 'c' ? '<b class="yel" style="background:' + EL[d.el] + '">' + d.el + '</b><b>⚔' + d.st + '</b><b>❤' + d.hp + '</b>' : '<b>' + TSH[d.t] + '</b>';
+  var co = o.cost != null ? o.cost : d.cost;
+  return '<div class="yc yR-' + d.rare + (o.off ? ' yoff' : '') + '" style="--w:' + (o.w || 90) + 'px;--e:' + col + '">' +
+    '<div class="yin"><div class="yart">' + pic(d, 'yimg') + '</div>' +
+    (d.t !== 'o' ? '<span class="yco">' + co + '</span>' : '') + '<span class="yra">' + d.rare + '</span>' +
+    '<div class="ynm">' + esc(d.name) + '</div><div class="yft">' + ft + '</div>' +
+    (o.n != null ? '<span class="ycnt' + (o.n ? '' : ' z') + '">×' + o.n + '</span>' : '') + '</div></div>';
 }
 
 /* ---------- 盤面 ---------- */
@@ -150,18 +179,47 @@ function newGame(meSorc) {
   G = { pl: [me, npc], cur: 0, round: 1, land: SQ.map(function (s) { return s.k === 'land' ? { owner: -1, lv: 0, el: s.el, cr: null, hpNow: 0, trap: null } : null; }), log: [], over: false, used: false };
   [me, npc].forEach(function (p) { for (var i = 0; i < 5; i++) drawCard(p, true); });
 }
+function savedDeck() {
+  var p = window.YT && YT.P(); if (!p || !p.bdeck || !p.bdeck.length) return null;
+  var coll = p.coll || {}, cnt = {}, d = p.bdeck.filter(function (id) { if (!DEF[id] || DEF[id].t === 'o') return false; cnt[id] = (cnt[id] || 0) + 1; return cnt[id] <= capOf(id, coll); });
+  return d.length >= DMIN ? d.slice(0, DMAX) : null;
+}
+var DMIN = 30, DMAX = 40; // デッキは30〜40枚（カルドセプト・リボルトの40枚デッキを参考）
+var CAPR = { N: 4, R: 4, SR: 2, SSR: 1 }; // 同じカードを入れられる枚数
+function capOf(id, coll) { var d = DEF[id]; if (d.masc || id === 'tama') return 4; return Math.min(CAPR[d.rare] || 1, (coll || {})[id] || 0); }
+// はじめにもらえる40枚（ほとんどN、少しR、SRは1枚だけ）
+var STARTER = [['鹿',2],['豚',2],['兎',2],['にわとり',2],['かえる',2],['あひる',2],['とかげ',2],['馬',1],['熊',1],['いるか',1],['サボテン',1],['くも',1],['鶴',1],
+ ['手袋',2],['ヘルメット',1],['剣',1],['盾',1],['カレー',2],['お弁当',2],['自転車',1],['大売り出し',1],['花見',1],['給料日',1],['田んぼ',1],['コンビニ',1],['学校',1],['熊本城',1],['ねずみとり',1],['氷',1],['バナナの皮',1]];
+function grantStarter() {
+  var P = window.YT && YT.P(); if (!P || P.bstarter) return false;
+  P.coll = P.coll || {}; var ids = [];
+  STARTER.forEach(function (x) { var c = (D.CHARS || []).find(function (q) { return q[1] === x[0] && D.CARDSPEC && D.CARDSPEC[q[0]]; }); if (!c) return; P.coll[c[0]] = Math.max(P.coll[c[0]] || 0, x[1]); for (var i = 0; i < x[1]; i++) ids.push(c[0]); });
+  P.bstarter = 1; P.bdeck = ids.slice(); YT.save(); return ids;
+}
 function myDeck() {
-  var p = window.YT && YT.P(), coll = (p && p.coll) || {}, d = [];
-  Object.keys(coll).forEach(function (id) { var c = DEF[id]; if (!c || c.t === 'o') return; for (var i = 0; i < Math.min(coll[id], 2); i++) d.push(id); });
-  shuffle(d); d = d.slice(0, 30);
-  var k = 0; while (d.length < 20) { d.push(k % 3 === 2 ? 'tama' : 'kyak'); k++; }
-  return shuffle(d);
+  var sd = savedDeck(); if (sd) return shuffle(sd.slice());
+  return autoDeck();
+}
+var RK = { SSR: 4, SR: 3, R: 2, N: 1 };
+// 種類ごとの枚数をそろえてデッキを作る。pool: [[id, 枚数]]
+function quotaDeck(pool, want) {
+  var by = { c: [], e: [], s: [], l: [], t: [] };
+  shuffle(pool).sort(function (a, b) { return (RK[DEF[b[0]].rare] + Math.random() * 2) - (RK[DEF[a[0]].rare] + Math.random() * 2); });
+  pool.forEach(function (x) { var t = DEF[x[0]].t; if (by[t]) for (var i = 0; i < x[1]; i++) by[t].push(x[0]); });
+  var d = []; Object.keys(want).forEach(function (t) { d = d.concat(by[t].slice(0, want[t])); });
+  var c = d.filter(function (id) { return DEF[id].t === 'c'; }).length;
+  while (c < 16) { d.push('kyak'); c++; }
+  var k = 0; while (d.length < DMIN) { d.push(k++ % 2 ? 'tama' : 'kyak'); }
+  return d;
+}
+function autoDeck() {
+  var p = window.YT && YT.P(), coll = (p && p.coll) || {};
+  var pool = Object.keys(coll).filter(function (id) { return DEF[id] && DEF[id].t !== 'o'; }).map(function (id) { return [id, capOf(id, coll)]; });
+  return shuffle(quotaDeck(pool, { c: 20, e: 5, s: 8, l: 4, t: 3 }));
 }
 function npcDeck() {
-  var ids = Object.keys(DEF).filter(function (id) { return DEF[id].t !== 'o' && !DEF[id].masc && id !== 'tama'; }), d = [];
-  var w = { N: 3, R: 2, SR: 1, SSR: 1 };
-  ids.forEach(function (id) { var n = w[DEF[id].rare] || 1; if (DEF[id].t === 'c') n++; for (var i = 0; i < n; i++) d.push(id); });
-  shuffle(d); d = d.slice(0, 24); for (var i = 0; i < 4; i++) d.push('kyak'); return shuffle(d);
+  var pool = Object.keys(DEF).filter(function (id) { return DEF[id].t !== 'o' && !DEF[id].masc && id !== 'tama'; }).map(function (id) { return [id, DEF[id].rare === 'N' ? 2 : 1]; });
+  return shuffle(quotaDeck(pool, { c: 20, e: 5, s: 8, l: 4, t: 3 }));
 }
 function handMax(p) { return p.sorc.fx.hand2 ? 8 : 6; }
 function drawCard(p, quiet) {
@@ -176,6 +234,7 @@ function tollOf(i) {
   var l = G.land[i]; if (!l || l.owner < 0) return { v: 0, f: '' };
   var o = G.pl[l.owner], base = LVV[l.lv], n = chainN(l.owner, l.el), cm = 1 + .25 * (n - 1), v = base * .5 * cm, f = '価値' + base + ' × 0.5 × 連鎖' + cm;
   if (l.cr && DEF[l.cr].ab.indexOf('看板') >= 0) { v *= 1.5; f += ' × 1.5'; }
+  if (l.tb) { v *= 1 + l.tb / 100; f += ' × ' + (1 + l.tb / 100); }
   if (o.sorc.fx.tollUp) { v *= 1 + o.sorc.fx.tollUp / 100; f += ' × ' + (1 + o.sorc.fx.tollUp / 100); }
   if (o.sorc.fx.earthToll && l.el === '地') { v *= 1 + o.sorc.fx.earthToll / 100; f += ' × ' + (1 + o.sorc.fx.earthToll / 100); }
   return { v: r10(v), f: f };
@@ -221,6 +280,37 @@ var CSS = [
 ':is(#bd,#bdo) .cd .sh{font-size:10px}',
 ':is(#bd,#bdo) .cd.ok{outline:3px solid #ffd23f;box-shadow:0 0 12px #ffd23f}',
 ':is(#bd,#bdo) .tc{background:linear-gradient(145deg,#ff2e93,#ff7a3d)}:is(#bd,#bdo) .te{background:linear-gradient(145deg,#7b2cff,#2f8bff)}:is(#bd,#bdo) .tl{background:linear-gradient(145deg,#8a5a12,#1fbf6b)}:is(#bd,#bdo) .ts{background:linear-gradient(145deg,#00a884,#00c2ff)}:is(#bd,#bdo) .tt{background:linear-gradient(145deg,#3a3a5a,#e8005c)}:is(#bd,#bdo) .to{background:linear-gradient(145deg,#ffb300,#ff5e00)}',
+'.yc{--w:90px;width:var(--w);aspect-ratio:5/7;position:relative;border-radius:calc(var(--w)*.1);padding:calc(var(--w)*.045);font-size:calc(var(--w)*.125);line-height:1.15;color:#fff;flex:none;text-align:center;isolation:isolate}',
+'.yc.yR-N{background:linear-gradient(145deg,#f4f6ff,#8d93b5 45%,#e6e9f7 60%,#6c7196)}',
+'.yc.yR-R{background:linear-gradient(145deg,#a9d4ff,#1f6fff 40%,#9fe2ff 60%,#1849b8)}',
+'.yc.yR-SR{background:linear-gradient(120deg,#ffe58a,#c04bff 30%,#ffd23f 55%,#7b2cff 80%,#ffe58a);background-size:250% 250%;animation:ycm 4s linear infinite;box-shadow:0 0 calc(var(--w)*.1) #c04bff}',
+'.yc.yR-SSR{background:linear-gradient(120deg,#ff2e93,#ffb300,#fff36b,#1fe08a,#00c2ff,#7b2cff,#ff2e93);background-size:300% 300%;animation:ycm 2.5s linear infinite;box-shadow:0 0 calc(var(--w)*.14) #ffb300,0 0 calc(var(--w)*.3) rgba(255,46,147,.6)}',
+'@keyframes ycm{to{background-position:300% 0}}',
+'.yc .yin{position:relative;height:100%;border-radius:calc(var(--w)*.07);overflow:hidden;background:radial-gradient(circle at 50% 38%,#fff 0,var(--e) 30%,#1a0b3d 92%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end}',
+'.yc .yin::before{content:"";position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg at 50% 38%,rgba(255,255,255,.28) 0 7deg,transparent 7deg 22deg);opacity:.7;z-index:0}',
+'.yc.yR-SR .yin::after,.yc.yR-SSR .yin::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 48%,rgba(255,240,150,.4) 52%,transparent 65%);transform:translateX(-120%);animation:ycs 2.6s ease-in-out infinite;z-index:3;pointer-events:none;mix-blend-mode:screen}',
+'.yc.yR-SSR .yin::after{animation-duration:1.8s}',
+'@keyframes ycs{60%,100%{transform:translateX(120%)}}',
+'.yc .yart{position:absolute;left:8%;right:8%;top:9%;height:58%;z-index:1;display:grid;place-items:center}',
+'.yc .yimg,.yc .yart .bdm{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 calc(var(--w)*.03) calc(var(--w)*.03) rgba(0,0,0,.5))}.yc .yart .bdm svg{width:100%;height:100%}',
+'.yc .ynm{position:relative;z-index:2;width:100%;font-weight:900;background:linear-gradient(90deg,transparent,rgba(20,6,50,.85) 15%,rgba(20,6,50,.85) 85%,transparent);padding:calc(var(--w)*.02) 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 4px #000}',
+'.yc .yft{position:relative;z-index:2;display:flex;gap:calc(var(--w)*.03);justify-content:center;font-size:.82em;padding:calc(var(--w)*.025) 0 calc(var(--w)*.04);font-weight:900}',
+'.yc .yft b{background:rgba(0,0,0,.5);border-radius:99px;padding:0 calc(var(--w)*.04)}.yc .yft .yel{color:#fff;box-shadow:0 0 0 1px #fff}',
+'.yc .yco{position:absolute;left:3%;top:3%;z-index:2;min-width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.9em;background:radial-gradient(circle at 35% 30%,#fff7b0,#ffb300 45%,#b86b00);color:#3a1d00;box-shadow:0 0 0 2px #fff}',
+'.yc .yra{position:absolute;right:3%;top:3%;z-index:2;font-weight:900;font-size:.85em;padding:0 .35em;border-radius:6px;background:#22184a;border:1.5px solid #fff}',
+'.yc.yR-SSR .yra{background:linear-gradient(90deg,#ff2e93,#ffb300);}.yc.yR-SR .yra{background:linear-gradient(90deg,#7b2cff,#ff5fa8)}.yc.yR-R .yra{background:#1f6fff}',
+'.yc .ycnt{position:absolute;right:4%;bottom:22%;z-index:4;font-weight:900;font-size:1.25em;background:#ff2e93;border:2px solid #fff;border-radius:10px;padding:0 .3em;box-shadow:0 0 8px #ff2e93}.yc .ycnt.z{background:#4a4570;box-shadow:none;opacity:.8}',
+'.yc.yoff{filter:grayscale(.85) brightness(.6)}',
+'.ycbig{display:flex;justify-content:center;margin:6px 0}',
+':is(#bd,#bdo) .cd.cdy{width:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:10px}',
+'#bd.dk .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;justify-items:center;padding:8px 10px 140px;max-width:640px;margin:0 auto}',
+'#bd.dk .dgrid>button{background:none;border:0;padding:0;position:relative;font:inherit}',
+'#bd.dk .dgrid .inf{position:absolute;left:-4px;bottom:-4px;z-index:5;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#2f8bff;color:#fff;font-weight:900;font-size:14px}',
+'#bd.dk .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 10px;max-width:640px;margin:0 auto}',
+'#bd.dk .tabs button{flex:none;font:inherit;font-weight:900;font-size:13px;border:2px solid #fff;border-radius:99px;padding:5px 11px;color:#fff;background:rgba(255,255,255,.12)}#bd.dk .tabs button.on{background:linear-gradient(90deg,#ff2e93,#ffb300);box-shadow:0 0 10px #ff2e93}',
+'#bd.dk .dbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(0deg,#150a33 70%,rgba(21,10,51,0));padding:16px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;align-items:center}',
+'#bd.dk .dbar .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}',
+'#bd.dk .dsum{font-weight:900;font-size:14px;text-align:center}#bd.dk .dsum .bad{color:#ff6b81}#bd.dk .dsum .good{color:#5cff9d}',
 '#bdo{position:fixed;inset:0;z-index:55;background:rgba(10,4,30,.75);display:grid;place-items:center;padding:14px;overflow:auto}',
 '#bdo .bx{background:linear-gradient(160deg,#2a1260,#120634);border:3px solid #ffd23f;border-radius:20px;padding:14px;max-width:420px;width:100%;color:#fff;box-shadow:0 0 30px rgba(255,210,63,.5)}',
 '#bdo h2{margin:0 0 6px;font-size:21px}#bdo .tx{white-space:pre-line;font-size:16px;line-height:2;background:rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;margin:8px 0}',
@@ -288,7 +378,7 @@ function renderHand() {
   var me = G.pl[0], h = $('#bdh'); if (!h) return;
   h.innerHTML = me.hand.map(function (id, k) {
     var d = DEF[id], ok = HSEL && HSEL(d, k);
-    return '<div class="cd t' + d.t + (ok ? ' ok' : '') + '" data-k="' + k + '"><span class="co">' + costOf(me, d) + 'G</span>' + pic(d) + '<div>' + esc(d.name) + '</div><div class="ty">' + kt(TY[d.t]) + (d.t === 'c' ? '<br>' + d.el + ' ' + d.st + '/' + d.hp : '') + '</div></div>';
+    return '<div class="cd cdy' + (ok ? ' ok' : '') + '" data-k="' + k + '">' + ycard(d, { w: 82, cost: costOf(me, d) }) + '</div>';
   }).join('');
   h.querySelectorAll('.cd').forEach(function (e) { e.onclick = function () { var k = +e.dataset.k; cardInfo(me.hand[k], HSEL && HSEL(DEF[me.hand[k]], k) ? k : -1); }; });
 }
@@ -300,10 +390,12 @@ function modal(html) {
   var o = document.createElement('div'); o.id = 'bdo'; o.innerHTML = '<div class="bx">' + html + '</div>'; document.body.appendChild(o); return o;
 }
 function closeM() { var o = $('#bdo'); if (o) o.remove(); }
+function nmR(d) { return d.yomi && d.yomi !== d.name ? '<ruby>' + esc(d.name) + '<rt>' + esc(d.yomi) + '</rt></ruby>' : esc(d.name); }
 function cardHTML(d, p) {
+  p = p || (G && G.pl[0]) || { sorc: { fx: {} } };
   var st = d.t === 'c' ? '<div class="st"><span style="color:' + EL[d.el] + '">' + kt(d.el) + kt('属性') + '</span><span>' + kt('攻撃力') + ' ' + d.st + '</span><span>' + kt('体力') + ' ' + d.hp + '</span></div>' : '';
-  return '<h2>' + esc(d.name) + ' <span style="font-size:14px">' + kt(TY[d.t]) + '・' + d.rare + '</span></h2>' + '<div class="big">' + pic(d) + '</div>' + st +
-    (d.t !== 'o' ? '<div class="st">' + kt('費用') + ' ' + costOf(p || G.pl[0], d) + 'ゴールド</div>' : '') + '<div class="tx">' + kt(fxText(d)) + '</div><p class="note">漢字の ことばを タップすると、いみが でます</p>';
+  return '<h2>' + nmR(d) + ' <span style="font-size:14px">' + kt(TY[d.t]) + '・' + d.rare + '</span></h2>' + '<div class="ycbig">' + ycard(d, { w: 170, cost: costOf(p, d), fx: 1 }) + '</div>' + st +
+    (d.t !== 'o' ? '<div class="st">' + kt('費用') + ' ' + costOf(p, d) + 'ゴールド</div>' : '') + '<div class="tx">' + kt(fxText(d)) + '</div><p class="note">漢字の ことばを タップすると、いみが でます</p>';
 }
 function cardInfo(id, useK) {
   var d = DEF[id], o = modal(cardHTML(d) + '<div class="row">' + (useK >= 0 ? '<button class="b g" id="bduse">使う</button>' : '') + '<button class="b k" id="bdcl">とじる</button></div>');
@@ -372,13 +464,14 @@ async function turn() {
   var pi = G.cur, p = G.pl[pi]; G.used = false; render();
   log('―― ' + p.name + 'の番 ――');
   if (p.rest > 0) { p.rest--; log(p.name + 'は 休み。'); await sleep(700); return next(); }
-  drawCard(p); render(); await sleep(300);
+  var got = drawCard(p); render(); await sleep(300);
+  if (p.me && got) await drawChoice(pi);
   // サイコロの前: 呪文・土地・罠を1枚使える
   if (p.me) {
     while (true) {
-      var ch = await choose([['🎲 サイコロを振る', 'roll', 'g']], '呪文・土地・罠のカードを1枚使える（光っているカード）。', function (d) { return !G.used && ['s', 'l', 't'].indexOf(d.t) >= 0 && costOf(p, d) <= p.gold; });
+      var ch = await choose([['🎲 サイコロを振る', 'roll', 'g']], '呪文は 何回でも、土地・罠は 1枚 使える（光っているカード）。', function (d) { return (d.t === 's' || (!G.used && ['l', 't'].indexOf(d.t) >= 0)) && costOf(p, d) <= p.gold; });
       if (ch === 'roll') break;
-      if (ch && ch.hand !== undefined) { var r = await useCard(pi, ch.hand); if (r) G.used = true; render(); if (G.over) return; }
+      if (ch && ch.hand !== undefined) { var ud = DEF[p.hand[ch.hand]], r = await useCard(pi, ch.hand); if (r && ud.t !== 's') G.used = true; render(); if (G.over) return; }
     }
   } else { await npcPre(pi); }
   var steps = await rollDie(), extra = '';
@@ -495,6 +588,20 @@ async function trapFire(pi, i) {
   else await sleep(600);
 }
 
+/* 引いたカード: 手札に入れる・いま使う・捨てる */
+function drawChoice(pi) {
+  var p = G.pl[pi], k = p.hand.length - 1, id = p.hand[k], d = DEF[id];
+  var can = (d.t === 's' || (['l', 't'].indexOf(d.t) >= 0 && !G.used)) && costOf(p, d) <= p.gold;
+  var why = ['s', 'l', 't'].indexOf(d.t) < 0 ? kt(TY[d.t]) + 'は、止まったマスで使う。' : costOf(p, d) > p.gold ? 'ゴールドが たりない。' : '';
+  return new Promise(function (res) {
+    var o = modal('<h2>🃏 カードを 引いた！</h2>' + cardHTML(d, p) + (why ? '<p class="note">いま 使えない：' + why + '</p>' : '') +
+      '<div class="row"><button class="b g" id="dcK">手札に 入れる</button>' + (can ? '<button class="b" id="dcU">いま 使う</button>' : '') + '<button class="b k" id="dcD">捨てる</button></div>');
+    sfx('coin');
+    $('#dcK', o).onclick = function () { closeM(); res(); };
+    $('#dcD', o).onclick = function () { closeM(); p.disc.push(p.hand.splice(k, 1)[0]); log(p.name + 'は「' + d.name + '」を捨てた。'); render(); res(); };
+    if (can) $('#dcU', o).onclick = async function () { closeM(); var r = await useCard(pi, k); if (r && d.t !== 's') G.used = true; render(); res(); };
+  });
+}
 /* カードを使う（サイコロの前） */
 async function useCard(pi, k) {
   var p = G.pl[pi], id = p.hand[k], d = DEF[id], f = d.fx, c = costOf(p, d), opp = G.pl[1 - pi], tgt = -1;
@@ -519,6 +626,8 @@ async function useCard(pi, k) {
     if (f.lv) { l.lv = Math.min(5, l.lv + f.lv); log('土地のレベルが ' + l.lv + 'になった。'); }
     if (f.el && l.cr) { l.el = DEF[l.cr].el === '無' ? l.el : DEF[l.cr].el; log('土地の属性が ' + l.el + 'になった。'); }
     if (f.heal && l.cr) l.hpNow = DEF[l.cr].hp;
+    if (f.setEl) { l.el = f.setEl; log('土地の属性が ' + l.el + 'になった。'); }
+    if (f.toll) { l.tb = (l.tb || 0) + f.toll; log('この土地の通行料が +' + l.tb + '%になった。'); }
   } else {
     if (f.gold) { p.gold += f.gold; log(f.gold + 'ゴールドを獲得。'); }
     if (f.draw) for (var q = 0; q < f.draw; q++) drawCard(p);
@@ -664,17 +773,18 @@ async function npcPre(pi) {
   var p = G.pl[pi]; await sleep(500);
   var best = -1, score = 0;
   p.hand.forEach(function (id, k) {
-    var d = DEF[id], f = d.fx || {}, c = costOf(p, d), sc = 0; if (c > p.gold || ['s', 'l', 't'].indexOf(d.t) < 0) return;
+    var d = DEF[id], f = d.fx || {}, c = costOf(p, d), sc = 0; if (c > p.gold || ['s', 'l', 't'].indexOf(d.t) < 0 || (d.t !== 's' && G.used)) return;
     if (d.t === 's') { if (f.gold) sc = f.gold - c; if (f.draw) sc = 30 * f.draw; if (f.steal) sc = G.pl[1 - pi].gold * f.steal / 100 - c; if (f.dmg && npcDmgTarget(pi) >= 0) sc = 60; if (f.heal) sc = lands(pi).some(function (i) { var l = G.land[i]; return l.cr && l.hpNow < DEF[l.cr].hp; }) ? 40 : 0; if (f.disc) sc = 25; if (f.dice || f.dbl || f.two) sc = 10; }
-    if (d.t === 'l' && npcLandTarget(pi, f) >= 0) sc = f.lv ? 80 * f.lv : 20;
+    if (d.t === 'l' && npcLandTarget(pi, f) >= 0) sc = f.lv ? 80 * f.lv : f.toll ? 50 : 20;
     if (d.t === 't' && npcTrapTarget(pi) >= 0) sc = 45;
     if (p.gold - c < 120) sc -= 40;
     if (sc > score) { score = sc; best = k; }
   });
-  if (best >= 0) { await useCard(pi, best); await sleep(500); }
+  if (best >= 0) { var bt = DEF[p.hand[best]].t; if (await useCard(pi, best)) { if (bt !== 's') G.used = true; } await sleep(500); if (bt === 's' && (p.npcN = (p.npcN || 0) + 1) < 3) return npcPre(pi); }
+  p.npcN = 0;
 }
 function npcLandTarget(pi, f) {
-  var ls = lands(pi).filter(function (i) { var l = G.land[i]; return f.lv ? l.lv < 5 : (f.el ? l.cr && DEF[l.cr].el !== l.el && DEF[l.cr].el !== '無' : true); });
+  var ls = lands(pi).filter(function (i) { var l = G.land[i]; return f.lv ? l.lv < 5 : f.setEl ? l.el !== f.setEl : (f.el ? l.cr && DEF[l.cr].el !== l.el && DEF[l.cr].el !== '無' : true); });
   ls.sort(function (a, b) { return LVV[G.land[b].lv] - LVV[G.land[a].lv]; }); return ls.length ? ls[0] : -1;
 }
 function npcTrapTarget(pi) { var ls = lands(pi).filter(function (i) { return !G.land[i].trap; }); ls.sort(function (a, b) { return G.land[b].lv - G.land[a].lv; }); return ls.length ? ls[0] : -1; }
@@ -730,7 +840,7 @@ function closeBoard() { var r = $('#bd'); if (r) r.remove(); closeM(); G = null;
 var RULE = [
 '【目標】資産（ゴールド＋土地の価値）を ' + GOAL + 'ゴールド以上にして、城に到着すると勝利。' + MAXR + 'ラウンドで終わったら、資産の多いほうの勝利。',
 '【初期資金】' + START + 'ゴールド。手札5枚から始める。',
-'【ターン】カードを1枚引く → 呪文・土地・罠を1枚使える → サイコロを振って進む → 止まったマスで行動。',
+'【ターン】カードを1枚引く（手札に入れる・いま使う・捨てる）→ 呪文は何回でも、土地・罠は1枚使える → サイコロを振って進む → 止まったマスで行動。',
 '【空き地】クリーチャーを召喚すると、自分の土地になる（費用を支払う）。',
 '【自分の土地】ゴールドを支払って、レベルを上げられる。レベルが上がると、価値と通行料が上がる。',
 '【相手の土地】通行料を支払うか、クリーチャーで戦闘する。勝てば土地を奪える。',
@@ -739,20 +849,29 @@ var RULE = [
 '【周回ボーナス】関所AとBを両方通ってから城を通過すると、100 ＋ 土地の数 × 20 ゴールドを獲得。',
 '【計算チャレンジ】通行料・攻撃力・ボーナスの計算に正解すると、ボーナスがもらえる。',
 '【カードの種類】クリーチャー（土地を守る・攻める）、装備（戦闘中だけ強くなる）、呪文（サイコロの前に使う）、土地（自分の土地を強くする）、罠（相手が止まると発動）、ソーサラー（あなた自身の能力。ゲームの前に選ぶ）。',
-'【カード】ガチャで集めたキャラが カードになる（同じキャラは2枚まで）。足りないぶんは「こヤク」と「ちょきん」。'
+'【デッキ】' + DMIN + '〜' + DMAX + '枚。同じカードは N・R 4枚、SR 2枚、SSR 1枚まで（持っている枚数まで）。はじめに40枚のスターターがもらえる。ガチャで集めたものも カードになる。'
 ];
 function open() {
+  var got = grantStarter();
+  if (got) {
+    var m = modal('<h2>🎁 スターターデッキ 40枚！</h2><p class="note">だれでも すぐ あそべる カードを プレゼント。ガチャで つよい カードを あつめて、デッキを つよくしよう！</p><div class="dgrid" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:46vh;overflow:auto">' +
+      got.filter(function (id, i) { return got.indexOf(id) === i; }).map(function (id) { return ycard(DEF[id], { w: 72 }); }).join('') + '</div><div class="row"><button class="b g" id="bdst">やったー！</button></div>');
+    sfx('win'); try { window.YT && YT.confetti && YT.confetti(160); } catch (e) {}
+    $('#bdst', m).onclick = function () { closeM(); open(); }; return;
+  }
   var P = window.YT && YT.P(), coll = (P && P.coll) || {};
   var sorcs = ['yaku'].concat(Object.keys(DEF).filter(function (id) { return DEF[id].t === 'o' && id !== 'yaku' && coll[id]; }));
-  var dk = myDeck(), cnt = { c: 0, e: 0, s: 0, l: 0, t: 0 }; dk.forEach(function (id) { cnt[DEF[id].t]++; });
+  var sv = savedDeck(), dk = sv || autoDeck(), cnt = { c: 0, e: 0, s: 0, l: 0, t: 0 }; dk.forEach(function (id) { cnt[DEF[id].t]++; });
   var o = modal('<h2>🏯 ヤトラ・ボード</h2><p class="note">ガチャのキャラで戦う、すごろく＋陣取りのカードゲーム</p><div class="tx" style="font-size:14px;line-height:2">' + RULE.map(kt).join('\n') + '</div>' +
-    '<p style="margin:6px 0;font-weight:900">あなたのデッキ：' + dk.length + '枚（' + kt('クリーチャー') + cnt.c + '・' + kt('装備') + cnt.e + '・' + kt('呪文') + cnt.s + '・' + kt('土地') + cnt.l + '・' + kt('罠') + cnt.t + '）</p>' +
+    '<p style="margin:6px 0;font-weight:900">あなたのデッキ' + (sv ? '' : '（おまかせ）') + '：' + dk.length + '枚（' + kt('クリーチャー') + cnt.c + '・' + kt('装備') + cnt.e + '・' + kt('呪文') + cnt.s + '・' + kt('土地') + cnt.l + '・' + kt('罠') + cnt.t + '）</p>' +
+    '<div class="row" style="margin:0 0 6px"><button class="b" id="bddk">🃏 デッキを組む</button></div>' +
     '<p style="margin:6px 0;font-weight:900">' + kt('ソーサラー') + 'を' + kt('選ぶ') + '：</p><div class="row" id="bdso">' + sorcs.map(function (id, k) { var d = DEF[id]; return '<button class="cd to' + (k === 0 ? ' ok' : '') + '" data-id="' + id + '" style="border:2px solid #fff">' + pic(d) + '<div>' + esc(d.name) + '</div></button>'; }).join('') + '</div>' +
     '<div class="tx" id="bdsx" style="font-size:14px">' + kt(fxText(DEF.yaku)) + '</div>' +
     '<div class="row"><button class="b g" id="bdgo">NPCと対戦</button><button class="b p" id="bdon">オンライン対戦</button><button class="b k" id="bdcl">もどる</button></div>');
   var sel = 'yaku';
   o.querySelectorAll('#bdso .cd').forEach(function (b) { b.onclick = function () { sel = b.dataset.id; o.querySelectorAll('#bdso .cd').forEach(function (x) { x.classList.toggle('ok', x === b); }); $('#bdsx', o).innerHTML = kt(fxText(DEF[sel])); }; });
   $('#bdcl', o).onclick = closeM;
+  $('#bddk', o).onclick = function () { closeM(); deckEdit(open); };
   $('#bdon', o).onclick = function () { var n = modal('<h2>🌐 オンライン対戦</h2><div class="tx">' + kt('じゅんびちゅう。サーバーの用意ができたら、友だちと対戦できるようになる。いまは NPC と対戦してね。') + '</div><div class="row"><button class="b k" id="bdc2">OK</button></div>'); $('#bdc2', n).onclick = function () { n.remove(); }; };
   $('#bdgo', o).onclick = function () { closeM(); start(sel); };
 }
@@ -768,5 +887,51 @@ function start(sorc) {
   log('あなたのソーサラー：' + G.pl[0].sorc.name + '／相手：' + G.pl[1].sorc.name);
   render(); turn();
 }
-window.YBoard = { open: open, _G: function () { return G; }, _DEF: DEF };
+/* ---------- デッキ編成 ---------- */
+function deckEdit(back) {
+  var P = YT.P(), coll = P.coll || {}, tab = 'all';
+  var ids = Object.keys(DEF).filter(function (id) { return DEF[id].t !== 'o' && (coll[id] || DEF[id].masc || id === 'tama'); });
+  var TO = { c: 0, e: 1, s: 2, l: 3, t: 4 };
+  ids.sort(function (a, b) { var x = DEF[a], y = DEF[b]; return TO[x.t] - TO[y.t] || RK[y.rare] - RK[x.rare] || x.cost - y.cost; });
+  var cnt = {}; (savedDeck() || autoDeck()).forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; });
+  function mx(id) { return capOf(id, coll); }
+  function total() { var n = 0; Object.keys(cnt).forEach(function (k) { n += cnt[k]; }); return n; }
+  function byT(t) { var n = 0; Object.keys(cnt).forEach(function (k) { if (DEF[k].t === t) n += cnt[k]; }); return n; }
+  var root = document.createElement('div'); root.id = 'bd'; root.className = 'dk'; document.body.appendChild(root);
+  function close() { root.remove(); if (back) back(); }
+  function draw() {
+    var n = total(), ok = n >= DMIN && n <= DMAX, c = byT('c');
+    var tabs = [['all', 'ぜんぶ'], ['in', 'デッキの中'], ['c', TY.c], ['e', TY.e], ['s', TY.s], ['l', TY.l], ['t', TY.t]];
+    var list = ids.filter(function (id) { return tab === 'all' || (tab === 'in' ? cnt[id] : DEF[id].t === tab); });
+    root.innerHTML = '<div class="top"><button class="x" id="dkx">✕</button><h1>🃏 デッキ編成</h1></div>' +
+      '<div class="tabs">' + tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + kt(t[1]) + '</button>'; }).join('') + '</div>' +
+      '<p class="dsum" style="margin:4px 10px">カードを タップすると 1枚ずつ 入る（もう一度で ふえる・へる）。ⓘ で 効果を 見る。</p>' +
+      '<div class="dgrid">' + list.map(function (id) { return '<button data-id="' + id + '">' + ycard(DEF[id], { w: 96, n: cnt[id] || 0, off: !cnt[id] }) + '<span class="inf" data-i="' + id + '">i</span></button>'; }).join('') + '</div>' +
+      '<div class="dbar"><div class="dsum"><span class="' + (ok ? 'good' : 'bad') + '">' + n + '枚</span>（' + DMIN + '〜' + DMAX + '枚）　' + kt(TY.c) + c + '・' + kt(TY.e) + byT('e') + '・' + kt(TY.s) + byT('s') + '・' + kt(TY.l) + byT('l') + '・' + kt(TY.t) + byT('t') +
+      (c < 16 ? '<br><span class="bad">' + kt('クリーチャーは 16枚以上が おすすめ') + '</span>' : '') + '</div>' +
+      '<div class="row"><button class="b p" id="dkau">おまかせ</button><button class="b k" id="dkcl">ぜんぶ はずす</button><button class="b g" id="dksv"' + (ok ? '' : ' disabled') + '>ほぞん</button></div></div>';
+    var y = window.scrollY;
+    $('#dkx', root).onclick = close;
+    root.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; draw(); root.scrollTop = 0; }; });
+    root.querySelectorAll('.dgrid>button').forEach(function (b) {
+      b.onclick = function (e) {
+        var id = b.dataset.id;
+        if (e.target.closest('.inf')) { var m = modal(cardHTML(DEF[id]) + '<div class="row"><button class="b k" id="bdcl">とじる</button></div>'); $('#bdcl', m).onclick = closeM; return; }
+        var v = (cnt[id] || 0) + 1; if (v > mx(id) || total() >= DMAX && v > (cnt[id] || 0)) v = 0; cnt[id] = v; sfx(v ? 'coin' : 'tap');
+        var st = root.scrollTop; draw(); root.scrollTop = st;
+      };
+    });
+    $('#dkau', root).onclick = function () { cnt = {}; autoDeck().forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; }); sfx('win'); draw(); };
+    $('#dkcl', root).onclick = function () { cnt = {}; draw(); };
+    $('#dksv', root).onclick = function () { var d = []; Object.keys(cnt).forEach(function (k) { for (var i = 0; i < cnt[k]; i++) d.push(k); }); P.bdeck = d; YT.save(); sfx('win'); close(); };
+  }
+  draw();
+}
+// 図鑑などから使う：カードの絵（ホロ枠）とくわしい効果
+function info(id, extra) {
+  if (!DEF[id]) return null;
+  var o = modal(cardHTML(DEF[id]) + (extra || '') + '<div class="row"><button class="b k" id="bdcl">とじる</button></div>');
+  $('#bdcl', o).onclick = closeM; o.onclick = function (e) { if (e.target === o) closeM(); }; return o;
+}
+window.YBoard = { open: open, deck: deckEdit, card: function (id, op) { return DEF[id] ? ycard(DEF[id], op) : ''; }, info: info, starter: grantStarter, has: function (id) { return !!DEF[id]; }, _G: function () { return G; }, _DEF: DEF };
 })();

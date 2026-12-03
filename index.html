@@ -235,6 +235,18 @@ body.shake .wrap,body.shake .qmain{animation:shake .3s}
 .dex button{font:inherit;background:#fff;border:3px solid var(--line);border-radius:16px;padding:6px;cursor:pointer;position:relative;color:var(--ink)}
 .dex img{width:56px;height:56px}
 .dex .no img{filter:brightness(0) opacity(.25)}
+.g10c.g10y{padding:0;background:none;box-shadow:none;border-radius:8px}.g10c.g10y .yc{--w:100%!important;width:100%}
+.gbig{filter:drop-shadow(0 0 24px rgba(255,255,255,.7));animation:gbig .7s cubic-bezier(.3,1.6,.5,1)}@keyframes gbig{from{transform:scale(.2) rotateY(540deg)}}
+.dexbar{height:14px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden;border:2px solid #fff}.dexbar div{height:100%;background:linear-gradient(90deg,#ff2e93,#ffb300,#1fe08a,#00c2ff);background-size:200% 100%;animation:ycm 3s linear infinite}
+.dextabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.dextabs button{flex:none;font:inherit;font-weight:900;color:#fff;border:3px solid #fff;border-radius:16px;padding:4px 10px;background:linear-gradient(150deg,var(--c1),var(--c2));display:grid;justify-items:center;line-height:1.1;opacity:.6;transform:scale(.92)}
+.dextabs button.on{opacity:1;transform:none;box-shadow:0 0 0 3px #ffd23f,0 0 16px var(--c1)}.dextabs img{width:30px;height:30px}.dextabs span{font-size:12px}.dextabs small{font-size:11px}
+.dexg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px 6px;justify-items:center}
+.dexg button{font:inherit;background:none;border:0;padding:0;position:relative;color:var(--ink);content-visibility:auto;contain-intrinsic-size:100px 158px}
+.dexg button small{display:block;font-weight:900;font-size:12px}
+.dexg button.cur .yc{outline:4px solid #ffd23f;outline-offset:2px}
+.dexg .no{width:100px;aspect-ratio:5/7;border-radius:10px;border:3px dashed rgba(120,100,180,.5);background:repeating-linear-gradient(45deg,rgba(120,100,180,.12) 0 8px,transparent 8px 16px);display:grid;place-items:center}
+.dexg .no .q{font-size:40px;font-weight:900;opacity:.35}.dexg .no .r{left:4px;top:4px}
 .dex small{display:block;font-weight:800;font-size:12px}
 .dex .r{position:absolute;left:4px;top:4px;font-size:11px;font-weight:900;border-radius:6px;padding:0 4px;color:#fff}
 .dex .cur{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink)}
@@ -307,7 +319,9 @@ details summary{cursor:pointer;font-weight:900;font-size:18px;padding:6px 0}
 <script src="data_n3c.js"></script>
 <script src="data_n3d.js"></script>
 <script src="data_n3e.js"></script><script src="data_n3f.js"></script><script src="data_n3g.js"></script>
+<script src="data_objs.js"></script>
 <script src="app.js"></script>
 <script src="fx2.js"></script>
 <script src="fx3.js"></script>
+<script src="fx4.js"></script>
 <script src="board.js"></script>
