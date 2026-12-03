@@ -226,7 +226,8 @@ function passGate(next) { // 合言葉を入れるまで 遊べない（1回入�
   var m = modal('<h2 style="text-align:center">🔒 ヤトラ・ボード（α版）</h2><div class="tx">' + kt('いまは テスト中です。合言葉を 入れると 遊べます。') + '</div><input id="bdpw" autocomplete="off" style="width:100%;font:inherit;font-size:20px;padding:10px;border-radius:12px;border:2px solid #ffd23f;margin:8px 0"><p id="bdpwm" style="color:#ff6b81;min-height:1.4em;margin:0;text-align:center"></p><div class="row"><button class="b g" id="bdpwok">ひらく</button><button class="b k" id="bdcl">もどる</button></div>');
   $('#bdcl', m).onclick = closeM;
   var go = function () { if (passHash($('#bdpw', m).value) === PASSH) { P.bpass = 1; YT.save(); closeM(); next(); } else { $('#bdpwm', m).textContent = '合言葉が ちがいます'; sfx('ng'); } };
-  $('#bdpwok', m).onclick = go; $('#bdpw', m).onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  $('#bdpwok', m).onclick = go; var pw = $('#bdpw', m); pw.onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) go(); }; // 日本語の変換中の Enter では 送らない
+  pw.addEventListener('touchend', function () { if (document.activeElement !== pw) pw.focus(); });
   return true;
 }
 // 順位ごとの報酬（4人対戦を基準）。1位・2位は 案（オーナー確認待ち）、3位・4位は オーナー指定
@@ -337,6 +338,7 @@ var CSS = [
 '#bd .act .tg{font-size:14px;padding:7px 12px}',
 '#bd .sq.pk{animation:pkP .8s infinite alternate}@keyframes pkP{to{box-shadow:0 0 18px 4px #ffd23f}}',
 '#bd .hand .cd{touch-action:manipulation}',
+'#bdo input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;color:#22184a;background:#fff}',
 ':is(#bd,#bdo) .hand{display:flex;gap:6px;overflow-x:auto;padding:6px 10px calc(14px + env(safe-area-inset-bottom,0px));max-width:600px;margin:0 auto}',
 ':is(#bd,#bdo) .cd{flex:none;width:78px;border-radius:10px;border:2px solid #fff;padding:3px;text-align:center;font-size:11px;font-weight:900;position:relative;color:#fff;box-shadow:0 3px 0 #22184a}',
 ':is(#bd,#bdo) .cd img,:is(#bd,#bdo) .cd .bdm{width:44px;height:44px;display:block;margin:2px auto}:is(#bd,#bdo) .cd .bdm svg{width:100%;height:100%}',
