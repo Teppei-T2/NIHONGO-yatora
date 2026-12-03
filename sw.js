@@ -1,8 +1,8 @@
 /* オフラインでも動くようにするサービスワーカー
    - プログラム・教材（html / js / json）: ネット優先。つながらない時だけ保存済みを使う → 更新がすぐ届く
    - 音声・画像: 保存済みを優先（量が多いため）。新しいファイルは一度読んだ時に保存する */
-const C='yatra-v16';
-const CORE=['./','index.html','app.js','brand.js','data.js','data_n4.js','data_n3.js','data_n5.js','data_n4b.js','data_kanji.js','data_kanji2.js','data_more.js','data_n4c.js','data_n4d.js','data_n5b.js','data_q2.js','data_n4e.js','data_n4f.js','data_n4g.js','manifest.json','audio/index.json'];
+const C='yatra-v17';
+const CORE=['./','index.html','app.js','brand.js','data.js','data_n4.js','data_n3.js','data_n5.js','data_n4b.js','data_kanji.js','data_kanji2.js','data_more.js','data_n4c.js','data_n4d.js','data_n5b.js','data_q2.js','data_n4e.js','data_n4f.js','data_n4g.js','data_n5c.js','manifest.json','audio/index.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const isMedia=u=>/\.(mp3|webp|png)$/.test(u.pathname);
