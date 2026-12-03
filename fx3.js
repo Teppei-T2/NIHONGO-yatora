@@ -88,16 +88,16 @@ var mq = document.createElement('div'); mq.id = 'f3marq';
 var mtxt = 'FEVER ×2 ★ フィーバー ★ ज्वरो! ★ PARTY TIME ★ ';
 mq.innerHTML = '<span>' + mtxt + mtxt + mtxt + mtxt + '</span>';
 document.body.appendChild(cv); document.body.appendChild(edge); document.body.appendChild(mq);
-var cx = cv.getContext('2d'), W = 0, H = 0, DPR = 1;
-function size() { DPR = 1; W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+var cx = cv.getContext('2d'), W = 0, H = 0, DPR = Math.min(devicePixelRatio || 1, 1.5);
+function size() { DPR = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
 addEventListener('resize', size); size();
 
 var lastDraw = 0, conf = [], dots = [], on = false, t0 = 0, lastBeat = -1, raf = 0;
-for (var i = 0; i < 36; i++) dots.push({ a: Math.random() * 6.28, r: .2 + Math.random() * .9, s: .6 + Math.random() * 1.8, y: Math.random() });
+for (var i = 0; i < 70; i++) dots.push({ a: Math.random() * 6.28, r: .2 + Math.random() * .9, s: .6 + Math.random() * 1.8, y: Math.random() });
 var COLS = ['#ff3fa4', '#ffd23f', '#3fffb2', '#3fb8ff', '#b35bff', '#ffffff'];
 function burst(n) {
   for (var i = 0; i < n; i++) conf.push({ x: Math.random() * W, y: -20 - Math.random() * 80, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, w: 6 + Math.random() * 7, h: 3 + Math.random() * 5, c: COLS[i % COLS.length] });
-  if (conf.length > 140) conf.splice(0, conf.length - 140);
+  if (conf.length > 260) conf.splice(0, conf.length - 260);
 }
 function beam(x, y, ang, len, col, wide) {
   var ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
@@ -107,14 +107,13 @@ function beam(x, y, ang, len, col, wide) {
 function frame(now) {
   if (!on) return;
   raf = requestAnimationFrame(frame);
-  if (now - lastDraw < 32) return; lastDraw = now; // 30fps（軽く）
   var t = (now - t0) / 1000, L = lv(), max = L === 'max';
   var b = (now - t0) / BEAT, bi = Math.floor(b), ph = b - bi;
   if (bi !== lastBeat) {
     lastBeat = bi;
     if (max) { var q = document.querySelector('#quiz.fever .qcard'), c = document.querySelector('#quiz.fever .chs');
       [q, c].forEach(function (e) { if (e) { e.classList.remove('f3b'); void e.offsetWidth; e.classList.add('f3b'); } }); }
-    if (bi % 4 === 0) burst(max ? 36 : 14);
+    if (bi % 4 === 0) burst(max ? 60 : 20);
   }
   cx.clearRect(0, 0, W, H);
   cx.globalCompositeOperation = 'lighter';
@@ -161,7 +160,7 @@ function check() {
   var f = lv() !== 'off' && !!document.querySelector('#quiz.fever:not([hidden])');
   if (f === on) return;
   on = f; document.body.classList.toggle('f3on', f);
-  if (f) { t0 = performance.now(); lastBeat = -1; conf.length = 0; burst(lv() === 'max' ? 70 : 20); raf = requestAnimationFrame(frame); }
+  if (f) { t0 = performance.now(); lastBeat = -1; conf.length = 0; burst(lv() === 'max' ? 120 : 30); raf = requestAnimationFrame(frame); }
   else { cancelAnimationFrame(raf); cx.clearRect(0, 0, W, H); }
 }
 setInterval(check, 200);
