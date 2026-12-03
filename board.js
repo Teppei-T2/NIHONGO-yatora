@@ -352,6 +352,7 @@ var CSS = [
 '#bd.dk .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;justify-items:center;padding:8px 10px 140px;max-width:640px;margin:0 auto}',
 '#bd.dk .dgrid>button{background:none;border:0;padding:0;position:relative;font:inherit}',
 '#bd.dk .dgrid .inf{position:absolute;right:-6px;top:42%;z-index:5;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#2f8bff;color:#fff;font-weight:900;font-size:14px}',
+'#bdtoast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:10050;max-width:88vw;padding:10px 16px;border-radius:14px;background:#22184a;border:2px solid #ffd23f;color:#fff;font-weight:900;font-size:15px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:bfz .35s ease-out;pointer-events:none}',
 '#bd.dk .tabs.srt{align-items:center;padding-top:0}#bd.dk .tabs.srt b{flex:none;font-size:12px;color:#ffd23f}#bd.dk .tabs.srt button{font-size:12px;padding:3px 9px}',
 '#bd.dk .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 10px;max-width:640px;margin:0 auto}',
 '#bd.dk .tabs button{flex:none;font:inherit;font-weight:900;font-size:13px;border:2px solid #fff;border-radius:99px;padding:5px 11px;color:#fff;background:rgba(255,255,255,.12)}#bd.dk .tabs button.on{background:linear-gradient(90deg,#ff2e93,#ffb300);box-shadow:0 0 10px #ff2e93}',
@@ -1039,6 +1040,7 @@ function start(sorc) {
   render(); turn();
 }
 /* ---------- デッキ編成 ---------- */
+function toast(msg) { var o = document.getElementById('bdtoast'); if (o) o.remove(); var t = document.createElement('div'); t.id = 'bdtoast'; t.innerHTML = kt(msg); document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, 2600); }
 function deckEdit(back) {
   var P = YT.P(), coll = P.coll || {}, tab = 'all', srt = P.bsort || 'rare', rev = !!P.bsortRev;
   var ids = Object.keys(DEF).filter(function (id) { return DEF[id].t !== 'o' && (coll[id] || DEF[id].masc || id === 'tama'); });
@@ -1056,6 +1058,7 @@ function deckEdit(back) {
   function close() { root.remove(); if (back) back(); }
   function draw() {
     var n = total(), ok = n >= DMIN && n <= DMAX, c = byT('c');
+    var over = n > DMAX ? '<br><span class="bad">' + kt('あと ' + (n - DMAX) + '枚 はずす') + '</span>' : n < DMIN ? '<br><span class="bad">' + kt('あと ' + (DMIN - n) + '枚 入れる') + '</span>' : '';
     var tabs = [['all', 'ぜんぶ'], ['in', 'デッキの中'], ['c', TY.c], ['e', TY.e], ['s', TY.s], ['l', TY.l], ['t', TY.t]];
     var list = ids.filter(function (id) { return tab === 'all' || (tab === 'in' ? cnt[id] : DEF[id].t === tab); });
     root.innerHTML = '<div class="top"><button class="x" id="dkx">✕</button><h1>🃏 デッキ編成</h1></div>' +
@@ -1064,7 +1067,7 @@ function deckEdit(back) {
       '<p class="dsum" style="margin:4px 10px">カードを タップすると 1枚ずつ 入る（もう一度で ふえる・へる）。ⓘ で 効果を 見る。</p>' +
       '<div class="dgrid">' + list.map(function (id) { return '<button data-id="' + id + '">' + ycard(DEF[id], { w: 96, n: cnt[id] || 0, off: !cnt[id] }) + '<span class="inf" data-i="' + id + '">i</span></button>'; }).join('') + '</div>' +
       '<div class="dbar"><div class="dsum"><span class="' + (ok ? 'good' : 'bad') + '">' + n + '/' + DMAX + '枚</span>　' + kt(TY.c) + c + '・' + kt(TY.e) + byT('e') + '・' + kt(TY.s) + byT('s') + '・' + kt(TY.l) + byT('l') + '・' + kt(TY.t) + byT('t') +
-      (c < 16 ? '<br><span class="bad">' + kt('クリーチャーは 16枚以上が おすすめ') + '</span>' : '') + '</div>' +
+      over + (c < 16 ? '<br><span class="bad">' + kt('クリーチャーは 16枚以上が おすすめ') + '</span>' : '') + '</div>' +
       '<div class="row"><button class="b p" id="dkau">おまかせ</button><button class="b k" id="dkcl">ぜんぶ はずす</button><button class="b g" id="dksv">' + (ok ? 'ほぞん' : 'とちゅうで ほぞん') + '</button></div></div>';
     var y = window.scrollY;
     $('#dkx', root).onclick = close;
@@ -1074,7 +1077,11 @@ function deckEdit(back) {
       b.onclick = function (e) {
         var id = b.dataset.id;
         if (e.target.closest('.inf')) { var m = modal(cardHTML(DEF[id]) + '<div class="row"><button class="b k" id="bdcl">とじる</button></div>'); $('#bdcl', m).onclick = closeM; return; }
-        var v = (cnt[id] || 0) + 1; if (v > mx(id) || total() >= DMAX && v > (cnt[id] || 0)) v = 0; cnt[id] = v; sfx(v ? 'coin' : 'tap');
+        var v = (cnt[id] || 0) + 1, msg = '';
+        if (v > mx(id)) { v = 0; msg = mx(id) > 1 ? '「' + DEF[id].name + '」は ' + mx(id) + '枚まで。0枚に もどした。' : '「' + DEF[id].name + '」を デッキから はずした。'; }
+        cnt[id] = v; sfx(v ? 'coin' : 'tap');
+        if (!msg && total() > DMAX) msg = 'デッキは40枚。あと ' + (total() - DMAX) + '枚 はずしてね（ほかのカードを タップして へらす）。';
+        if (msg) toast(msg);
         var st = root.scrollTop; draw(); root.scrollTop = st;
       };
     });
