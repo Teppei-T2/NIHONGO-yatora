@@ -816,6 +816,8 @@ function vOno(page){const p=P();if(page===undefined)page=p.onoSeen?-1:0;
 function boot(){if(P())enterHome();else go('prof');boardInit()}
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 document.addEventListener('pointerdown',()=>ac(),{passive:true});
+/* fx2.js（演出）が読むための窓口。読み取りだけ。 */
+window.YT={get Q(){return Q},get route(){return route},masc:(m)=>masc(m)};
 splash();
 setTimeout(()=>loadIdx(),1200);
 })();
