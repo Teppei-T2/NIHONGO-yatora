@@ -168,7 +168,7 @@ var TSH = { c: 'クリーチャー', e: 'そうび', s: 'じゅもん', l: 'と�
 function ycard(d, o) {
   o = o || {}; if (typeof d === 'string') d = DEF[d]; if (!d) return '';
   var col = d.t === 'c' ? EL[d.el] : d.t === 'l' && d.fx.setEl ? EL[d.fx.setEl] : TCOL[d.t];
-  var ft = d.t === 'c' ? '<b class="yel" style="background:' + EL[d.el] + '">' + d.el + '</b><b>⚔' + d.st + '</b><b>❤' + d.hp + '</b>' : '<b>' + TSH[d.t] + '</b>';
+  var ft = d.t === 'c' ? '<b class="yst">⚔' + d.st + '</b><b class="yel" style="background:' + EL[d.el] + '">' + d.el + '</b><b class="yhp">❤' + d.hp + '</b>' : '<b>' + TSH[d.t] + '</b>';
   var co = o.cost != null ? o.cost : d.cost;
   var abs = d.t === 'c' ? d.ab.slice() : d.t === 'e' ? [d.fx.first && '先制', d.fx.pierce && '貫通', d.fx.nullAb && '能力無効', d.fx.nullEq && '装備無効'].filter(Boolean) : [];
   var abH = abs.length ? '<div class="yab">' + abs.map(function (a) { return '<i class="' + (a === '先制' ? 'f' : '') + '">' + (a === '先制' ? '⚡' : '') + a + '</i>'; }).join('') + '</div>' : '';
@@ -328,27 +328,31 @@ var CSS = [
 '.yc.yR-SR .yin::after,.yc.yR-SSR .yin::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 48%,rgba(255,240,150,.4) 52%,transparent 65%);transform:translateX(-120%);animation:ycs 2.6s ease-in-out infinite;z-index:3;pointer-events:none;mix-blend-mode:screen}',
 '.yc.yR-SSR .yin::after{animation-duration:1.8s}',
 '@keyframes ycs{60%,100%{transform:translateX(120%)}}',
-'.yc .yart{position:absolute;left:8%;right:8%;top:9%;height:58%;z-index:1;display:grid;place-items:center}',
-'.yc .yimg,.yc .yart .bdm{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 calc(var(--w)*.03) calc(var(--w)*.03) rgba(0,0,0,.5))}.yc .yart .bdm svg{width:100%;height:100%}',
-'.yc .ynm{position:relative;z-index:2;width:100%;font-weight:900;background:linear-gradient(90deg,transparent,rgba(20,6,50,.85) 15%,rgba(20,6,50,.85) 85%,transparent);padding:calc(var(--w)*.02) 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 4px #000}',
+'.yc .yart{position:absolute;left:-2%;right:-2%;top:8%;height:74%;z-index:1;display:grid;place-items:center}',
+'.yc .yimg,.yc .yart .bdm{width:100%;height:100%;object-fit:contain;transform:scale(1.08);filter:drop-shadow(0 calc(var(--w)*.03) calc(var(--w)*.03) rgba(0,0,0,.5))}.yc .yart .bdm svg{width:100%;height:100%}',
+'.yc .ynm{position:relative;z-index:2;width:100%;font-weight:900;font-size:1.02em;background:linear-gradient(90deg,transparent,rgba(20,6,50,.85) 15%,rgba(20,6,50,.85) 85%,transparent);padding:calc(var(--w)*.02) 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 4px #000}',
 ':is(#bd,#bdo) .bfirst{margin:6px auto 0;text-align:center;font-weight:900;font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);width:fit-content}',
 ':is(#bd,#bdo) .bfirst.on{font-size:17px;background:linear-gradient(90deg,#ff8a00,#ffd23f);color:#3a1d00;box-shadow:0 0 16px #ffd23f;animation:bfz .5s ease-out 2}',
 '@keyframes bfz{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}',
-'.yc .yab{position:absolute;z-index:3;left:4%;right:4%;top:calc(var(--w)*.42);display:flex;flex-wrap:wrap;gap:2px;justify-content:center;pointer-events:none}',
+'.yc .yab{position:absolute;z-index:3;left:3%;top:20%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;pointer-events:none}',
 '.yc .yab i{font-style:normal;font-weight:900;font-size:calc(var(--w)*.1);line-height:1.25;padding:0 calc(var(--w)*.04);border-radius:99px;background:rgba(20,10,60,.85);color:#fff;box-shadow:0 0 0 1px #fff}',
 '.yc .yab i.f{background:linear-gradient(90deg,#ff8a00,#ffd23f);color:#3a1d00;box-shadow:0 0 0 1px #fff,0 0 calc(var(--w)*.08) #ffd23f}',
-'.yc .yft{position:relative;z-index:2;display:flex;gap:calc(var(--w)*.03);justify-content:center;font-size:.82em;padding:calc(var(--w)*.025) 0 calc(var(--w)*.04);font-weight:900}',
+'.yc .yft{position:relative;z-index:2;width:100%;display:flex;gap:calc(var(--w)*.03);justify-content:center;align-items:center;font-size:.82em;padding:calc(var(--w)*.02) 0 calc(var(--w)*.035);font-weight:900}',
+'.yc .yft b{white-space:nowrap}.yc .yft .yel{font-size:.85em;padding:0 .25em}',
+'.yc .yft .yst,.yc .yft .yhp{font-size:1.2em;line-height:1.15;padding:0 calc(var(--w)*.05);border-radius:calc(var(--w)*.06);box-shadow:0 0 0 1.5px #fff,0 2px 0 rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(0,0,0,.5)}',
+'.yc .yft .yst{background:linear-gradient(180deg,#ff6a3d,#c41f1f);margin-right:auto;margin-left:2%}.yc .yft .yhp{background:linear-gradient(180deg,#3fd18a,#127a4a);margin-left:auto;margin-right:2%}',
 '.yc .yft b{background:rgba(0,0,0,.5);border-radius:99px;padding:0 calc(var(--w)*.04)}.yc .yft .yel{color:#fff;box-shadow:0 0 0 1px #fff}',
 '.yc .yco{position:absolute;left:3%;top:3%;z-index:2;min-width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.9em;background:radial-gradient(circle at 35% 30%,#fff7b0,#ffb300 45%,#b86b00);color:#3a1d00;box-shadow:0 0 0 2px #fff}',
 '.yc .yra{position:absolute;right:3%;top:3%;z-index:2;font-weight:900;font-size:.85em;padding:0 .35em;border-radius:6px;background:#22184a;border:1.5px solid #fff}',
 '.yc.yR-SSR .yra{background:linear-gradient(90deg,#ff2e93,#ffb300);}.yc.yR-SR .yra{background:linear-gradient(90deg,#7b2cff,#ff5fa8)}.yc.yR-R .yra{background:#1f6fff}',
-'.yc .ycnt{position:absolute;right:4%;bottom:22%;z-index:4;font-weight:900;font-size:1.25em;background:#ff2e93;border:2px solid #fff;border-radius:10px;padding:0 .3em;box-shadow:0 0 8px #ff2e93}.yc .ycnt.z{background:#4a4570;box-shadow:none;opacity:.8}',
+'.yc .ycnt{position:absolute;right:3%;top:17%;z-index:4;font-weight:900;font-size:1.25em;background:#ff2e93;border:2px solid #fff;border-radius:10px;padding:0 .3em;box-shadow:0 0 8px #ff2e93}.yc .ycnt.z{background:#4a4570;box-shadow:none;opacity:.8}',
 '.yc.yoff{filter:grayscale(.85) brightness(.6)}',
 '.ycbig{display:flex;justify-content:center;margin:6px 0}',
 ':is(#bd,#bdo) .cd.cdy{width:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:10px}',
 '#bd.dk .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;justify-items:center;padding:8px 10px 140px;max-width:640px;margin:0 auto}',
 '#bd.dk .dgrid>button{background:none;border:0;padding:0;position:relative;font:inherit}',
-'#bd.dk .dgrid .inf{position:absolute;left:-4px;bottom:-4px;z-index:5;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#2f8bff;color:#fff;font-weight:900;font-size:14px}',
+'#bd.dk .dgrid .inf{position:absolute;right:-6px;top:42%;z-index:5;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#2f8bff;color:#fff;font-weight:900;font-size:14px}',
+'#bd.dk .tabs.srt{align-items:center;padding-top:0}#bd.dk .tabs.srt b{flex:none;font-size:12px;color:#ffd23f}#bd.dk .tabs.srt button{font-size:12px;padding:3px 9px}',
 '#bd.dk .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 10px;max-width:640px;margin:0 auto}',
 '#bd.dk .tabs button{flex:none;font:inherit;font-weight:900;font-size:13px;border:2px solid #fff;border-radius:99px;padding:5px 11px;color:#fff;background:rgba(255,255,255,.12)}#bd.dk .tabs button.on{background:linear-gradient(90deg,#ff2e93,#ffb300);box-shadow:0 0 10px #ff2e93}',
 '#bd.dk .dbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(0deg,#150a33 70%,rgba(21,10,51,0));padding:16px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;align-items:center}',
@@ -374,7 +378,8 @@ var stEl = document.createElement('style'); stEl.textContent = CSS; document.hea
 
 document.addEventListener('click', function (e) {
   var k = e.target.closest && e.target.closest('ruby.kw'); var old = $('#bdk'); if (old) old.remove();
-  if (!k) return; e.stopPropagation(); var g = GL[k.dataset.k]; if (!g) return;
+  if (!k || k.closest('button,a,[data-id],.cd,.sq')) return; // ボタンの中の漢字は ボタンを優先（意味は出さない）
+  e.stopPropagation(); var g = GL[k.dataset.k]; if (!g) return;
   var d = document.createElement('div'); d.id = 'bdk'; d.innerHTML = esc(k.dataset.k) + '（' + g[0] + '）<small>' + esc(g[1]) + ' · ' + esc(g[2]) + '</small>';
   document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 3500);
 }, true);
@@ -1035,10 +1040,14 @@ function start(sorc) {
 }
 /* ---------- デッキ編成 ---------- */
 function deckEdit(back) {
-  var P = YT.P(), coll = P.coll || {}, tab = 'all';
+  var P = YT.P(), coll = P.coll || {}, tab = 'all', srt = P.bsort || 'rare', rev = !!P.bsortRev;
   var ids = Object.keys(DEF).filter(function (id) { return DEF[id].t !== 'o' && (coll[id] || DEF[id].masc || id === 'tama'); });
   var TO = { c: 0, e: 1, s: 2, l: 3, t: 4 };
-  ids.sort(function (a, b) { var x = DEF[a], y = DEF[b]; return TO[x.t] - TO[y.t] || RK[y.rare] - RK[x.rare] || x.cost - y.cost; });
+  var EO = { '火': 0, '水': 1, '地': 2, '風': 3, '無': 4 };
+  // 並べ替え（えらんだ順 → 同じなら 種類・レア度・費用）
+  var SORTS = [['rare', 'レア度'], ['cost', '費用'], ['st', '攻撃力'], ['hp', '体力'], ['el', '属性'], ['own', '持っている数'], ['in', 'デッキの枚数']];
+  function key(id) { var d = DEF[id]; return srt === 'rare' ? RK[d.rare] || 0 : srt === 'cost' ? -(d.cost || 0) : srt === 'st' ? (d.t === 'c' ? d.st : -1) : srt === 'hp' ? (d.t === 'c' ? d.hp : -1) : srt === 'el' ? -(d.t === 'c' ? EO[d.el] : d.t === 'l' && d.fx.setEl ? EO[d.fx.setEl] + 0.5 : 9) : srt === 'own' ? (coll[id] || 0) : (cnt[id] || 0); }
+  function sortIds() { ids.sort(function (a, b) { var x = DEF[a], y = DEF[b], k = (key(b) - key(a)) * (rev ? -1 : 1); return k || TO[x.t] - TO[y.t] || RK[y.rare] - RK[x.rare] || x.cost - y.cost || (x.name < y.name ? -1 : 1); }); }
   var cnt = {}; deckList().forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; });
   function mx(id) { return capOf(id, coll); }
   function total() { var n = 0; Object.keys(cnt).forEach(function (k) { n += cnt[k]; }); return n; }
@@ -1051,6 +1060,7 @@ function deckEdit(back) {
     var list = ids.filter(function (id) { return tab === 'all' || (tab === 'in' ? cnt[id] : DEF[id].t === tab); });
     root.innerHTML = '<div class="top"><button class="x" id="dkx">✕</button><h1>🃏 デッキ編成</h1></div>' +
       '<div class="tabs">' + tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + kt(t[1]) + '</button>'; }).join('') + '</div>' +
+      '<div class="tabs srt"><b>' + kt('並べ替え') + '</b>' + SORTS.map(function (s) { return '<button data-s="' + s[0] + '" class="' + (srt === s[0] ? 'on' : '') + '">' + kt(s[1]) + (srt === s[0] ? (rev ? ' ▲' : ' ▼') : '') + '</button>'; }).join('') + '</div>' +
       '<p class="dsum" style="margin:4px 10px">カードを タップすると 1枚ずつ 入る（もう一度で ふえる・へる）。ⓘ で 効果を 見る。</p>' +
       '<div class="dgrid">' + list.map(function (id) { return '<button data-id="' + id + '">' + ycard(DEF[id], { w: 96, n: cnt[id] || 0, off: !cnt[id] }) + '<span class="inf" data-i="' + id + '">i</span></button>'; }).join('') + '</div>' +
       '<div class="dbar"><div class="dsum"><span class="' + (ok ? 'good' : 'bad') + '">' + n + '/' + DMAX + '枚</span>　' + kt(TY.c) + c + '・' + kt(TY.e) + byT('e') + '・' + kt(TY.s) + byT('s') + '・' + kt(TY.l) + byT('l') + '・' + kt(TY.t) + byT('t') +
@@ -1058,7 +1068,8 @@ function deckEdit(back) {
       '<div class="row"><button class="b p" id="dkau">おまかせ</button><button class="b k" id="dkcl">ぜんぶ はずす</button><button class="b g" id="dksv">' + (ok ? 'ほぞん' : 'とちゅうで ほぞん') + '</button></div></div>';
     var y = window.scrollY;
     $('#dkx', root).onclick = close;
-    root.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; draw(); root.scrollTop = 0; }; });
+    root.querySelectorAll('.tabs button[data-t]').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; draw(); root.scrollTop = 0; }; });
+    root.querySelectorAll('.tabs button[data-s]').forEach(function (b) { b.onclick = function () { if (srt === b.dataset.s) rev = !rev; else { srt = b.dataset.s; rev = false; } P.bsort = srt; P.bsortRev = rev; YT.save(); sfx('tap'); sortIds(); draw(); root.scrollTop = 0; }; });
     root.querySelectorAll('.dgrid>button').forEach(function (b) {
       b.onclick = function (e) {
         var id = b.dataset.id;
@@ -1071,7 +1082,7 @@ function deckEdit(back) {
     $('#dkcl', root).onclick = function () { cnt = {}; draw(); };
     $('#dksv', root).onclick = function () { var d = []; Object.keys(cnt).forEach(function (k) { for (var i = 0; i < cnt[k]; i++) d.push(k); }); P.bdeck = d; YT.save(); sfx('win'); close(); };
   }
-  draw();
+  sortIds(); draw();
 }
 // 図鑑などから使う：カードの絵（ホロ枠）とくわしい効果
 function info(id, extra) {
