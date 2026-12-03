@@ -57,17 +57,20 @@ function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext
 function unlockAudio(){const c=ac();if(!c||AC_UNLOCKED&&c.state==='running')return;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);AC_UNLOCKED=c.state==='running'}catch(e){}}
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)AC_UNLOCKED=false});
-function loadIdx(){if(!AIDXp)AIDXp=fetch('audio/index.json').then(r=>r.json()).then(j=>AIDX=j).catch(()=>AIDX={});return AIDXp}
-function loadBuf(f){if(!BUFp[f])BUFp[f]=fetch('audio/'+f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac().decodeAudioData(b,ok,ng))).then(b=>BUF[f]=b).catch(()=>null);return BUFp[f]}
+/* 失敗は覚えない（次に呼ばれたらもう一度読み込む）。展開済みの音は最大 BUFMAX 個まで（iPhone のメモリ対策） */
+function loadIdx(){if(!AIDXp)AIDXp=fetch('audio/index.json').then(r=>r.json()).then(j=>AIDX=j).catch(()=>{AIDXp=null;AIDX=null});return AIDXp}
+const BUFMAX=8,BUFUSE=[],PIN=new Set();
+function touchBuf(f){const i=BUFUSE.indexOf(f);if(i>=0)BUFUSE.splice(i,1);BUFUSE.push(f);while(BUFUSE.length>BUFMAX){const j=BUFUSE.findIndex(x=>!PIN.has(x));if(j<0)break;const old=BUFUSE.splice(j,1)[0];delete BUF[old];delete BUFp[old]}}
+function loadBuf(f){touchBuf(f);if(!BUFp[f])BUFp[f]=fetch('audio/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ng)=>ac().decodeAudioData(b,ok,ng))).then(b=>BUF[f]=b).catch(()=>{delete BUFp[f];return null});return BUFp[f]}
 /* 音声は1本ずつ順番に流す。
    - GEN: 新しい音で「割り込む」たびに増える。古い呼び出しは読み込み後に取り消される（二重再生を防ぐ）
    - BUSY: 今の音が終わる時刻。follow=true の音はそれまで待ってから流す（途中で切らない） */
 let GEN=0,BUSY=0;
-function playing(){return AC&&AC.currentTime<BUSY-.05}
+function playing(){return performance.now()<BUSY-50}
 async function playKey(key,vol,follow){const my=follow?GEN:++GEN;const c=ac();if(!c)return false;if(c.state!=='running'){try{await Promise.race([c.resume(),sleep(400)])}catch(e){}}await loadIdx();const e=AIDX&&AIDX[key];if(!e)return false;const b=await loadBuf(e[0]);if(!b)return false;
   if(follow){while(my===GEN&&playing())await sleep(60)}
   if(my!==GEN)return true;
-  try{if(curSrc)curSrc.stop()}catch(x){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=vol||1;s.buffer=b;s.connect(g);g.connect(c.destination);const d=e[2]+.2;s.start(0,e[1],d);curSrc=s;BUSY=c.currentTime+d;return true}
+  try{if(curSrc)curSrc.stop()}catch(x){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=vol||1;s.buffer=b;s.connect(g);g.connect(c.destination);const d=e[2]+.2;s.start(0,e[1],d);curSrc=s;BUSY=performance.now()+d*1000;return true}
 let SEQ=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function playSeq(keys){const my=++SEQ;GEN++;for(const k of keys){if(my!==SEQ)return;await loadIdx();const e=AIDX&&AIDX[k];if(!e)continue;await playKey(k,1,true);if(my!==SEQ)return;while(my===SEQ&&playing())await sleep(60);await sleep(250)}}
 function stopAudio(){SEQ++;GEN++;BUSY=0;try{if(curSrc)curSrc.stop()}catch(e){}}
@@ -75,7 +78,7 @@ function ttsFallback(t){try{if(!('speechSynthesis' in window))return;speechSynth
 async function say(text,follow){const ok=await playKey(kk(text),1,follow);if(!ok)ttsFallback(rd(text))}
 const sayNext=t=>say(t,true);
 function voice(cat){if(!DB.voice)return;const l=D.VOICE[cat];if(!l)return;if(playing())return;playKey(kk(pick(l)),.95,true)}
-function warm(){ac();loadIdx().then(()=>{loadBuf('v.mp3');loadBuf('w.mp3')})}
+function warm(){ac();loadIdx().then(()=>{if(!AIDX)return;const fs=new Set();Object.values(D.VOICE||{}).forEach(l=>l.forEach(t=>{const e=AIDX[kk(t)];if(e)fs.add(e[0])}));fs.forEach(f=>{PIN.add(f);loadBuf(f)})})}
 
 /* ---------- synth SFX ---------- */
 function tone(f,d,type,when,vol){if(!DB.snd)return;const c=ac();if(!c)return;try{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(when||0);o.type=type||'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d)}catch(e){}}
