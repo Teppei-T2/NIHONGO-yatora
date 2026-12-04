@@ -513,8 +513,16 @@ function cardHTML(d, p) {
   return '<h2>' + nmR(d) + ' <span style="font-size:14px">' + kt(TY[d.t]) + '・' + d.rare + '</span></h2>' + '<div class="ycbig">' + ycard(d, { w: 170, cost: costOf(p, d), fx: 1 }) + '</div>' + st +
     (d.t !== 'o' ? '<div class="st">' + kt('費用') + ' ' + costOf(p, d) + 'ゴールド</div>' : '') + '<div class="tx">' + kt(fxText(d)) + '</div><p class="note">漢字の ことばを タップすると、いみが でます</p>';
 }
+// 「使う」が出ないときの理由（だれの番か・いまのフェーズ・ゴールドや対象）
+function notNow(d) {
+  if (!G || G.over || d.t === 'o') return '';
+  if (G.cur !== 0) return G.pl[G.cur].name + 'の番。自分の番を まとう。';
+  if (!PICK) return '';
+  if (!G.prep && ['s', 'l', 't'].indexOf(d.t) >= 0) return '呪文・土地・罠は、サイコロを振る前（準備フェーズ）に 使える。';
+  return whyNot(0, d);
+}
 function cardInfo(id, useK) {
-  var d = DEF[id], o = modal(cardHTML(d) + '<div class="row">' + (useK >= 0 ? '<button class="b g" id="bduse">' + kt(PLBL || '使う') + '</button>' : (PICK && G && !G.over && G.cur === 0 && whyNot(0, d) ? '<p class="note" style="width:100%;color:#ffd23f;font-size:14px">' + kt('いまは 使えない：' + whyNot(0, d)) + '</p>' : '')) + '<button class="b k" id="bdcl">とじる</button></div>');
+  var d = DEF[id], o = modal(cardHTML(d) + '<div class="row">' + (useK >= 0 ? '<button class="b g" id="bduse">' + kt(PLBL || '使う') + '</button>' : (notNow(d) ? '<p class="note" style="width:100%;color:#ffd23f;font-size:14px">' + kt('いまは 使えない：' + notNow(d)) + '</p>' : '')) + '<button class="b k" id="bdcl">とじる</button></div>');
   $('#bdcl', o).onclick = closeM;
   if (useK >= 0) $('#bduse', o).onclick = function () { closeM(); if (PICK) PICK(useK); };
 }
@@ -585,12 +593,14 @@ async function turn() {
   var got = drawCard(p); render(); await sleep(300);
   // サイコロの前: 呪文・土地・罠を1枚使える
   if (p.me) {
+    G.prep = true;
     while (true) {
       var ch = await choose([['🎲 サイコロを振る', 'roll', 'g']], '準備フェーズ：呪文・土地・罠のカードを 何枚でも使える（光っているカード）。', function (d) { return canUse(pi, d); });
       if (ch === 'roll') break;
       if (ch && ch.hand !== undefined) { var r = await useCard(pi, ch.hand); render(); if (G.over) return; }
     }
   } else { await npcPre(pi); }
+  G.prep = false;
   var steps = await rollDie(), extra = '';
   if (p.two) { var s2 = await rollDie(); extra = '＋' + s2; steps += s2; p.two = 0; }
   if (p.dbl) { steps *= 2; extra += '×2'; p.dbl = 0; }
