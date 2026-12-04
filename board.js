@@ -496,6 +496,7 @@ var CSS = [
 '#bd.dk .dbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(0deg,#150a33 70%,rgba(21,10,51,0));padding:16px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;align-items:center}',
 '#bd.dk .dkh{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;padding:4px 10px;max-width:640px;margin:0 auto}',
 '#bd.dk .dkh select,#bd.dk .dkh input{font:inherit;font-weight:900;font-size:15px;border-radius:10px;border:2px solid #ffd23f;padding:5px 8px;background:#fff;color:#22184a;-webkit-user-select:text;user-select:text}',
+'.dchips{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}.dchips button{flex:0 0 auto;font:inherit;font-weight:900;font-size:14px;border-radius:12px;border:2px solid #8a7fb8;background:#2a2050;color:#fff;padding:6px 10px;line-height:1.2}.dchips button small{display:block;font-size:11px;color:#ff9db0}.dchips button.ok small{color:#5cff9d}.dchips button.on{border-color:#ffd23f;background:#4a3a10}#bd.dk .dchips{margin:4px 8px 0}' +
 '#bd.dk .dkh input{width:9em}#bd.dk .dkh .b{font-size:13px;padding:6px 10px}#bd.dk .dkuse{color:#ffd23f;font-weight:900}',
 '#bd.dk .dbar .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}',
 '#bd.dk .dsum{font-weight:900;font-size:14px;text-align:center}#bd.dk .dsum .bad{color:#ff6b81}#bd.dk .dsum .good{color:#5cff9d}',
@@ -1544,16 +1545,22 @@ function welcome(after) {
   }
   return false;
 }
+// デッキを ボタンで えらぶ（select は iPhone で こわれやすいので つかわない）
+function deckChips(P, coll, on, id) {
+  var ds = decks(P);
+  return '<div class="dchips" id="' + id + '">' + ds.map(function (d, k) { var n = cleanIds(d.ids, coll).length; if (!n && k !== on && k > 0 && !cleanIds(ds[k - 1].ids, coll).length) return ''; return '<button data-k="' + k + '" class="' + (k === on ? 'on' : '') + (n === DMAX ? ' ok' : '') + '">' + (k === P.bdeckUse ? '⭐ ' : '') + esc(d.name) + '<small>' + n + '/' + DMAX + '</small></button>'; }).join('') + '</div>';
+}
 function open() {
   if (passGate(open)) return;
   if (welcome(open)) return;
   var P = window.YT && YT.P(), coll = (P && P.coll) || {};
   var sorcs = ['yaku'].concat(Object.keys(DEF).filter(function (id) { return DEF[id].t === 'o' && id !== 'yaku' && coll[id]; }));
   var dk = deckList(), ok40 = dk.length === DMAX, coins = (P && P.coins) || 0, cnt = { c: 0, e: 0, s: 0, l: 0, t: 0 }; dk.forEach(function (id) { cnt[DEF[id].t]++; });
-  var o = modal('<h2>🏯 ヤトラ・ボード</h2><p class="note">ガチャのキャラで戦う、すごろく＋陣取りのカードゲーム</p><div class="tx" style="font-size:14px;line-height:2">' + RULE.map(kt).join('\n') + '</div>' +
-    (function () { var ds = decks(P); return '<p style="margin:6px 0;font-weight:900">使うデッキ：<select id="bdsel" style="font:inherit;font-weight:900;border-radius:10px;padding:4px 6px;max-width:100%">' + ds.map(function (d, k) { var n = cleanIds(d.ids, coll).length; return '<option value="' + k + '"' + (k === P.bdeckUse ? ' selected' : '') + '>' + esc(d.name) + '（' + n + '枚）</option>'; }).join('') + '</select></p>'; })() + '<p style="margin:6px 0;font-weight:900">' + esc(decks(P)[P.bdeckUse].name) + '：<span style="color:' + (ok40 ? '#5cff9d' : '#ff6b81') + '">' + dk.length + '/' + DMAX + '枚</span>（' + kt('クリーチャー') + cnt.c + '・' + kt('装備') + cnt.e + '・' + kt('呪文') + cnt.s + '・' + kt('土地') + cnt.l + '・' + kt('罠') + cnt.t + '）</p>' +
+  var o = modal('<h2>🏯 ヤトラ・ボード</h2><p class="note">ガチャのキャラで戦う、すごろく＋陣取りのカードゲーム</p>' +
+    '<p style="margin:6px 0;font-weight:900">' + kt('使うデッキ（タップで 切りかえ）') + '：</p>' + deckChips(P, coll, P.bdeckUse, 'bdsel') + '<p style="margin:6px 0;font-weight:900">' + esc(decks(P)[P.bdeckUse].name) + '：<span style="color:' + (ok40 ? '#5cff9d' : '#ff6b81') + '">' + dk.length + '/' + DMAX + '枚</span>（' + kt('クリーチャー') + cnt.c + '・' + kt('装備') + cnt.e + '・' + kt('呪文') + cnt.s + '・' + kt('土地') + cnt.l + '・' + kt('罠') + cnt.t + '）</p>' +
     (ok40 ? '' : '<p class="note" style="color:#ff9db0;font-size:14px">' + kt('デッキが ' + DMAX + '枚ではないので 対戦できない。デッキを組もう。') + '</p>') +
     '<div class="row" style="margin:0 0 6px"><button class="b" id="bddk">🃏 デッキを組む</button></div>' +
+    '<details class="tx" style="font-size:14px;line-height:2"><summary style="font-weight:900">📖 ' + kt('ルール') + '</summary>' + RULE.map(kt).join('\n') + '</details>' +
     '<p style="margin:6px 0;font-weight:900;text-align:center">🪙 参加料 ' + (ALPHA ? '0コイン（α版のあいだは 無料）' : BFEE + 'コイン') + '　持っている：' + coins + '</p><p style="margin:2px 0 6px;font-size:13px;text-align:center">🏆 勝ち：' + prizeTxt(prizeOf(1, 2)) + '<br>😢 負け：' + prizeTxt(prizeOf(2, 2)) + '</p>' +
     '<p style="margin:6px 0;font-weight:900">' + kt('ソーサラー') + 'を' + kt('選ぶ') + '：</p><div class="row" id="bdso">' + sorcs.map(function (id, k) { var d = DEF[id]; return '<button class="cd to' + (k === 0 ? ' ok' : '') + '" data-id="' + id + '" style="border:2px solid #fff">' + pic(d) + '<div>' + esc(d.name) + '</div></button>'; }).join('') + '</div>' +
     '<div class="tx" id="bdsx" style="font-size:14px">' + kt(fxText(DEF.yaku)) + '</div>' +
@@ -1562,7 +1569,7 @@ function open() {
   o.querySelectorAll('#bdso .cd').forEach(function (b) { b.onclick = function () { sel = b.dataset.id; o.querySelectorAll('#bdso .cd').forEach(function (x) { x.classList.toggle('ok', x === b); }); $('#bdsx', o).innerHTML = kt(fxText(DEF[sel])); }; });
   $('#bdcl', o).onclick = closeM;
   $('#bddk', o).onclick = function () { closeM(); deckEdit(open); };
-  $('#bdsel', o).onchange = function () { useDeck(+this.value); sfx('tap'); closeM(); open(); };
+  o.querySelectorAll('#bdsel button').forEach(function (b) { b.onclick = function () { useDeck(+b.dataset.k); sfx('tap'); closeM(); open(); }; });
   $('#bdon', o).onclick = function () { var n = modal('<h2>🌐 オンライン対戦</h2><div class="tx">' + kt('じゅんびちゅう。サーバーの用意ができたら、友だちと対戦できるようになる。いまは NPC と対戦してね。') + '</div><div class="row"><button class="b k" id="bdc2">OK</button></div>'); $('#bdc2', n).onclick = function () { n.remove(); }; };
   $('#bdgo', o).onclick = function () { if (!payFee()) return; closeM(); start(sel); };
 }
@@ -1684,9 +1691,9 @@ function deckEdit(back) {
     var tabs = [['all', 'ぜんぶ'], ['in', 'デッキの中'], ['c', TY.c], ['e', TY.e], ['s', TY.s], ['l', TY.l], ['t', TY.t]];
     var list = ids.filter(function (id) { return tab === 'all' || (tab === 'in' ? cnt[id] : DEF[id].t === tab); });
     root.innerHTML = '<div class="top"><button class="x" id="dkx">✕</button><h1>🃏 デッキ編成</h1></div>' +
-      '<div class="dkh"><select id="dksel">' + ds.map(function (d, k) { return '<option value="' + k + '"' + (k === ed ? ' selected' : '') + '>' + (k === P.bdeckUse ? '⭐ ' : '') + esc(d.name) + '（' + (k === ed ? total() : cleanIds(d.ids, coll).length) + '枚）</option>'; }).join('') + '</select>' +
-      '<input id="dknm" maxlength="12" value="' + esc(ds[ed].name) + '" aria-label="デッキの名前">' +
-      (ed === P.bdeckUse ? '<span class="dkuse">⭐ 使用中</span>' : '<button class="b p" id="dkuse">⭐ このデッキを使う</button>') + '<button class="b k" id="dksh">💠 ' + (P.shards || 0) + '</button></div>' +
+      deckChips(P, coll, ed, 'dksel') +
+      '<div class="dkh"><input id="dknm" maxlength="12" value="' + esc(ds[ed].name) + '" aria-label="デッキの名前">' +
+      '<span class="dkuse">⭐ 使用中</span><button class="b k" id="dksh">💠 ' + (P.shards || 0) + '</button></div>' +
       '<div class="tabs">' + tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + kt(t[1]) + '</button>'; }).join('') + '</div>' +
       '<div class="tabs srt"><b>' + kt('並べ替え') + '</b>' + SORTS.map(function (s) { return '<button data-s="' + s[0] + '" class="' + (srt === s[0] ? 'on' : '') + '">' + kt(s[1]) + (srt === s[0] ? (rev ? ' ▲' : ' ▼') : '') + '</button>'; }).join('') + '</div>' +
       '<p class="dsum" style="margin:4px 10px">' + kt('カードを タップすると 1枚 入る。［－］で 1枚 ぬく。同じカードは 3枚まで（ユニークも 同じカードとして 数える）。ⓘ で 効果を 見る。') + '</p>' +
@@ -1695,11 +1702,11 @@ function deckEdit(back) {
     var y = window.scrollY;
     $('#dkx', root).onclick = close;
     // デッキの切りかえ（いまの中身は そのデッキに のこす）・名前・使うデッキ
-    $('#dksel', root).onchange = function () { store(); load(+this.value); sfx('tap'); draw(); root.scrollTop = 0; };
+    // えらんだ デッキが そのまま「使うデッキ」になる（v5.14）
+    root.querySelectorAll('#dksel button').forEach(function (b) { b.onclick = function () { var k = +b.dataset.k; if (k === ed) return; store(); load(k); useDeck(k); sfx('tap'); draw(); root.scrollTop = 0; }; });
     var nm = $('#dknm', root); nm.onchange = function () { ds[ed].name = (nm.value || '').trim().slice(0, 12) || 'デッキ' + (ed + 1); YT.save(); draw(); };
     nm.addEventListener('touchend', function () { if (document.activeElement !== nm) nm.focus(); });
     nm.onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) nm.blur(); };
-    if ($('#dkuse', root)) $('#dkuse', root).onclick = function () { store(); useDeck(ed); sfx('win'); toast('「' + ds[ed].name + '」を 使うデッキに した。'); draw(); };
     root.querySelectorAll('.tabs button[data-t]').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; draw(); root.scrollTop = 0; }; });
     root.querySelectorAll('.tabs button[data-s]').forEach(function (b) { b.onclick = function () { if (srt === b.dataset.s) rev = !rev; else { srt = b.dataset.s; rev = false; } P.bsort = srt; P.bsortRev = rev; YT.save(); sfx('tap'); sortIds(); draw(); root.scrollTop = 0; }; });
     root.querySelectorAll('.dgrid>button').forEach(function (b) {
