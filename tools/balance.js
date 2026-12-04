@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, '..');
 const MULT = { N: 1.0, R: 1.15, SR: 1.3, SSR: 1.45, EP: 1.6, LG: 1.8 };      // 呪文・土地の予算の倍率
 const CMULT = { N: 2.0, R: 2.2, SR: 2.4, SSR: 2.6, EP: 2.8, LG: 3.0 };      // クリーチャー：(攻撃力+体力+能力点) ÷ 費用
 const CAP = { N: 20, R: 40, SR: 60, SSR: 80, EP: 100, LG: 120 };              // お金のカードの純益の上限
-const ABP = { '先制': 20, '強打': 25, '貫通': 20, '防御型': -20, '呪文無効': 15, '収入': 15, '看板': 15, '道連れ': 30, '反撃': 25, '飛行': 20, '突撃': 15, '吸血': 20, '毒': 20, '守護': 25, '再生': 20, '知恵': 20, '遺産': 15, '群れ': 20 };
+const ABP = { '先制': 20, '強打': 25, '貫通': 20, '防御型': -20, '呪文無効': 15, '収入': 15, '看板': 15, '道連れ': 30, '反撃': 25, '飛行': 20, '突撃': 15, '吸血': 20, '毒': 20, '守護': 25, '再生': 20, '知恵': 20, '遺産': 15, '群れ': 20, '接死': 40 };
 const MV = [null, ['4-6', 25], ['1-6', 35], ['2-9', 50], ['1-12', 65]];     // 移動の目を選ぶ：段階と価値点
 const MVMAX = { N: 2, R: 3, SR: 4, SSR: 4, EP: 4, LG: 4 };
 const r10 = v => Math.round(v / 10) * 10, c10 = v => Math.ceil(v / 10) * 10;
@@ -25,10 +25,18 @@ const LOOTK = new Set(['ダルバート', 'どうぐばこ', '花見', 'クリ�
 // v5.7：墓地・除外を使う 新しい効果を 持たせるカード（段階③で もっと ふやす）
 const FX1 = {
   '大掃除': { recycle: 1, disc: 1 }, '誕生日': { regrow: 1 }, 'お盆休み': { reclaim: 1, back: 2 }, 'ガチャガチャ': { reclaim: 2 },
-  'カレー': { mill: 3 }, 'すし': { disc: 1, exG: 2 }, '七夕': { disc: 1, fb: 1 }, '月見': { dmg: 30, fb: 1 }, 'たなばた': { back: 3, fb: 1 }
+  'カレー': { mill: 3 },
+  // v5.8（段階②）：全回復をしぼり、倒す手段をふやす
+  'チヤ': { hp20: 20 }, 'ラーメン': { hp20: 20 }, 'チャット': { hp20: 20 }, 'ラッシー': { hp20: 20, back: 2 }, 'おちゃ': { hp20: 20, draw: 1 }, 'こどもの日': { hp20: 20, disc: 1 },
+  '虹': { heal1: 1 }, 'テージ': { cRot: 3 }, '運動会': { fight: 1 }, 'すき焼き': { fight: 1 }, 'ひな祭り': { bounce: 1 }, '大売り出し': { unprot: 1, back: 2 },
+  'お正月': { kill: 1 }, '飛行機の旅': { exile: 1 }, '宝くじ': { sweep: 60 }, 'すし': { disc: 1, exG: 2 }, '七夕': { disc: 1, fb: 1 }, '月見': { dmg: 30, fb: 1 }, 'たなばた': { back: 3, fb: 1 }
 };
-const SUB = [{ heal: 1 }, { dmg: 30 }, { disc: 1 }, { back: 3 }, { cWeak: 2 }, { lvDown: 1 }, { dmgAll: 10 }];
+const SUB = [{ hp20: 20 }, { dmg: 30 }, { disc: 1 }, { back: 3 }, { cWeak: 2 }, { lvDown: 1 }, { dmgAll: 10 }];
 let subI = 0;
+// v5.8：全回復の呪文は この3種類だけ（SR 以上）。ほかの呪文の全回復は「体力+20」に。土地の全回復は SR 以上だけ（N・R は +20）
+const HEALK = new Set(['ダサイン', 'ブッダ・ジャヤンティ', 'みかづき']);
+// v5.8：能力を変えるクリーチャー（毒 → 接死）
+const ABMOD = { 'さそり': ['接死'], 'くも': ['接死'], 'ふぐ': ['接死'] };
 function narrow(d, f, note) {
   const had = Object.keys(f).length;
   if (!GOLDK.has(d.name)) for (const k of ['gold', 'goldLand']) if (f[k]) { delete f[k]; note.push('お金の効果を外した'); }
@@ -47,6 +55,15 @@ function otherValue(f) {
   let v = 0;
   if (f.draw) v += 20 * f.draw;
   if (f.loot) v -= 10 * f.loot;
+  if (f.hp20) v += f.hp20;
+  if (f.heal1) v += 25;
+  if (f.kill) v += 90;
+  if (f.exile) v += 100;
+  if (f.bounce) v += 50;
+  if (f.fight) v += 60;
+  if (f.sweep) v += 80;
+  if (f.unprot) v += 25;
+  if (f.cRot) v += 25 * f.cRot;
   if (f.regrow) v += 35 * f.regrow;
   if (f.reclaim) v += 20 * f.reclaim;
   if (f.recycle) v += 20;
@@ -71,6 +88,7 @@ function spell(d) {
   if (FX1[d.name]) note.push('新しい効果（墓地・除外）');
   delete f.once;
   narrow(d, f, note);
+  if (f.heal && !HEALK.has(d.name)) { delete f.heal; f.hp20 = 20; note.push('全回復→体力+20'); }
   if (f.draw && LOOTK.has(d.name)) { f.loot = 1; note.push('引いて1枚捨てる'); }
   // 原則3：サイコロは「足す」をやめて「目を選ぶ」
   const s = (f.dice || 0) + (f.dbl ? 4 : 0) + (f.two ? 3 : 0);
@@ -90,15 +108,17 @@ function spell(d) {
 }
 
 function creature(d) {
-  const ab = d.ab.reduce((s, a) => s + (ABP[a] == null ? 20 : ABP[a]), 0);
+  const abl = ABMOD[d.name] || d.ab;
+  const ab = abl.reduce((s, a) => s + (ABP[a] == null ? 20 : ABP[a]), 0);
   const cost = Math.max(10, r10((d.st + d.hp + ab) / CMULT[d.rare]));
-  return { cost };
+  return ABMOD[d.name] ? { cost, ab: abl, note: ['能力 ' + d.ab.join('・') + ' → ' + abl.join('・')] } : { cost };
 }
 
 // 土地：引くとお金を同時に持たない。お金は純益の上限まで
 function landCard(d) {
   const f = Object.assign({}, d.fx); let cost = d.cost; const note = [];
   narrow(d, f, note);
+  if (f.heal && ['N', 'R'].includes(d.rare)) { delete f.heal; f.hp20 = 20; note.push('全回復→体力+20'); }
   if (f.draw && f.gold) { delete f.gold; note.push('引くので お金の効果を外した'); }
   if (f.gold && f.gold - cost > CAP[d.rare]) { cost = c10(f.gold - CAP[d.rare]); note.push('純益を上限まで'); }
   return { cost, fx: f, note };
@@ -118,8 +138,8 @@ function landCard(d) {
     if (d.t === 's') o = spell(d); else if (d.t === 'c' && !d.masc) o = creature(d); else if (d.t === 'l') o = landCard(d);
     else if (d.t === 'e' || d.t === 't') { const f = Object.assign({}, d.fx), note = []; narrow(d, f, note); o = { cost: d.cost, fx: f, note }; }
     if (!o) continue;
-    const ch = { cost: o.cost }; if (o.fx) ch.fx = o.fx;
-    const same = o.cost === d.cost && (!o.fx || JSON.stringify(o.fx) === JSON.stringify(d.fx));
+    const ch = { cost: o.cost }; if (o.fx) ch.fx = o.fx; if (o.ab) ch.ab = o.ab;
+    const same = !o.ab && o.cost === d.cost && (!o.fx || JSON.stringify(o.fx) === JSON.stringify(d.fx));
     if (same) continue;
     BAL[id] = ch;
     rep.push('| ' + d.name + ' | ' + d.rare + ' | ' + ({ s: '呪文', c: 'クリーチャー', l: '土地', e: '装備', t: '罠' })[d.t] + ' | ' + d.cost + ' → ' + o.cost + ' | ' +
