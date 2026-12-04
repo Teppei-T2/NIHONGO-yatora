@@ -503,7 +503,7 @@ var CSS = [
 '#bdo{position:fixed;inset:0;z-index:55;background:rgba(10,4,30,.75);display:grid;place-items:center;padding:14px;overflow:auto}',
 '#bdo .bx{background:linear-gradient(160deg,#2a1260,#120634);border:3px solid #ffd23f;border-radius:20px;padding:14px;max-width:420px;width:100%;color:#fff;box-shadow:0 0 30px rgba(255,210,63,.5)}',
 // 小さいスマホでも「使う」「OK」などのボタンが 画面の外に出ないように、いちばん下のボタンの列は 画面の下に くっつける
-'#bdo .bx>.row:last-child{position:sticky;bottom:-14px;z-index:5;margin:10px -14px -14px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(18,6,52,.6),#120634 35%);border-radius:0 0 17px 17px}',
+'#bdo :is(.bx,.cdR)>.row:last-child{position:sticky;bottom:-14px;z-index:5;margin:10px -14px -14px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(18,6,52,.6),#120634 35%);border-radius:0 0 17px 17px}',
 '@media (max-height:700px) and (orientation:portrait){#bdo .ycbig .yc{--w:min(170px,26vh)!important}}',
 '#bdo h2{margin:0 0 6px;font-size:21px}#bdo .tx{white-space:pre-line;font-size:16px;line-height:2;background:rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;margin:8px 0}',
 '#bdo .big{width:110px;height:110px;display:block;margin:4px auto}#bdo .big svg,#bdo .big img{width:100%;height:100%;object-fit:contain}',
@@ -522,7 +522,7 @@ var CSS = [
 '#bdo .cdet h2{margin:0;font-size:21px;line-height:1.3}#bdo .cdm{font-size:14px;font-weight:900;opacity:.9}#bdo .cdm .cra{color:#ffd23f}',
 '#bdo .cdet .cdh{text-align:center}#bdo .cdst{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 0;font-weight:900;font-size:15px}',
 '#bdo .cdst span,#bdo .dkd .cdst span,#bd .dkd .cdst span{padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap}#bdo .cdst b,#bd .dkd .cdst b{font-size:1.2em}',
-'#bdo .cdst .ce,#bd .dkd .cdst .ce{color:#fff;box-shadow:0 0 0 1.5px #fff}#bdo .cdst .cs,#bd .dkd .cdst .cs{background:linear-gradient(180deg,#ff6a3d,#c41f1f)}#bdo .cdst .ch,#bd .dkd .cdst .ch{background:linear-gradient(180deg,#3fd18a,#127a4a)}#bdo .cdst s{opacity:.6;margin-left:4px;font-size:.85em}',
+'#bdo .cdst .bce,#bd .dkd .cdst .bce{color:#fff;box-shadow:0 0 0 1.5px #fff}#bdo .cdst .bcs,#bd .dkd .cdst .bcs{background:linear-gradient(180deg,#ff6a3d,#c41f1f)}#bdo .cdst .bch,#bd .dkd .cdst .bch{background:linear-gradient(180deg,#3fd18a,#127a4a)}#bdo .cdst s{opacity:.6;margin-left:4px;font-size:.85em}',
 '#bdo .cdland{background:rgba(47,139,255,.18);border:2px solid rgba(127,231,255,.6);border-radius:12px;padding:6px 10px;margin:0 0 8px;font-size:15px;line-height:1.6;font-weight:700}#bdo .cdland b{font-size:1.1em}#bdo .cdland .sm{font-size:12px;opacity:.8}',
 // ---- 縦持ちのときの案内（ボードは 横持ちで 遊ぶ） ----
 '#bd .rot{display:none;margin:0 10px 6px;padding:6px 10px;border-radius:12px;background:linear-gradient(90deg,#7b2cff,#2f8bff);font-weight:900;font-size:14px;text-align:center;cursor:pointer}#bd .rot b{margin-left:8px;opacity:.8}',
@@ -543,9 +543,11 @@ var CSS = [
 ' #bdo{padding:6px max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px))}',
 ' #bdo .bx{max-width:min(640px,94vw);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow:auto;-webkit-overflow-scrolling:touch}',
 ' #bdo .bx.wide{max-width:min(860px,96vw)}',
-' #bdo .cdet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}',
-' #bdo .cdet .cdL{position:sticky;top:0}#bdo .cdet .ycbig{margin:0}',
-' #bdo .cdet .ycbig .yc{--w:min(210px,calc((100vh - 90px) * .71))!important;--w:min(210px,calc((100dvh - 90px) * .71))!important}',
+' #bdo .bx.wide{overflow:hidden;padding:12px}',
+' #bdo .cdet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}#bdo .cdet .ycbig{margin:0}',
+' #bdo .cdet .cdR{max-height:calc(100vh - 42px);max-height:calc(100dvh - 42px);overflow:auto;-webkit-overflow-scrolling:touch;padding-right:4px}',
+' #bdo .cdR>.row:last-child{bottom:0;margin:8px 0 0;padding:8px 0 2px;border-radius:0;background:linear-gradient(rgba(18,6,52,.5),#160838 40%)}',
+' #bdo .cdet .ycbig .yc{--w:min(210px,calc((100vh - 44px) * .71))!important;--w:min(210px,calc((100dvh - 44px) * .71))!important}',
 ' #bdo .cdet .cdh{text-align:left;border-bottom:2px solid rgba(255,210,63,.5);padding-bottom:6px}#bdo .cdet h2{font-size:24px}#bdo .cdet .cdst{justify-content:flex-start}',
 ' #bdo .cdet .tx{font-size:17px;line-height:1.9;margin:8px 0 4px}#bdo .cdet .note{text-align:left}',
 ' #bdo .vs .big{width:64px;height:64px}',
@@ -632,7 +634,10 @@ function act(html) { var a = $('#bda'); if (a) a.innerHTML = html; }
 
 /* モーダル（Promise で答えを待つ） */
 function modal(html) {
-  var o = document.createElement('div'); o.id = 'bdo'; o.innerHTML = '<div class="bx' + (html.indexOf('class="cdet"') >= 0 ? ' wide' : '') + '">' + html + '</div>'; document.body.appendChild(o); return o;
+  var o = document.createElement('div'); o.id = 'bdo'; o.innerHTML = '<div class="bx' + (html.indexOf('class="cdet"') >= 0 ? ' wide' : '') + '">' + html + '</div>';
+  // カードの くわしい表示：あとに続く ボタンなどは 右の欄に入れる（横画面で 絵の下に かくれないように）
+  var c = o.querySelector('.cdet'), r = c && c.querySelector('.cdR'); if (r) while (c.nextSibling) r.appendChild(c.nextSibling);
+  document.body.appendChild(o); return o;
 }
 // いちばん上のモーダルを閉じる（説明を開いたまま 戦闘などが上に出ても、押したほうが 閉じる）
 function closeM(el) { if (el && el.nodeType === 1) { el.remove(); return; } var a = document.querySelectorAll('#bdo'); if (a.length) a[a.length - 1].remove(); }
@@ -643,10 +648,10 @@ function cardHTML(d, p, o) {
   p = p || (G && G.pl[0]) || { sorc: { fx: {} } }; o = o || {};
   var co = costOf(p, d), rows = [];
   if (d.t === 'c') {
-    rows.push('<span class="ce" style="background:' + EL[d.el] + '">' + kt(d.el) + kt('属性') + '</span>');
-    rows.push('<span class="cs">⚔ ' + kt('攻撃力') + ' <b>' + d.st + '</b></span><span class="ch">❤ ' + kt('体力') + ' <b>' + (o.hp != null ? o.hp + '</b>/' + d.hp : d.hp + '</b>') + '</span>');
+    rows.push('<span class="bce" style="background:' + EL[d.el] + '">' + kt(d.el) + kt('属性') + '</span>');
+    rows.push('<span class="bcs">⚔ ' + kt('攻撃力') + ' <b>' + d.st + '</b></span><span class="bch">❤ ' + kt('体力') + ' <b>' + (o.hp != null ? o.hp + '</b>/' + d.hp : d.hp + '</b>') + '</span>');
   }
-  if (d.t !== 'o') rows.push('<span class="cg">🪙 ' + kt('費用') + ' <b>' + co + '</b>' + (co !== d.cost ? '<s>' + d.cost + '</s>' : '') + 'ゴールド</span>');
+  if (d.t !== 'o') rows.push('<span class="bcg">🪙 ' + kt('費用') + ' <b>' + co + '</b>' + (co !== d.cost ? '<s>' + d.cost + '</s>' : '') + 'ゴールド</span>');
   return '<div class="cdet"><div class="cdL"><div class="ycbig">' + ycard(d, { w: 170, cost: co, fx: 1 }) + '</div></div>' +
     '<div class="cdR">' + (o.land || '') + '<div class="cdh"><h2>' + nmR(d) + '</h2><div class="cdm">' + kt(TY[d.t]) + '・<b class="cra">' + (RLB[d.rare] || d.rare) + '</b>' + (d.u ? '・ユニーク' : '') + '</div></div>' +
     (rows.length ? '<div class="cdst">' + rows.join('') + '</div>' : '') + '<div class="tx">' + kt(fxText(d)) + '</div><p class="note">漢字の ことばを タップすると、いみが でます</p></div></div>';
@@ -1721,7 +1726,7 @@ function deckEdit(back) {
   var selId = null;
   function selHTML() {
     if (!selId || !DEF[selId]) return '<p class="note" style="margin:8px 0">' + kt('カードを タップすると、ここに 説明が 出る。') + '</p>';
-    var d = DEF[selId], n = cnt[selId] || 0, st = d.t === 'c' ? '<div class="cdst"><span class="ce" style="background:' + EL[d.el] + '">' + kt(d.el) + '</span><span class="cs">⚔ <b>' + d.st + '</b></span><span class="ch">❤ <b>' + d.hp + '</b></span></div>' : '';
+    var d = DEF[selId], n = cnt[selId] || 0, st = d.t === 'c' ? '<div class="cdst"><span class="bce" style="background:' + EL[d.el] + '">' + kt(d.el) + '</span><span class="bcs">⚔ <b>' + d.st + '</b></span><span class="bch">❤ <b>' + d.hp + '</b></span></div>' : '';
     return '<div class="dkdh">' + ycard(d, { w: 74 }) + '<div><b class="dkdn">' + nmR(d) + '</b><div class="cdm">' + kt(TY[d.t]) + '・<b class="cra">' + (RLB[d.rare] || d.rare) + '</b>' + (d.u ? '・ユニーク' : '') + '</div><div class="cdm">🪙 ' + kt('費用') + ' <b>' + d.cost + '</b>　' + kt('デッキに') + ' <b>' + n + '</b>/' + mx(selId) + '枚</div>' + st + '</div></div><div class="tx">' + kt(fxText(d)) + '</div>';
   }
   function drawSel() { var e = $('.dkd', root); if (e) e.innerHTML = selHTML(); }
