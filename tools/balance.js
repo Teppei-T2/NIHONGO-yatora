@@ -150,7 +150,8 @@ function spell(d) {
 function creature(d) {
   const abl = ABMOD[d.name] || d.ab;
   const ab = abl.reduce((s, a) => s + (ABP[a] == null ? 20 : ABP[a]), 0);
-  const cost = Math.max(10, r10((d.st + d.hp + ab) / CMULT[d.rare]));
+  // v5.19：もとソーサラーの 支援の点（board.js の AUP で 計算した d.auP）も 足す
+  const cost = Math.max(10, r10((d.st + d.hp + ab + (d.auP || 0)) / CMULT[d.rare]));
   return ABMOD[d.name] ? { cost, ab: abl, note: ['能力 ' + d.ab.join('・') + ' → ' + abl.join('・')] } : { cost };
 }
 

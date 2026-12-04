@@ -1,4 +1,4 @@
-/* ガチャのオブジェクト 追加（約310種）。新しいガチャ: 名所（土地）・まつり（呪文）・どうぐ（装備）・いたずら（罠）・いきもの・うみと伝説（クリーチャー）・ヒーロー（ソーサラー）。
+/* ガチャのオブジェクト 追加（約310種）。新しいガチャ: 名所（土地）・まつり（呪文）・どうぐ（装備）・いたずら（罠）・いきもの・うみと伝説（クリーチャー）・ヒーロー（v5.19 から 支援つきの クリーチャー。もとは ソーサラー）。
    1行: [なまえ, よみ, ネパール語, 英語, レア度, 画像（Fluent Emoji のフォルダ名）, カードの性能]
    カードの性能: クリーチャー "c|属性|費用|攻撃力|体力|能力" ／ 土地 "l|効果" ／ 呪文 "s|効果" ／ 装備 "e|効果" ／ 罠 "t|効果" ／ ソーサラー "o|効果"
    画像は tools/fetch_fluent.py で img/<コード>.webp に保存する（D.OBJIMG にフォルダ名→コード）。 */
@@ -10,7 +10,7 @@ D.BANNERS.push(
  {id:'wana', ja:'いたずらガチャ', ne:'पासो ग्याचा', en:'Trick Gacha', icon:'1faa4', c1:'#3a3a5a', c2:'#e8005c', sub:['विपक्षीलाई अलमल्याउने (पासो कार्ड)','Surprise your rival (trap cards)']},
  {id:'ikimono', ja:'いきものガチャ', ne:'प्राणी ग्याचा', en:'Creature Gacha', icon:'1f98c', c1:'#1fbf6b', c2:'#8a5a12', sub:['जमिन र आकाशका प्राणी (क्रिचर)','Creatures of land & sky']},
  {id:'umi', ja:'うみと でんせつガチャ', ne:'समुद्र र किंवदन्ती ग्याचा', en:'Sea & Legend Gacha', icon:'1f426-200d-1f525', c1:'#00a6b8', c2:'#7b2cff', sub:['समुद्र, डाइनोसर र किंवदन्ती','Sea, dinosaurs & legends']},
- {id:'hero', ja:'ヒーローガチャ', ne:'हिरो ग्याचा', en:'Hero Gacha', icon:'1f9b8', c1:'#ffd23f', c2:'#e8005c', sub:['तपाईं आफैँ बन्ने पात्र (सोर्सरर)','Characters you play as (sorcerers)']}
+ {id:'hero', ja:'ヒーローガチャ', ne:'हिरो ग्याचा', en:'Hero Gacha', icon:'1f9b8', c1:'#ffd23f', c2:'#e8005c', sub:['सहयोग गर्ने पात्र (प्राणी कार्ड)','Support characters (creature cards)']}
 );
 var OB = {
 meisho: [

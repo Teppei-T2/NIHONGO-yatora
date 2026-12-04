@@ -16,7 +16,7 @@ const rows = [];
 for (const k in D) {
   const d = D[k]; if (d.u || d.t === 'o' || d.tok || d.masc) continue;
   const m = MULT[d.rare] || 1; let v, b;
-  if (d.t === 'c') { v = d.st + d.hp + d.ab.reduce((s, a) => s + (ABP[a] == null ? 20 : ABP[a]), 0); b = d.cost * (CMULT[d.rare] || 2); }
+  if (d.t === 'c') { v = d.st + d.hp + (d.auP || 0) + d.ab.reduce((s, a) => s + (ABP[a] == null ? 20 : ABP[a]), 0); b = d.cost * (CMULT[d.rare] || 2); }
   else if (d.t === 's') { const f = d.fx; v = ov(f) + (f.gN || 0) + (f.gold || 0) + 4 * (f.goldLand || 0) + 4 * (f.steal || 0); b = d.cost * m + ((f.gN || f.gold || f.goldLand || f.steal) ? ({ N: 20, R: 40, SR: 60, SSR: 80, EP: 100, LG: 120 }[d.rare] || 0) : 0); }
   else if (d.t === 'e') { v = eqV(d.fx); b = d.cost * m * 2; }
   else if (d.t === 'l') { v = landV(d.fx); b = d.cost * m; }
