@@ -166,7 +166,7 @@ function fxText(d) {
 }
 function pic(d, cls) {
   if (d.masc && window.YT) return '<span class="bdm ' + (cls || '') + '">' + YT.masc('n') + '</span>';
-  return '<img class="' + (cls || '') + '" src="' + IMG(d.img || d.id) + '" alt="">';
+  return '<img class="' + (cls || '') + '" src="' + IMG(d.img || d.id) + '" alt="" draggable="false">';
 }
 
 /* ---------- ホロ枠カード（図鑑・ガチャ・手札・デッキで共通） ---------- */
@@ -358,6 +358,9 @@ var CSS = [
 '#bd .act .tg{font-size:14px;padding:7px 12px}',
 '#bd .sq.pk{animation:pkP .8s infinite alternate}@keyframes pkP{to{box-shadow:0 0 18px 4px #ffd23f}}',
 '#bd .hand .cd{touch-action:manipulation}',
+// iPhone の Safari: 絵（img）を押すと 長押しメニュー・絵のドラッグが始まり タップが消える → 絵は タッチを受けず、下のカード（マス）が受ける
+'#bd img,#bdo img,.yc img,.yc svg,.yc .yart,.yc .bdm{pointer-events:none;-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none}',
+'#bd .hand .cd,#bd .sq,.yc{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}',
 '#bdo input,#bdo select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;color:#22184a;background:#fff}',
 ':is(#bd,#bdo) .hand{display:flex;gap:6px;overflow-x:auto;padding:6px 10px calc(14px + env(safe-area-inset-bottom,0px));max-width:600px;margin:0 auto}',
 ':is(#bd,#bdo) .cd{flex:none;width:78px;border-radius:10px;border:2px solid #fff;padding:3px;text-align:center;font-size:11px;font-weight:900;position:relative;color:#fff;box-shadow:0 3px 0 #22184a}',
