@@ -384,6 +384,10 @@ function lvCost(p, l, add) { var c = LVV[Math.min(5, l.lv + add)] - LVV[l.lv]; i
 /* ---------- 画面 ---------- */
 var CSS = [
 'html:has(#bd),html:has(#bd) body{overflow:hidden!important;overscroll-behavior:none}#bd,#bd *,#bdo,#bdo *{overscroll-behavior:none}',
+// ボード中は 画面を 固定（v5.17）：指で 動かせるのは 中で スクロールする 所だけ。それ以外は どこを さわっても 画面は 動かない
+'html.bdlock,html.bdlock body{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}',
+'#bd{touch-action:none}#bdo{touch-action:pan-y}#bd:not(.dk){touch-action:pan-y}#bd.dk,#bd.dk .dkside,#bdo .bx,#bdo .cdR,#bdo .zg,:is(#bd,#bdo) .blg,#bd .dock .act{touch-action:pan-y}:is(#bd,#bdo) .hand,#bd.dk .tabs,#bd .dchips{touch-action:pan-x}',
+'@media (orientation:landscape){#bd:not(.dk){touch-action:none}}',
 '#bd{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#3a1c7a,#150a33 70%);color:#fff;overflow:auto;overflow-x:hidden;font-family:inherit;-webkit-user-select:none;user-select:none}',
 ':is(#bd,#bdo) .top{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px))}',
 ':is(#bd,#bdo) .x{width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:#22184a;color:#fff;font-size:18px;font-weight:900}',

@@ -881,35 +881,53 @@ splash();
 setTimeout(()=>loadIdx(),1200);
 })();
 
-/* 画面が バネのように はねる（iPhone の 引っぱり）のを 止める（v5.16）
-   指を動かしたとき、その方向に まだ スクロールできる 場所が なければ 動きを 止める。
-   手札・ログ・デッキ一覧など 中で スクロールする 所は ふつうに 動く。 */
+/* 画面が バネのように はねる（iPhone の 引っぱり）のを 止める（v5.16 → v5.17 で 強化）
+   ・ボードを 開いている あいだは html と body を 固定（html.bdlock）し、拡大も 止める。
+   ・指を動かしたとき、その方向に まだ スクロールできる 場所が なければ 動きを 止める。
+   ・中で スクロールする 所（手札・ログ・デッキ一覧など）は 端に ぴったり 着かないように して、外側まで 引っぱられないように する。 */
 (function(){
 'use strict';
-var sx=0,sy=0;
-function canScroll(el,dx,dy){
-  var cs=getComputedStyle(el);
-  if(Math.abs(dx)>Math.abs(dy)){
-    if(!/(auto|scroll)/.test(cs.overflowX)||el.scrollWidth<=el.clientWidth+1)return false;
-    return dx>0?el.scrollLeft>0:el.scrollLeft+el.clientWidth<el.scrollWidth-1;
-  }
-  if(!/(auto|scroll)/.test(cs.overflowY)||el.scrollHeight<=el.clientHeight+1)return false;
-  return dy>0?el.scrollTop>0:el.scrollTop+el.clientHeight<el.scrollHeight-1;
+var sx=0,sy=0,locked=false,saveY=0,vp=document.querySelector('meta[name=viewport]'),vp0=vp?vp.getAttribute('content'):'';
+function boardOpen(){return !!(document.getElementById('bd')||document.getElementById('bdo'))}
+function lock(on){
+  if(on===locked)return;locked=on;var h=document.documentElement;
+  if(on){saveY=window.scrollY||0;h.classList.add('bdlock');if(vp)vp.setAttribute('content',vp0.replace(/,?\s*(maximum-scale|user-scalable)=[^,]*/g,'')+',maximum-scale=1,user-scalable=no');}
+  else{h.classList.remove('bdlock');if(vp)vp.setAttribute('content',vp0);try{window.scrollTo(0,saveY)}catch(e){}}
 }
-document.addEventListener('touchstart',function(e){if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
+new MutationObserver(function(){lock(boardOpen())}).observe(document.body,{childList:true});
+function scrollable(el,axis){
+  var cs=getComputedStyle(el);
+  if(axis==='x')return /(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1;
+  return /(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1;
+}
+function canScroll(el,dx,dy){
+  if(Math.abs(dx)>Math.abs(dy)){if(!scrollable(el,'x'))return false;return dx>0?el.scrollLeft>0:el.scrollLeft+el.clientWidth<el.scrollWidth-1}
+  if(!scrollable(el,'y'))return false;return dy>0?el.scrollTop>0:el.scrollTop+el.clientHeight<el.scrollHeight-1;
+}
+document.addEventListener('touchstart',function(e){
+  if(e.touches.length!==1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+  if(!locked)return;
+  // ボード中：さわった所の 中の スクロール欄を 端から 1px はなす（端に いると 外側ごと 引っぱられるため）
+  for(var el=e.target;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){
+    if(scrollable(el,'y')){if(el.scrollTop<=0)el.scrollTop=1;else if(el.scrollTop+el.clientHeight>=el.scrollHeight)el.scrollTop=el.scrollHeight-el.clientHeight-1}
+    if(scrollable(el,'x')){if(el.scrollLeft<=0)el.scrollLeft=1;else if(el.scrollLeft+el.clientWidth>=el.scrollWidth)el.scrollLeft=el.scrollWidth-el.clientWidth-1}
+  }
+},{passive:true});
 document.addEventListener('touchmove',function(e){
-  if(!e.cancelable||e.touches.length!==1)return;
+  if(!e.cancelable)return;
+  if(e.touches.length!==1){if(locked)e.preventDefault();return}
   var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(!dx&&!dy)return;
   var el=e.target;
   if(el&&el.closest&&el.closest('input,textarea,select,[contenteditable="true"]'))return;
-  var board=document.getElementById('bd')||document.getElementById('bdo');
   for(;el&&el.nodeType===1;el=el.parentElement){
     if(el===document.body||el===document.documentElement)break;
     if(canScroll(el,dx,dy))return;
   }
-  if(!board){var se=document.scrollingElement||document.documentElement;
+  if(!locked&&!boardOpen()){var se=document.scrollingElement||document.documentElement;
     if(Math.abs(dx)<=Math.abs(dy)&&(dy>0?se.scrollTop>0:se.scrollTop+innerHeight<se.scrollHeight-1))return;}
   e.preventDefault();
 },{passive:false});
+// ボード中は 2本指の 拡大（iPhone の gesture）も 止める
+['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){if(locked)e.preventDefault()},{passive:false})});
 })();
