@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.30';
+window.YATRA_VER='v5.31';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -27,6 +27,7 @@ D.G.forEach((v,i)=>ITEMS.push({id:'g'+i,kind:'g',lv:v[0],q:v[1],c:v[2],ne:v[3],e
 D.O.forEach((v,i)=>ITEMS.push(v[1]==='c'?{id:'o'+i,kind:'o',t:'c',lv:v[0],ne:v[2],en:v[3],parts:v[4],gl:v[5],pre:v[6]||'',post:v[7]||''}:{id:'o'+i,kind:'o',t:'s',lv:v[0],ne:v[2],en:v[3],pre:v[4],parts:v[5],post:v[6],star:v[7]}));
 (D.PARA||[]).forEach((v,i)=>ITEMS.push({id:'xp'+i,kind:'x',sub:'para',lv:v[0],q:v[1],c:v[2],ne:v[3],en:v[4]}));
 (D.CTX||[]).forEach((v,i)=>ITEMS.push({id:'xc'+i,kind:'x',sub:'ctx',lv:v[0],q:v[1],c:v[2],ne:v[3],en:v[4]}));
+(D.YOHO||[]).forEach((v,i)=>ITEMS.push({id:'xy'+i,kind:'x',sub:'yoho',lv:v[0],q:v[1],c:v[2],ne:v[3],en:v[4]}));
 (D.L||[]).forEach((v,i)=>ITEMS.push({id:'l'+i,kind:'l',n:i,lv:v[0],t:v[1],lines:v[2],c:v[3],ne:v[4],en:v[5]}));
 D.PR.forEach((v,i)=>ITEMS.push({id:'p'+i,kind:'p',lv:5,a:[v[0],v[1]],m:[v[2],v[3]],me:[v[4],v[5]],tip:v[6]}));
 const KIND_NAME={r:['どっかい','पढाइ','Reading'],v:['ことば','शब्द','Vocabulary'],k:['かんじ','कान्जी','Kanji'],g:['ぶんぽう','व्याकरण','Grammar'],o:['ならべる','वाक्य क्रम','Word order'],p:['ききわけ','उच्चारण भेद','Sound pairs'],x:['いいかえ・ぶんみゃく','अर्थ / सन्दर्भ','Paraphrase / context'],l:['ちょうかい','सुनाइ (JLPT)','Listening (JLPT)'],r:['どっかい','पढाइ','Reading']};
@@ -309,20 +310,22 @@ function prep(it,mode){if(it.kind.length===1&&'jwchn'.indexOf(it.kind)>=0)return
  else if(it.kind==='k'){q.say=it.ka;q.note=`<b>${esc(it.jp)}（${esc(it.ka)}）</b> = ${NE(esc(it.ne),esc(it.en))}`;
   if(Math.random()<.6){q.jl='漢字読み';q.type=T('よみかたは？','कसरी पढ्ने?','How do you read it?');q.html=`<div class="qbig">${esc(it.jp)}</div>`;q.ch=shuffle([it,...others('k',it.lv,'ka',it.ka,3)]).map(x=>({key:x.ka,html:esc(x.ka)}));q.ans=it.ka}
   else{q.type=T('いみは？','अर्थ के हो?','What does it mean?');q.html=`<div class="qbig">${esc(it.jp)}</div>`;q.ch=shuffle([it,...others('k',it.lv,'ne',it.ne,3)]).map(meanChoice);q.ans=it.ne}}
+ else if(it.kind==='x'&&it.sub==='yoho'){/* 用法（v5.31）: ことばの つかいかたが 正しい 文を えらぶ */q.jl='用法';q.type=T('つぎの ことばの つかいかたが いちばん よい ものは？','यो शब्दको सबैभन्दा सही प्रयोग कुन वाक्यमा छ?','Which sentence uses this word correctly?');q.one=true;
+  q.html=`<div class="qbig" style="font-size:34px">${esc(it.q)}</div>`;q.ch=shuffle(it.c).map(c=>({key:c,html:`<span style="display:block;text-align:left;font-size:17px;font-weight:700">${esc(c)}</span>`}));q.ans=it.c[0];q.say=it.c[0];q.note=`<b>${esc(it.c[0])}</b><br><b>${esc(it.q)}</b>：${NE(esc(it.ne),esc(it.en))}`}
  else if(it.kind==='x'){const para=it.sub==='para';q.jl=para?'言い換え類義':'文脈規定';q.type=para?T('【 】と だいたい おなじ いみは？','【 】को नजिकको अर्थ?','Closest meaning to 【 】?'):T('（　）に いれる ことばは？','खाली ठाउँमा कुन शब्द?','Which word fits?');
   q.html=`<div class="qmid">${esc(it.q).replace(/【([^】]+)】/,'<u style="color:var(--pink);text-decoration-thickness:3px">$1</u>').replace('＿＿','<span style="color:var(--pink)">（　）</span>')}</div>`;q.ch=shuffle(it.c).map(c=>({key:c,html:esc(c)}));q.ans=it.c[0];q.say=it.q.replace('＿＿',it.c[0]);q.note=`<b>${esc(it.q.replace('＿＿',it.c[0]).replace(/[【】]/g,''))}</b><br>${para?'<b>'+esc(it.c[0])+'</b><br>':''}${NE(esc(it.ne),esc(it.en))}`}
  else if(it.kind==='l'){const LT={kadai:['課題理解','कार्य बुझाइ','Task'],point:['ポイント理解','मुख्य बुँदा','Key point'],gaiyo:['概要理解','सारांश','Summary'],sokuji:['即時応答','तुरुन्त जवाफ','Quick response'],hatsuwa:['発話表現','के भन्ने','What to say']}[it.t];q.jl=LT[0];q.listen=true;
   const audioCh=it.t==='sokuji'||it.t==='hatsuwa';q.lkey='L'+it.n;q.ans=it.c[0];
   const opts=it.c.map((c,k)=>({t:c,a:'L'+it.n+'c'+k,ok:k===0}));
   if(audioCh){const pool=ITEMS.filter(x=>x.kind==='l'&&x.n!==it.n&&(x.t==='sokuji'||x.t==='hatsuwa'));while(opts.length<4&&pool.length){const o=pool.splice(Math.random()*pool.length|0,1)[0];const k=1+(Math.random()*(o.c.length-1)|0);if(!opts.some(x=>x.t===o.c[k]))opts.push({t:o.c[k],a:'L'+o.n+'c'+k,ok:false})}}
-  const order=shuffle(opts);q.ch=order.map((o,j)=>({key:o.t,html:audioCh?`<b style="font-size:26px">${j+1}</b>`:esc(o.t)}));
-  q.type=T(audioCh?'きいて、いちばん いい へんじを えらんで ください':'はなしを きいて、こたえを えらんで ください',audioCh?'सुनेर सबैभन्दा उपयुक्त जवाफ छान्नुहोस्':'कुराकानी सुनेर उत्तर छान्नुहोस्',audioCh?'Listen and choose the best response':'Listen and choose the answer');
+  /* 絵を見て答える問題（v5.31）: 選択肢が "@コード+コード|ことば" のとき 絵で 出す */const pic=it.c.some(c=>c[0]==='@'),pcs=c=>c.slice(1).split('|')[0].split('+'),plb=c=>c.split('|')[1]||'';const order=shuffle(opts);q.ch=order.map((o,j)=>({key:o.t,html:audioCh?`<b style="font-size:26px">${j+1}</b>`:pic?`<span class="pn">${j+1}</span><span class="pics">${pcs(o.t).map(c=>im(c,pcs(o.t).length>1?'pic':'pic pic1')).join('')}</span>`:esc(o.t)}));
+  q.type=pic?T('はなしを きいて、ただしい えを えらんで ください','कुराकानी सुनेर सही चित्र छान्नुहोस्','Listen and choose the right picture'):T(audioCh?'きいて、いちばん いい へんじを えらんで ください':'はなしを きいて、こたえを えらんで ください',audioCh?'सुनेर सबैभन्दा उपयुक्त जवाफ छान्नुहोस्':'कुराकानी सुनेर उत्तर छान्नुहोस्',audioCh?'Listen and choose the best response':'Listen and choose the answer');
   q.seq=audioCh?[q.lkey,...order.flatMap((o,j)=>['NUM'+(j+1),o.a])]:[q.lkey];
   SEQTXT[q.lkey]=it.lines.map(x=>x[1]).join('。');order.forEach((o,j)=>{SEQTXT[o.a]=o.t;SEQTXT['NUM'+(j+1)]=(j+1)+'ばん'});
   q.html=`<div style="display:flex;gap:12px;justify-content:center;align-items:center"><button class="speak" data-seq="1">▶</button>${audioCh?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${order.map((o,j)=>`<button class="chip" data-one="${o.a}">▶ ${j+1}</button>`).join('')}</div>`:''}</div><p class="note">${NE('बटन थिचेर जति पटक पनि सुन्न सकिन्छ','Tap to listen as many times as you like')}</p>`;
   q.autoSeq=true;const SP={N:'ナレーター',M:'おとこ',F:'おんな'};
-  q.note=`<div style="text-align:left;font-size:15px;line-height:1.7">${it.lines.filter(l=>l[0]!=='N'||it.lines.length<3).map(l=>`<div><b>${SP[l[0]]}</b>：${esc(l[1])}</div>`).join('')}${audioCh?`<div style="margin-top:6px">${order.map((o,j)=>`<div>${j+1}. ${esc(o.t)}${o.ok?' ✅':''}</div>`).join('')}</div>`:''}</div><div class="tr ne">${esc(it.ne)}</div><div class="tr en">${esc(it.en)}</div>`}
- else if(it.kind==='r'){q.jl='読解';q.type=T('ぶんしょうを よんで、こたえて ください','पाठ पढेर उत्तर दिनुहोस्','Read and answer');
+  q.note=`<div style="text-align:left;font-size:15px;line-height:1.7">${it.lines.filter(l=>l[0]!=='N'||it.lines.length<3).map(l=>`<div><b>${SP[l[0]]}</b>：${esc(l[1])}</div>`).join('')}${audioCh||pic?`<div style="margin-top:6px">${order.map((o,j)=>`<div>${j+1}. ${esc(pic?plb(o.t):o.t)}${o.ok?' ✅':''}</div>`).join('')}</div>`:''}</div><div class="tr ne">${esc(it.ne)}</div><div class="tr en">${esc(it.en)}</div>`}
+ else if(it.kind==='r'){q.jl=it.bun?'文章の文法':'読解';q.type=it.bun?T('ぶんしょうを よんで、（　）に いれる ものを えらんで ください','पाठ पढेर खाली ठाउँमा मिल्ने छान्नुहोस्','Read and choose what fits the blank'):T('ぶんしょうを よんで、こたえて ください','पाठ पढेर उत्तर दिनुहोस्','Read and answer');
   q.html=`<div class="card" style="text-align:left;max-height:42vh;overflow:auto;font-size:17px;line-height:1.9;margin-bottom:10px"><b style="font-size:18px">${rb(it.title)}</b><div style="margin-top:6px">${rb(it.text).replace(/\n/g,'<br>')}</div></div><div class="qmid" style="font-size:19px">${rb(it.q)}</div>`;
   q.ch=shuffle(it.c).map(c=>({key:c,html:rb(c)}));q.ans=it.c[0];q.note=`<div class="tr ne">${esc(it.ne)}</div><div class="tr en">${esc(it.en)}</div>`}
  else if(it.kind==='g'){q.jl='文法形式';q.type=T('（　）に はいるのは？','खाली ठाउँमा के आउँछ?','Fill in the blank');q.html=`<div class="qmid">${esc(it.q).replace('＿＿','<span style="color:var(--pink)">（　）</span>')}</div>`;q.ch=shuffle(it.c).map(c=>({key:c,html:esc(c)}));q.ans=it.c[0];q.say=it.q.replace('＿＿',it.c[0]);q.note=`<b>${esc(q.say)}</b><br>${NE(esc(it.ne),esc(it.en))}`}
@@ -344,7 +347,7 @@ function startQuiz(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.sel;let list=
  else if(mode==='review'){list=shuffle(ITEMS.filter(x=>p.stats[x.id]&&p.stats[x.id].w>0&&p.stats[x.id].b<3)).slice(0,10);if(!list.length)list=pickItems(ITEMS.filter(x=>x.lv===lv),10)}
  else if(mode==='ranked')list=pickItems(ITEMS.filter(x=>x.lv===lv&&'vkgx'.includes(x.kind)),10);
  else if(mode==='boss')list=pickItems(ITEMS.filter(x=>x.lv===lv&&x.kind!=='p'),12);
- else if(mode==='moshi'){const sub=(k,f)=>ITEMS.filter(x=>x.kind===k&&x.lv===lv&&(!f||f(x)));const r=(a,n)=>shuffle(a).slice(0,n);/* N3〜N1 は 本番と おなじ 3つの 区分（げんごちしき・どっかい・ちょうかい 各60点）で、問題を すこし 多く */const N3=lv<=3;list=[...r(sub('k'),N3?8:6),...r(sub('v'),6),...r(sub('x',x=>x.sub==='para'),N3?4:3),...r(sub('x',x=>x.sub==='ctx'),N3?6:3),...r(sub('g'),N3?12:10),...r(sub('o',x=>x.t==='s'),N3?4:2)];const rdOf=l=>(D.R||[]).map((x,i)=>[x,i]).filter(([x])=>x[0]===l);const nR=N3?4:2;let rp=r(rdOf(lv),nR);if(rp.length<nR)rp=rp.concat(r(rdOf(lv+1),nR-rp.length));rp.forEach(([x,i])=>x[5].forEach((qq,j)=>list.push({id:'r'+i+'_'+j,kind:'r',lv:x[0],title:x[1],text:x[2],ne:x[3],en:x[4],q:qq[0],c:qq[1]})));
+ else if(mode==='moshi'){const sub=(k,f)=>ITEMS.filter(x=>x.kind===k&&x.lv===lv&&(!f||f(x)));const r=(a,n)=>shuffle(a).slice(0,n);/* N3〜N1 は 本番と おなじ 3つの 区分（げんごちしき・どっかい・ちょうかい 各60点）で、問題を すこし 多く */const N3=lv<=3;list=[...r(sub('k'),N3?8:6),...r(sub('v'),6),...r(sub('x',x=>x.sub==='para'),N3?4:3),...r(sub('x',x=>x.sub==='ctx'),N3?6:3),...r(sub('g'),N3?12:10),...r(sub('x',x=>x.sub==='yoho'),N3?4:0),...r(sub('o',x=>x.t==='s'),N3?4:2)];if(N3)r((D.R||[]).map((x,i)=>[x,i]).filter(([x])=>x[0]===lv&&x[6]==='bun'),1).forEach(([x,i])=>x[5].forEach((qq,j)=>list.push({id:'r'+i+'_'+j,kind:'r',bun:1,lv:x[0],title:x[1],text:x[2],ne:x[3],en:x[4],q:qq[0],c:qq[1]})));const rdOf=l=>(D.R||[]).map((x,i)=>[x,i]).filter(([x])=>x[0]===l&&x[6]!=='bun');const nR=N3?4:2;let rp=r(rdOf(lv),nR);if(rp.length<nR)rp=rp.concat(r(rdOf(lv+1),nR-rp.length));rp.forEach(([x,i])=>x[5].forEach((qq,j)=>list.push({id:'r'+i+'_'+j,kind:'r',lv:x[0],title:x[1],text:x[2],ne:x[3],en:x[4],q:qq[0],c:qq[1]})));
  const nL=N3?12:8,ls=sub('l');list=list.concat(r(ls,nL));if(ls.length<nL)list=list.concat(r(ITEMS.filter(x=>x.kind==='l'&&x.lv===lv-1),nL-ls.length))}
  else if(mode==='place')list=placeBlock(5);
  if(KMODES[mode])list=kList(mode,opt);
@@ -369,7 +372,7 @@ function renderQ(){const q=Q.qs[Q.i];$('#fb').hidden=true;$('#qp').style.width=(
  const m=mult();$('#mult').hidden=m<2;$('#mult').textContent='×'+m;
  let h=`<div class="qcard">${q.jl?`<span class="pill" style="padding:1px 10px;font-size:13px;margin-bottom:6px">JLPT · ${esc(q.jl)}</span>`:''}<div class="qtype">${q.type}</div>${q.html}</div>`;
  if(q.order)h+=`<div class="ans" id="oans"></div><div class="pool" id="opool"></div><p style="margin-top:14px"><button class="btn g full" id="ochk" disabled>${T('チェック','जाँच','Check')}</button></p>`;
- else h+=`<div class="chs">${q.ch.map((c,i)=>`<button class="ch" data-i="${i}">${c.html}</button>`).join('')}</div>`;
+ else h+=`<div class="chs${q.one?' one':''}">${q.ch.map((c,i)=>`<button class="ch" data-i="${i}">${c.html}</button>`).join('')}</div>`;
  $('#qbox').innerHTML=h;stopAudio();if(q.order)drawOrder(q);if(q.auto)setTimeout(()=>say(q.spell||q.say),300);if(q.autoSeq)setTimeout(()=>playSeq(q.seq),400);for(let j=1;j<=2;j++){const nq=Q.qs[Q.i+j];if(nq&&nq.seq)prefetchKeys(nq.seq)}
  if(Q.mode==='ranked'){Q.qStart=NOW();clearInterval(Q.qtm);Q.qtm=setInterval(()=>{if(!Q){return}const left=10-(NOW()-Q.qStart)/1000;const tb=$('#tb');if(tb)tb.style.width=Math.max(0,left*10)+'%';if(left<=0){clearInterval(Q.qtm);const qq=Q.qs[Q.i];if(qq.done)return;document.querySelectorAll('.ch').forEach(x=>{x.disabled=true;if(qq.ch&&qq.ch[+x.dataset.i]&&qq.ch[+x.dataset.i].key===qq.ans)x.classList.add('ok')});bigText('TIME UP','#ff4757');answer(false,null)}},100)}}
 function drawOrder(q){const inA=new Set(q.pick.map(x=>x.i));$('#oans').innerHTML=q.pick.map((x,k)=>`<button class="chip" data-a="${k}">${esc(x.t)}</button>`).join('')||`<span class="mut" style="padding:10px">${NE('यहाँ थिच्दै राख्नुहोस्','Tap words to place them')}</span>`;
@@ -380,7 +383,7 @@ function qclick(e){if(!Q)return;const q=Q.qs[Q.i];const sp=e.target.closest('[da
   else if(e.target.closest('#ochk')){const s=q.spell?q.pick.map(x=>x.t).join('')===q.spell:q.pick.map(x=>x.t).join('|')===q.it.parts.join('|');answer(s,$('#ochk'))}return}
  const b=e.target.closest('[data-i]');if(!b)return;const ok=q.ch[+b.dataset.i].key===q.ans;
  document.querySelectorAll('.ch').forEach(x=>{x.disabled=true;if(q.ch[+x.dataset.i].key===q.ans)x.classList.add('ok')});if(!ok)b.classList.add('ng');answer(ok,b)}
-function answer(ok,el){const q=Q.qs[Q.i];q.done=true;if(Q.mode==='moshi'){const sk=q.it.kind==='l'?'L':(q.it.kind==='r'&&Q.lv<=3)?'R':'G';Q.ms=Q.ms||{G:[0,0],R:[0,0],L:[0,0]};Q.ms.R=Q.ms.R||[0,0];Q.ms[sk][1]++;if(ok)Q.ms[sk][0]++}if(Q.mode==='ranked'){clearInterval(Q.qtm);if(ok){const dt=(NOW()-Q.qStart)/1000;Q.speed+=Math.max(0,10-dt);if(dt<3){Q.quick++;setTimeout(()=>bigText('QUICK!','#1fc46b'),250)}}}const p=P(),id=q.it.id,s=p.stats[id]||{b:0,d:0,w:0,n:0};s.n++;const[x,y]=el?ctr(el):[innerWidth/2,innerHeight/2];
+function answer(ok,el){const q=Q.qs[Q.i];q.done=true;if(Q.mode==='moshi'){const sk=q.it.kind==='l'?'L':(q.it.kind==='r'&&!q.it.bun&&Q.lv<=3)?'R':'G';Q.ms=Q.ms||{G:[0,0],R:[0,0],L:[0,0]};Q.ms.R=Q.ms.R||[0,0];Q.ms[sk][1]++;if(ok)Q.ms[sk][0]++}if(Q.mode==='ranked'){clearInterval(Q.qtm);if(ok){const dt=(NOW()-Q.qStart)/1000;Q.speed+=Math.max(0,10-dt);if(dt<3){Q.quick++;setTimeout(()=>bigText('QUICK!','#1fc46b'),250)}}}const p=P(),id=q.it.id,s=p.stats[id]||{b:0,d:0,w:0,n:0};s.n++;const[x,y]=el?ctr(el):[innerWidth/2,innerHeight/2];
  let crit=false;
  if(Q.mode==='place'){q.pok=ok;if(ok){Q.ok++;sfx.ok(2);burst(x,y,30)}else sfx.ng()}
  else if(ok){s.b=Math.min(6,s.b+1);s.d=NOW()+INT[s.b];Q.combo++;Q.best=Math.max(Q.best,Q.combo);Q.ok++;

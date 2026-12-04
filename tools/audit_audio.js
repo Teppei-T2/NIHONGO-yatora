@@ -20,6 +20,7 @@ D.G.forEach(g => need('文法', kk(g[1].replace('＿＿', g[2][0]))));
 D.GD.forEach(g => need('文法解説', kk(g[6])));
 D.R.forEach(r => r[5].forEach(q => need('長文の問い', kk(q[0]))));
 D.PARA.forEach(p => need('言いかえ', kk(p[1])));
+(D.YOHO || []).forEach(y => need('用法', kk(y[2][0])));
 D.CTX.forEach(c => need('文脈', kk(c[1].replace('＿＿', c[2][0]))));
 Object.values(D.VOICE || {}).forEach(l => l.forEach(t => need('ずんだもんの声', kk(t))));
 // ファイルの実在チェック
