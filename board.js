@@ -1653,7 +1653,7 @@ function open() {
   if (welcome(open)) return;
   var P = window.YT && YT.P(), coll = (P && P.coll) || {};
   var dk = deckList(), ok40 = dk.length === DMAX, coins = (P && P.coins) || 0, cnt = { c: 0, e: 0, s: 0, l: 0, t: 0 }; dk.forEach(function (id) { cnt[DEF[id].t]++; });
-  var o = modal('<h2>🏯 ヤトラ・ボード</h2><p class="note">ガチャのキャラで戦う、すごろく＋陣取りのカードゲーム</p>' +
+  var o = modal('<h2>🏯 ヤトラ・ボード <span style="font-size:11px;opacity:.55;font-weight:400">' + esc(window.YATRA_VER || '') + '</span></h2><p class="note">ガチャのキャラで戦う、すごろく＋陣取りのカードゲーム</p>' +
     '<p style="margin:6px 0;font-weight:900">' + kt('使うデッキ（タップで 切りかえ）') + '：</p>' + deckChips(P, coll, P.bdeckUse, 'bdsel') + '<p style="margin:6px 0;font-weight:900">' + esc(decks(P)[P.bdeckUse].name) + '：<span style="color:' + (ok40 ? '#5cff9d' : '#ff6b81') + '">' + dk.length + '/' + DMAX + '枚</span>（' + kt('クリーチャー') + cnt.c + '・' + kt('装備') + cnt.e + '・' + kt('呪文') + cnt.s + '・' + kt('土地') + cnt.l + '・' + kt('罠') + cnt.t + '）</p>' +
     (ok40 ? '' : '<p class="note" style="color:#ff9db0;font-size:14px">' + kt('デッキが ' + DMAX + '枚ではないので 対戦できない。デッキを組もう。') + '</p>') +
     '<div class="row" style="margin:0 0 6px"><button class="b" id="bddk">🃏 デッキを組む</button></div>' +

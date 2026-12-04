@@ -1,4 +1,6 @@
 /* にほんごヤトラ  app.js */
+// 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
+window.YATRA_VER='v5.21';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -188,7 +190,7 @@ function bindTop(){const l=$('#langb');if(l)l.onclick=()=>{DB.lang=DB.lang==='bo
 /* ---------- splash ---------- */
 function splash(){const s=$('#splash');s.hidden=false;
   s.innerHTML=`<div class="rays" style="opacity:.6"></div><div class="in">${BR.name||BR.logo?`<div class="brand">${BR.logo?`<img src="${esc(BR.logo)}" alt="">`:''}${BR.name?`<span>${esc(BR.name)}</span>`:''}<small>提供 / प्रस्तुतकर्ता / Presented by</small></div>`:''}
-  ${masc('h')}<h1 style="color:#fff;-webkit-text-stroke:2px #22184a;text-shadow:0 5px 0 #22184a">にほんごヤトラ</h1><b class="ne" style="font-size:19px">जापानी भाषाको यात्रा · Japanese Journey</b><span class="tapgo">タップして スタート ▶</span><span class="note" style="color:#22184a">VOICEVOX:ずんだもん</span></div>`;
+  ${masc('h')}<h1 style="color:#fff;-webkit-text-stroke:2px #22184a;text-shadow:0 5px 0 #22184a">にほんごヤトラ</h1><b class="ne" style="font-size:19px">जापानी भाषाको यात्रा · Japanese Journey</b><span class="tapgo">タップして スタート ▶</span><span class="note" style="color:#22184a">VOICEVOX:ずんだもん</span><span style="position:absolute;right:8px;bottom:6px;font-size:11px;color:#22184a;opacity:.6">${window.YATRA_VER}</span></div>`;
   s.onclick=()=>{warm();playKey(kk('にほんごヤトラ'));s.style.transition='opacity .4s';s.style.opacity='0';setTimeout(()=>{s.hidden=true;s.style.opacity=''},400);boot()}}
 
 /* ---------- profiles ---------- */
