@@ -383,7 +383,8 @@ function lvCost(p, l, add) { var c = LVV[Math.min(5, l.lv + add)] - LVV[l.lv]; i
 
 /* ---------- 画面 ---------- */
 var CSS = [
-'#bd{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#3a1c7a,#150a33 70%);color:#fff;overflow:auto;font-family:inherit;-webkit-user-select:none;user-select:none}',
+'html:has(#bd),html:has(#bd) body{overflow:hidden!important;overscroll-behavior:none}#bd,#bd *,#bdo,#bdo *{overscroll-behavior:none}',
+'#bd{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#3a1c7a,#150a33 70%);color:#fff;overflow:auto;overflow-x:hidden;font-family:inherit;-webkit-user-select:none;user-select:none}',
 ':is(#bd,#bdo) .top{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px))}',
 ':is(#bd,#bdo) .x{width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:#22184a;color:#fff;font-size:18px;font-weight:900}',
 '#bd h1{font-size:20px;margin:0;flex:1;text-shadow:0 0 10px #ff5fa8}',

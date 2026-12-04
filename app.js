@@ -880,3 +880,36 @@ window.YT={get Q(){return Q},get route(){return route},masc:(m)=>masc(m),P:()=>P
 splash();
 setTimeout(()=>loadIdx(),1200);
 })();
+
+/* 画面が バネのように はねる（iPhone の 引っぱり）のを 止める（v5.16）
+   指を動かしたとき、その方向に まだ スクロールできる 場所が なければ 動きを 止める。
+   手札・ログ・デッキ一覧など 中で スクロールする 所は ふつうに 動く。 */
+(function(){
+'use strict';
+var sx=0,sy=0;
+function canScroll(el,dx,dy){
+  var cs=getComputedStyle(el);
+  if(Math.abs(dx)>Math.abs(dy)){
+    if(!/(auto|scroll)/.test(cs.overflowX)||el.scrollWidth<=el.clientWidth+1)return false;
+    return dx>0?el.scrollLeft>0:el.scrollLeft+el.clientWidth<el.scrollWidth-1;
+  }
+  if(!/(auto|scroll)/.test(cs.overflowY)||el.scrollHeight<=el.clientHeight+1)return false;
+  return dy>0?el.scrollTop>0:el.scrollTop+el.clientHeight<el.scrollHeight-1;
+}
+document.addEventListener('touchstart',function(e){if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
+document.addEventListener('touchmove',function(e){
+  if(!e.cancelable||e.touches.length!==1)return;
+  var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(!dx&&!dy)return;
+  var el=e.target;
+  if(el&&el.closest&&el.closest('input,textarea,select,[contenteditable="true"]'))return;
+  var board=document.getElementById('bd')||document.getElementById('bdo');
+  for(;el&&el.nodeType===1;el=el.parentElement){
+    if(el===document.body||el===document.documentElement)break;
+    if(canScroll(el,dx,dy))return;
+  }
+  if(!board){var se=document.scrollingElement||document.documentElement;
+    if(Math.abs(dx)<=Math.abs(dy)&&(dy>0?se.scrollTop>0:se.scrollTop+innerHeight<se.scrollHeight-1))return;}
+  e.preventDefault();
+},{passive:false});
+})();
