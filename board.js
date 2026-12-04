@@ -504,7 +504,7 @@ var CSS = [
 '#bdo .bx{background:linear-gradient(160deg,#2a1260,#120634);border:3px solid #ffd23f;border-radius:20px;padding:14px;max-width:420px;width:100%;color:#fff;box-shadow:0 0 30px rgba(255,210,63,.5)}',
 // 小さいスマホでも「使う」「OK」などのボタンが 画面の外に出ないように、いちばん下のボタンの列は 画面の下に くっつける
 '#bdo .bx>.row:last-child{position:sticky;bottom:-14px;z-index:5;margin:10px -14px -14px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(18,6,52,.6),#120634 35%);border-radius:0 0 17px 17px}',
-'@media (max-height:700px){#bdo .ycbig .yc{--w:min(170px,26vh)!important}}',
+'@media (max-height:700px) and (orientation:portrait){#bdo .ycbig .yc{--w:min(170px,26vh)!important}}',
 '#bdo h2{margin:0 0 6px;font-size:21px}#bdo .tx{white-space:pre-line;font-size:16px;line-height:2;background:rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;margin:8px 0}',
 '#bdo .big{width:110px;height:110px;display:block;margin:4px auto}#bdo .big svg,#bdo .big img{width:100%;height:100%;object-fit:contain}',
 '#bdo .st{display:flex;gap:8px;justify-content:center;font-weight:900;font-size:17px;flex-wrap:wrap}',
@@ -517,7 +517,51 @@ var CSS = [
 '#bdo .vs .big{width:80px;height:80px}#bdo .hpbar{height:10px;border-radius:9px;background:#333;overflow:hidden}#bdo .hpbar i{display:block;height:100%;background:linear-gradient(90deg,#1fc46b,#ffd23f);transition:width .4s}',
 '#bdo .dmg{font-size:26px;font-weight:900;color:#ff4757;text-shadow:0 0 8px #fff;animation:bdp .5s}',
 '#bdo .qz{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}',
-'#bdo .qz .b{font-size:18px}'
+'#bdo .qz .b{font-size:18px}',
+// ---- カードの くわしい表示（cardHTML）：縦画面は 上に絵・下に説明、横画面は 左に絵・右に全文 ----
+'#bdo .cdet h2{margin:0;font-size:21px;line-height:1.3}#bdo .cdm{font-size:14px;font-weight:900;opacity:.9}#bdo .cdm .cra{color:#ffd23f}',
+'#bdo .cdet .cdh{text-align:center}#bdo .cdst{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 0;font-weight:900;font-size:15px}',
+'#bdo .cdst span,#bdo .dkd .cdst span,#bd .dkd .cdst span{padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap}#bdo .cdst b,#bd .dkd .cdst b{font-size:1.2em}',
+'#bdo .cdst .ce,#bd .dkd .cdst .ce{color:#fff;box-shadow:0 0 0 1.5px #fff}#bdo .cdst .cs,#bd .dkd .cdst .cs{background:linear-gradient(180deg,#ff6a3d,#c41f1f)}#bdo .cdst .ch,#bd .dkd .cdst .ch{background:linear-gradient(180deg,#3fd18a,#127a4a)}#bdo .cdst s{opacity:.6;margin-left:4px;font-size:.85em}',
+'#bdo .cdland{background:rgba(47,139,255,.18);border:2px solid rgba(127,231,255,.6);border-radius:12px;padding:6px 10px;margin:0 0 8px;font-size:15px;line-height:1.6;font-weight:700}#bdo .cdland b{font-size:1.1em}#bdo .cdland .sm{font-size:12px;opacity:.8}',
+// ---- 縦持ちのときの案内（ボードは 横持ちで 遊ぶ） ----
+'#bd .rot{display:none;margin:0 10px 6px;padding:6px 10px;border-radius:12px;background:linear-gradient(90deg,#7b2cff,#2f8bff);font-weight:900;font-size:14px;text-align:center;cursor:pointer}#bd .rot b{margin-left:8px;opacity:.8}',
+'@media (orientation:portrait){#bd .rot{display:block}}',
+'#bd .dkd{display:none}',
+// ---- 横画面（スマホを横にしたとき） ----
+'@media (orientation:landscape){',
+// ボード：左に盤面（画面の高さいっぱい）、右に 上の帯・やること・手札
+' #bd:not(.dk){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}',
+' #bd:not(.dk) .brd{grid-row:1/3;grid-column:1;align-self:center;width:calc(100vh - 10px);width:calc(100dvh - 10px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-width:62vw;margin:5px 4px}',
+' #bd:not(.dk) .top{grid-column:2;grid-row:1;padding:6px 8px 2px;padding-top:calc(6px + env(safe-area-inset-top,0px))}#bd:not(.dk) h1{font-size:17px}#bd:not(.dk) .top .x{width:36px;height:36px;font-size:16px}',
+' #bd:not(.dk) .dock{grid-column:2;grid-row:2;position:static;display:flex;flex-direction:column;min-height:0;background:rgba(0,0,0,.18);border:0;border-left:2px solid rgba(255,210,63,.35);border-radius:14px 0 0 0;box-shadow:none}',
+' #bd:not(.dk) .dock .act{flex:1 1 auto;min-height:0;overflow:auto;max-width:none;padding:6px 8px}',
+' #bd:not(.dk) .dock .act p{font-size:15px}',
+' #bd:not(.dk) .hand{flex:none;max-width:none;margin:0;padding:4px 8px calc(6px + env(safe-area-inset-bottom,0px))}',
+' #bd:not(.dk) .sq{font-size:9px;border-radius:7px}#bd:not(.dk) .pl{font-size:11px;line-height:1.3}#bd:not(.dk) .blg{font-size:12px}',
+// くわしい表示などの まど：横に広く、画面の高さに おさめる
+' #bdo{padding:6px max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px))}',
+' #bdo .bx{max-width:min(640px,94vw);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow:auto;-webkit-overflow-scrolling:touch}',
+' #bdo .bx.wide{max-width:min(860px,96vw)}',
+' #bdo .cdet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}',
+' #bdo .cdet .cdL{position:sticky;top:0}#bdo .cdet .ycbig{margin:0}',
+' #bdo .cdet .ycbig .yc{--w:min(210px,calc((100vh - 90px) * .71))!important;--w:min(210px,calc((100dvh - 90px) * .71))!important}',
+' #bdo .cdet .cdh{text-align:left;border-bottom:2px solid rgba(255,210,63,.5);padding-bottom:6px}#bdo .cdet h2{font-size:24px}#bdo .cdet .cdst{justify-content:flex-start}',
+' #bdo .cdet .tx{font-size:17px;line-height:1.9;margin:8px 0 4px}#bdo .cdet .note{text-align:left}',
+' #bdo .vs .big{width:64px;height:64px}',
+// デッキ編成：左に カードの一覧、右に デッキ・説明・枚数と ほぞん
+' #bd.dk{--sw:min(330px,40vw);padding-right:calc(var(--sw) + env(safe-area-inset-right,0px));padding-left:env(safe-area-inset-left,0px)}',
+' #bd.dk .dkside{position:fixed;top:0;right:0;bottom:0;width:var(--sw);z-index:6;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,#24104f,#150a33);border-left:2px solid rgba(255,210,63,.5);padding:calc(6px + env(safe-area-inset-top,0px)) calc(6px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) 6px;box-shadow:-6px 0 16px rgba(0,0,0,.4)}',
+' #bd.dk .dkside .dchips{margin:0;flex-wrap:wrap;overflow:visible;padding:2px}#bd.dk .dkside .dchips button{font-size:13px;padding:4px 8px}',
+' #bd.dk .dkside .dkh{padding:2px;max-width:none;margin:0}',
+' #bd.dk .dkd{display:block;flex:1 0 auto;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:6px 8px}',
+' #bd.dk .dkdh{display:flex;gap:8px;align-items:flex-start}#bd.dk .dkdh>div:last-child{flex:1;min-width:0}#bd.dk .dkdn{font-size:17px;line-height:1.3}#bd.dk .dkd .cdm{font-size:12px;font-weight:900;margin-top:2px}#bd.dk .dkd .cdm .cra{color:#ffd23f}',
+' #bd.dk .dkd .cdst{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-weight:900;font-size:13px}#bd.dk .dkd .cdst span{padding:1px 7px}',
+' #bd.dk .dkd .tx{white-space:pre-line;font-size:15px;line-height:1.8;background:rgba(0,0,0,.2);border-radius:10px;padding:4px 8px;margin:6px 0 0}',
+' #bd.dk .dkside .dbar{position:static;background:none;padding:4px 0 0;flex:none}',
+' #bd.dk .tabs,#bd.dk .dgrid{max-width:none}#bd.dk .dgrid{padding-bottom:24px}',
+'}',
+'@media (orientation:landscape) and (min-height:600px){#bd:not(.dk) .sq{font-size:10px}#bd:not(.dk) .pl{font-size:13px}#bd:not(.dk) .blg{font-size:14px}}'
 ].join('\n');
 var stEl = document.createElement('style'); stEl.textContent = CSS; document.head.appendChild(stEl);
 
@@ -588,16 +632,24 @@ function act(html) { var a = $('#bda'); if (a) a.innerHTML = html; }
 
 /* モーダル（Promise で答えを待つ） */
 function modal(html) {
-  var o = document.createElement('div'); o.id = 'bdo'; o.innerHTML = '<div class="bx">' + html + '</div>'; document.body.appendChild(o); return o;
+  var o = document.createElement('div'); o.id = 'bdo'; o.innerHTML = '<div class="bx' + (html.indexOf('class="cdet"') >= 0 ? ' wide' : '') + '">' + html + '</div>'; document.body.appendChild(o); return o;
 }
 // いちばん上のモーダルを閉じる（説明を開いたまま 戦闘などが上に出ても、押したほうが 閉じる）
 function closeM(el) { if (el && el.nodeType === 1) { el.remove(); return; } var a = document.querySelectorAll('#bdo'); if (a.length) a[a.length - 1].remove(); }
 function nmR(d) { return d.yomi && d.yomi !== d.name ? '<ruby>' + esc(d.name) + '<rt>' + esc(d.yomi) + '</rt></ruby>' : esc(d.name); }
-function cardHTML(d, p) {
-  p = p || (G && G.pl[0]) || { sorc: { fx: {} } };
-  var st = d.t === 'c' ? '<div class="st"><span style="color:' + EL[d.el] + '">' + kt(d.el) + kt('属性') + '</span><span>' + kt('攻撃力') + ' ' + d.st + '</span><span>' + kt('体力') + ' ' + d.hp + '</span></div>' : '';
-  return '<h2>' + nmR(d) + ' <span style="font-size:14px">' + kt(TY[d.t]) + '・' + (RLB[d.rare] || d.rare) + (d.u ? '・ユニーク' : '') + '</span></h2>' + '<div class="ycbig">' + ycard(d, { w: 170, cost: costOf(p, d), fx: 1 }) + '</div>' + st +
-    (d.t !== 'o' ? '<div class="st">' + kt('費用') + ' ' + costOf(p, d) + 'ゴールド</div>' : '') + '<div class="tx">' + kt(fxText(d)) + '</div><p class="note">漢字の ことばを タップすると、いみが でます</p>';
+// カードの くわしい表示。横画面では「左に絵・右に 名前／種類／レア度／費用／ステータス／効果の全文」の2列（説明文が 切れないように）
+// o.land: 右の いちばん上に出す 土地の情報（盤面のクリーチャーを見るとき）、o.hp: いまの体力
+function cardHTML(d, p, o) {
+  p = p || (G && G.pl[0]) || { sorc: { fx: {} } }; o = o || {};
+  var co = costOf(p, d), rows = [];
+  if (d.t === 'c') {
+    rows.push('<span class="ce" style="background:' + EL[d.el] + '">' + kt(d.el) + kt('属性') + '</span>');
+    rows.push('<span class="cs">⚔ ' + kt('攻撃力') + ' <b>' + d.st + '</b></span><span class="ch">❤ ' + kt('体力') + ' <b>' + (o.hp != null ? o.hp + '</b>/' + d.hp : d.hp + '</b>') + '</span>');
+  }
+  if (d.t !== 'o') rows.push('<span class="cg">🪙 ' + kt('費用') + ' <b>' + co + '</b>' + (co !== d.cost ? '<s>' + d.cost + '</s>' : '') + 'ゴールド</span>');
+  return '<div class="cdet"><div class="cdL"><div class="ycbig">' + ycard(d, { w: 170, cost: co, fx: 1 }) + '</div></div>' +
+    '<div class="cdR">' + (o.land || '') + '<div class="cdh"><h2>' + nmR(d) + '</h2><div class="cdm">' + kt(TY[d.t]) + '・<b class="cra">' + (RLB[d.rare] || d.rare) + '</b>' + (d.u ? '・ユニーク' : '') + '</div></div>' +
+    (rows.length ? '<div class="cdst">' + rows.join('') + '</div>' : '') + '<div class="tx">' + kt(fxText(d)) + '</div><p class="note">漢字の ことばを タップすると、いみが でます</p></div></div>';
 }
 // 「使う」が出ないときの理由（だれの番か・いまのフェーズ・ゴールドや対象）
 function notNow(d) {
@@ -617,12 +669,16 @@ function sqInfo(i) {
   if (s.k === 'castle') t = '城：周回のスタートとゴール。関所AとBを両方通ってから城を通過すると、周回ボーナスを獲得。目標資産に達して城に到着すると勝利。';
   else if (s.k === 'gate') t = '関所' + s.g + '：通過すると印がつく。';
   else if (s.k === 'event') t = 'イベント：止まると、なにかが起きる。';
-  else {
-    t = l.el + '属性の土地。' + (l.owner < 0 ? '空き地。クリーチャーを召喚できる。' : G.pl[l.owner].name + 'の土地。レベル' + l.lv + '・価値' + LVV[l.lv] + '。通行料' + tollOf(i).v + 'ゴールド（' + tollOf(i).f + '）。');
-    if (l.cr) t += '\n' + DEF[l.cr].name + '：攻撃力' + DEF[l.cr].st + '・体力' + l.hpNow + '/' + DEF[l.cr].hp + '。';
+  else if (l.cr) { // クリーチャーのいる土地：土地の情報と クリーチャーの くわしい表示を 1つの画面で（横画面では 左に絵・右に全文）
+    var tl = tollOf(i), own = l.owner >= 0 ? G.pl[l.owner] : null;
+    var lb = '<div class="cdland"><div>' + kt('所有者') + '：<b style="color:' + (own ? own.col : '#fff') + '">' + (own ? esc(own.name) : 'なし') + '</b></div><div>' + kt(l.el) + kt('属性') + 'の' + kt('土地') + '・レベル <b>' + l.lv + '</b></div><div>' + kt('価値') + ' <b>' + LVV[l.lv] + '</b>G・' + kt('通行料') + ' <b>' + tl.v + '</b>G</div>' + (tl.f ? '<div class="sm">（' + kt(String(tl.f)) + '）</div>' : '') + '</div>';
+    var o = modal(cardHTML(DEF[l.cr], null, { land: lb, hp: l.hpNow }) + '<div class="row"><button class="b k" id="bdcl">とじる</button></div>');
+    $('#bdcl', o).onclick = closeM; o.onclick = function (e) { if (e.target === o) closeM(o); };
+    return;
   }
-  var o = modal('<div class="tx">' + kt(t) + '</div><div class="row">' + (l && l.cr ? '<button class="b p" id="bdci">クリーチャーを見る</button>' : '') + '<button class="b k" id="bdcl">とじる</button></div>');
-  $('#bdcl', o).onclick = closeM; if (l && l.cr) $('#bdci', o).onclick = function () { closeM(); cardInfo(l.cr, -1); };
+  else t = l.el + '属性の土地。' + (l.owner < 0 ? '空き地。クリーチャーを召喚できる。' : G.pl[l.owner].name + 'の土地。レベル' + l.lv + '・価値' + LVV[l.lv] + '。通行料' + tollOf(i).v + 'ゴールド（' + tollOf(i).f + '）。');
+  var o2 = modal('<div class="tx">' + kt(t) + '</div><div class="row"><button class="b k" id="bdcl">とじる</button></div>');
+  $('#bdcl', o2).onclick = closeM;
 }
 
 /* 人の選択を待つしくみ */
@@ -1515,7 +1571,9 @@ function endGame(w, why) {
   $('#bdcl', m).onclick = function () { closeM(); closeBoard(); };
   $('#bdag', m).onclick = function () { var so = G.pl[0].sorc.id; if (!payFee()) return; closeM(); start(so); };
 }
-function closeBoard() { GEN++; var r = $('#bd'); if (r) r.remove(); document.querySelectorAll('#bdo').forEach(function (x) { x.remove(); }); G = null; try { YT.go('game'); } catch (e) {} }
+// ボードは 横持ちで 遊ぶ。Android の ホーム画面アプリなら 横に固定する（iPhone は できないので 案内だけ出す）
+function landLock(on) { try { var so = screen.orientation; if (!so) return; if (on) { var r = so.lock && so.lock('landscape'); if (r && r.catch) r.catch(function () {}); } else if (so.unlock) so.unlock(); } catch (e) {} }
+function closeBoard() { landLock(false); GEN++; var r = $('#bd'); if (r) r.remove(); document.querySelectorAll('#bdo').forEach(function (x) { x.remove(); }); G = null; try { YT.go('game'); } catch (e) {} }
 
 /* ---------- 入口（ルール説明・ソーサラー選び） ---------- */
 var RULE = [
@@ -1583,8 +1641,10 @@ function start(sorc) {
   GEN++; PICK = null; HSEL = null;
   newGame(sorc);
   var root = document.createElement('div'); root.id = 'bd';
-  root.innerHTML = '<div class="top"><button class="x" id="bdx">✕</button><h1>🏯 ヤトラ・ボード</h1><button class="b k" id="bdhelp" style="padding:5px 10px;font-size:13px">ルール</button></div><div class="brd" id="bdb"></div><div class="dock" id="bddock"><div class="act" id="bda"></div><div class="hand" id="bdh"></div></div>';
+  root.innerHTML = '<div class="top"><button class="x" id="bdx">✕</button><h1>🏯 ヤトラ・ボード</h1><button class="b k" id="bdhelp" style="padding:5px 10px;font-size:13px">ルール</button></div><div class="rot" id="bdrot">📱↻ ' + kt('スマホを 横にすると、画面が 大きく 使えるよ') + '<b>✕</b></div><div class="brd" id="bdb"></div><div class="dock" id="bddock"><div class="act" id="bda"></div><div class="hand" id="bdh"></div></div>';
   document.body.appendChild(root);
+  landLock(true);
+  $('#bdrot').onclick = function () { this.remove(); };
   $('#bdx').onclick = function () { var m = modal('<div class="tx">ゲームを やめる？（進みは のこらない）</div><div class="row"><button class="b" id="bdy">やめる</button><button class="b k" id="bdn">つづける</button></div>'); $('#bdy', m).onclick = function () { G && (G.over = true); closeBoard(); }; $('#bdn', m).onclick = closeM; };
   $('#bdhelp').onclick = function () { var m = modal('<div class="tx" style="font-size:14px;line-height:2">' + RULE.map(kt).join('\n') + '</div><div class="row"><button class="b k" id="bdcl">とじる</button></div>'); $('#bdcl', m).onclick = closeM; };
   log('ゲーム開始！ 目標資産 ' + GOAL + 'ゴールド。');
@@ -1655,8 +1715,16 @@ function deckEdit(back) {
   function famMax(id) { var b = baseId(id); return DEF[b].masc || b === 'tama' ? mx(id) : CAP3; }
   function total() { var n = 0; Object.keys(cnt).forEach(function (k) { n += cnt[k]; }); return n; }
   function byT(t) { var n = 0; Object.keys(cnt).forEach(function (k) { if (DEF[k].t === t) n += cnt[k]; }); return n; }
-  var root = document.createElement('div'); root.id = 'bd'; root.className = 'dk'; document.body.appendChild(root);
-  function close() { if (IO) IO.disconnect(); root.remove(); if (back) back(); }
+  var root = document.createElement('div'); root.id = 'bd'; root.className = 'dk'; document.body.appendChild(root); landLock(true);
+  function close() { if (IO) IO.disconnect(); root.remove(); landLock(false); if (back) back(); }
+  // 横画面の 右の欄に出す、えらんだカードの くわしい説明（説明文は 全文）
+  var selId = null;
+  function selHTML() {
+    if (!selId || !DEF[selId]) return '<p class="note" style="margin:8px 0">' + kt('カードを タップすると、ここに 説明が 出る。') + '</p>';
+    var d = DEF[selId], n = cnt[selId] || 0, st = d.t === 'c' ? '<div class="cdst"><span class="ce" style="background:' + EL[d.el] + '">' + kt(d.el) + '</span><span class="cs">⚔ <b>' + d.st + '</b></span><span class="ch">❤ <b>' + d.hp + '</b></span></div>' : '';
+    return '<div class="dkdh">' + ycard(d, { w: 74 }) + '<div><b class="dkdn">' + nmR(d) + '</b><div class="cdm">' + kt(TY[d.t]) + '・<b class="cra">' + (RLB[d.rare] || d.rare) + '</b>' + (d.u ? '・ユニーク' : '') + '</div><div class="cdm">🪙 ' + kt('費用') + ' <b>' + d.cost + '</b>　' + kt('デッキに') + ' <b>' + n + '</b>/' + mx(selId) + '枚</div>' + st + '</div></div><div class="tx">' + kt(fxText(d)) + '</div>';
+  }
+  function drawSel() { var e = $('.dkd', root); if (e) e.innerHTML = selHTML(); }
   function barHTML() {
     var n = total(), ok = n >= DMIN && n <= DMAX, c = byT('c');
     var over = n > DMAX ? '<br><span class="bad">' + kt('あと ' + (n - DMAX) + '枚 はずす') + '</span>' : n < DMIN ? '<br><span class="bad">' + kt('あと ' + (DMIN - n) + '枚 入れる') + '</span>' : '';
@@ -1681,24 +1749,25 @@ function deckEdit(back) {
     var st = root.scrollTop; // iPhone で 書きかえのあと 一番上に もどされないように
     btn.innerHTML = cellHTML(id); btn.dataset.r = '1';
     var o = isU(id) ? baseId(id) : id + UQ, ob = root.querySelector('.dgrid>button[data-id="' + o + '"][data-r]'); if (ob) ob.innerHTML = cellHTML(o);
-    $('.dbar', root).innerHTML = barHTML(); bindBar(); padGrid();
+    $('.dbar', root).innerHTML = barHTML(); bindBar(); padGrid(); drawSel();
     if (root.scrollTop !== st) root.scrollTop = st;
     requestAnimationFrame(function () { if (Math.abs(root.scrollTop - st) > 2) root.scrollTop = st; });
   }
   // 下のバーの高さぶん 空ける（いちばん下の段が バーに かくれないように）
-  function padGrid() { var g = $('.dgrid', root), b = $('.dbar', root); if (g && b) g.style.paddingBottom = (b.offsetHeight + 24) + 'px'; }
+  function padGrid() { var g = $('.dgrid', root), b = $('.dbar', root); if (g && b) g.style.paddingBottom = (getComputedStyle(b).position === 'fixed' ? b.offsetHeight + 24 : 24) + 'px'; }
   function draw() {
     var tabs = [['all', 'ぜんぶ'], ['in', 'デッキの中'], ['c', TY.c], ['e', TY.e], ['s', TY.s], ['l', TY.l], ['t', TY.t]];
     var list = ids.filter(function (id) { return tab === 'all' || (tab === 'in' ? cnt[id] : DEF[id].t === tab); });
+    // 横画面では .dkside が 右の欄になる（デッキ・名前・えらんだカードの説明・枚数と ほぞん）。縦画面では 今までどおり 上と 下
     root.innerHTML = '<div class="top"><button class="x" id="dkx">✕</button><h1>🃏 デッキ編成</h1></div>' +
-      deckChips(P, coll, ed, 'dksel') +
+      '<div class="dkside">' + deckChips(P, coll, ed, 'dksel') +
       '<div class="dkh"><input id="dknm" maxlength="12" value="' + esc(ds[ed].name) + '" aria-label="デッキの名前">' +
       '<span class="dkuse">⭐ 使用中</span><button class="b k" id="dksh">💠 ' + (P.shards || 0) + '</button></div>' +
+      '<div class="dkd">' + selHTML() + '</div><div class="dbar">' + barHTML() + '</div></div>' +
       '<div class="tabs">' + tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + kt(t[1]) + '</button>'; }).join('') + '</div>' +
       '<div class="tabs srt"><b>' + kt('並べ替え') + '</b>' + SORTS.map(function (s) { return '<button data-s="' + s[0] + '" class="' + (srt === s[0] ? 'on' : '') + '">' + kt(s[1]) + (srt === s[0] ? (rev ? ' ▲' : ' ▼') : '') + '</button>'; }).join('') + '</div>' +
       '<p class="dsum" style="margin:4px 10px">' + kt('カードを タップすると 1枚 入る。［－］で 1枚 ぬく。同じカードは 3枚まで（ユニークも 同じカードとして 数える）。ⓘ で 効果を 見る。') + '</p>' +
-      '<div class="dgrid">' + list.map(function (id, k) { return k < EAGER ? '<button data-id="' + id + '" data-r="1">' + cellHTML(id) + '</button>' : '<button data-id="' + id + '"><div class="ph" style="height:' + PH + 'px"></div></button>'; }).join('') + '</div>' +
-      '<div class="dbar">' + barHTML() + '</div>';
+      '<div class="dgrid">' + list.map(function (id, k) { return k < EAGER ? '<button data-id="' + id + '" data-r="1">' + cellHTML(id) + '</button>' : '<button data-id="' + id + '"><div class="ph" style="height:' + PH + 'px"></div></button>'; }).join('') + '</div>';
     var y = window.scrollY;
     $('#dkx', root).onclick = close;
     // デッキの切りかえ（いまの中身は そのデッキに のこす）・名前・使うデッキ
@@ -1711,12 +1780,12 @@ function deckEdit(back) {
     root.querySelectorAll('.tabs button[data-s]').forEach(function (b) { b.onclick = function () { if (srt === b.dataset.s) rev = !rev; else { srt = b.dataset.s; rev = false; } P.bsort = srt; P.bsortRev = rev; YT.save(); sfx('tap'); sortIds(); draw(); root.scrollTop = 0; }; });
     root.querySelectorAll('.dgrid>button').forEach(function (b) {
       b.onclick = function (e) {
-        var id = b.dataset.id;
-        if (e.target.closest('.inf')) { var m = modal(cardHTML(DEF[id]) + craftHTML(id) + '<div class="row"><button class="b k" id="bdcl">とじる</button></div>'); $('#bdcl', m).onclick = closeM; bindCraft(m, id, function () { var st = root.scrollTop; coll = P.coll || {}; ids = Object.keys(DEF).filter(function (q) { return DEF[q].t !== 'o' && (coll[q] || DEF[q].masc || q === 'tama'); }); sortIds(); draw(); root.scrollTop = st; }); return; }
+        var id = b.dataset.id; selId = id;
+        if (e.target.closest('.inf')) { drawSel(); var m = modal(cardHTML(DEF[id]) + craftHTML(id) + '<div class="row"><button class="b k" id="bdcl">とじる</button></div>'); $('#bdcl', m).onclick = closeM; bindCraft(m, id, function () { var st = root.scrollTop; coll = P.coll || {}; ids = Object.keys(DEF).filter(function (q) { return DEF[q].t !== 'o' && (coll[q] || DEF[q].masc || q === 'tama'); }); sortIds(); draw(); root.scrollTop = st; }); return; }
         var v = cnt[id] || 0, msg = '';
         if (e.target.closest('.mn')) { if (!v) return; v--; }
         else if (v >= mx(id) || fam(id) >= famMax(id)) {
-          b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); sfx('ng');
+          b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); sfx('ng'); drawSel();
           toast(fam(id) >= famMax(id) && v < mx(id) ? '同じカードは ユニークと あわせて ' + famMax(id) + '枚まで。' : mx(id) < famMax(id) ? '「' + DEF[id].name + '」は ' + mx(id) + '枚しか 持っていない。' : '同じカードは ' + famMax(id) + '枚まで。［－］で ぬける。');
           return;
         } else v++;
