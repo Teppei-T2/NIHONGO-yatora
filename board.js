@@ -560,7 +560,8 @@ var CSS = [
 ' #bd.dk .dkdh{display:flex;gap:8px;align-items:flex-start}#bd.dk .dkdh>div:last-child{flex:1;min-width:0}#bd.dk .dkdn{font-size:17px;line-height:1.3}#bd.dk .dkd .cdm{font-size:12px;font-weight:900;margin-top:2px}#bd.dk .dkd .cdm .cra{color:#ffd23f}',
 ' #bd.dk .dkd .cdst{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-weight:900;font-size:13px}#bd.dk .dkd .cdst span{padding:1px 7px}',
 ' #bd.dk .dkd .tx{white-space:pre-line;font-size:15px;line-height:1.8;background:rgba(0,0,0,.2);border-radius:10px;padding:4px 8px;margin:6px 0 0}',
-' #bd.dk .dkside .dbar{position:static;background:none;padding:4px 0 0;flex:none}',
+' #bd.dk .dkside .dbar{position:sticky;bottom:calc(-6px - env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(27,13,64,.85),#1a0c3e 30%);padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));margin-bottom:calc(-6px - env(safe-area-inset-bottom,0px));flex:none}',
+' #bd.dk .dkhelp{display:none}#bd.dk .dkside .dsum{font-size:13px}#bd.dk .dkside .dbar .b{font-size:14px;padding:7px 10px}',
 ' #bd.dk .tabs,#bd.dk .dgrid{max-width:none}#bd.dk .dgrid{padding-bottom:24px}',
 '}',
 '@media (orientation:landscape) and (min-height:600px){#bd:not(.dk) .sq{font-size:10px}#bd:not(.dk) .pl{font-size:13px}#bd:not(.dk) .blg{font-size:14px}}'
@@ -1771,7 +1772,7 @@ function deckEdit(back) {
       '<div class="dkd">' + selHTML() + '</div><div class="dbar">' + barHTML() + '</div></div>' +
       '<div class="tabs">' + tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + kt(t[1]) + '</button>'; }).join('') + '</div>' +
       '<div class="tabs srt"><b>' + kt('並べ替え') + '</b>' + SORTS.map(function (s) { return '<button data-s="' + s[0] + '" class="' + (srt === s[0] ? 'on' : '') + '">' + kt(s[1]) + (srt === s[0] ? (rev ? ' ▲' : ' ▼') : '') + '</button>'; }).join('') + '</div>' +
-      '<p class="dsum" style="margin:4px 10px">' + kt('カードを タップすると 1枚 入る。［－］で 1枚 ぬく。同じカードは 3枚まで（ユニークも 同じカードとして 数える）。ⓘ で 効果を 見る。') + '</p>' +
+      '<p class="dsum dkhelp" style="margin:4px 10px">' + kt('カードを タップすると 1枚 入る。［－］で 1枚 ぬく。同じカードは 3枚まで（ユニークも 同じカードとして 数える）。ⓘ で 効果を 見る。') + '</p>' +
       '<div class="dgrid">' + list.map(function (id, k) { return k < EAGER ? '<button data-id="' + id + '" data-r="1">' + cellHTML(id) + '</button>' : '<button data-id="' + id + '"><div class="ph" style="height:' + PH + 'px"></div></button>'; }).join('') + '</div>';
     var y = window.scrollY;
     $('#dkx', root).onclick = close;
