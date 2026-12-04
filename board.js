@@ -252,7 +252,7 @@ var SQ = [];
 })();
 function rc(i) { if (i <= 6) return [0, i]; if (i <= 12) return [i - 6, 6]; if (i <= 18) return [6, 18 - i]; return [24 - i, 0]; }
 var LVV = [0, 100, 200, 400, 700, 1000];
-var GOAL = 2000, START = 500, MAXR = 25;
+var GOAL = 2000, START = 500; // ラウンドの上限は なし（v5.18・オーナー：ゴールは 資金の達成だけ）
 
 var G = null; // ゲームの状態
 function newGame(meSorc) {
@@ -606,7 +606,7 @@ function render() {
   var b = '';
   for (var i = 0; i < 24; i++) b += sqHTML(i);
   b += '<div class="mid"><div class="pls">' + plH(me, 0) + plH(np, 1) + '</div><div class="dice" id="bddice">🎲</div><div class="blg" id="bdlg">' +
-    G.log.slice(-30).map(function (x) { return '<div>' + kt(x) + '</div>'; }).join('') + '</div><div style="font-size:11px;text-align:center">' + kt('目標') + kt('資産') + ' ' + GOAL + 'G・' + G.round + '/' + MAXR + 'ラウンド' + (G.wx && G.round < G.wx.r ? '・' + WXN[G.wx.k] + '（ラウンド' + G.wx.r + 'まで）' : '') + '</div></div>';
+    G.log.slice(-30).map(function (x) { return '<div>' + kt(x) + '</div>'; }).join('') + '</div><div style="font-size:11px;text-align:center">' + kt('目標') + kt('資産') + ' ' + GOAL + 'G・ラウンド' + G.round + (G.wx && G.round < G.wx.r ? '・' + WXN[G.wx.k] + '（ラウンド' + G.wx.r + 'まで）' : '') + '</div></div>';
   G.pl.forEach(function (p, k) { b += '<div class="tok" id="tok' + k + '" style="color:' + p.col + '">' + (p.me && window.YT ? YT.masc('n') : pic(p.sorc)) + '<span class="ring"></span></div>'; });
   $('#bdb').innerHTML = b; placeTok();
   var lg = $('#bdlg'); if (lg) lg.scrollTop = 1e6;
@@ -820,15 +820,8 @@ function tickCurse(pi) {
 function next() {
   if (G.over) return;
   G.cur = (G.cur + 1) % G.pl.length;
-  if (G.cur === 0) { G.round++; if (G.round > MAXR) return endGame(-1, 'round'); roundWarn(); }
+  if (G.cur === 0) G.round++;
   turn();
-}
-// のこりラウンドの予告（突然終わったように感じないように）
-function roundWarn() {
-  var left = MAXR - G.round + 1; if (left > 3) return;
-  log('⚠ のこり ' + left + 'ラウンド！ ' + (left === 1 ? 'このラウンドで 終わり。' : '') + '終わったら 資産の多いほうの勝利。');
-  var b = document.createElement('div'); b.className = 'bdwarn'; b.innerHTML = (left === 1 ? 'ラスト ラウンド！' : 'のこり ' + left + ' ラウンド！') + '<small>' + kt('資産') + '：' + G.pl[0].name + ' ' + assets(0) + 'G ／ ' + G.pl[1].name + ' ' + assets(1) + 'G</small>';
-  document.body.appendChild(b); sfx('tap'); setTimeout(function () { b.remove(); }, 2600);
 }
 async function passCastle(pi) {
   var p = G.pl[pi];
@@ -1394,9 +1387,14 @@ async function battle(pi, i, k) {
   var BX = bonusX(p, o, l, aD);
   var R = simBattle(aD, aEq, dD, dEq, l.lv, l.el, l.hpNow, BX);
   if ((l.sb || l.hb) && R.A.fly) log('飛行で 土地の守りを受けない。'); else if (l.sb || l.hb) log('土地の守り：' + (l.sb ? '攻撃力+' + l.sb + ' ' : '') + (l.hb ? '体力+' + l.hb : ''));
+  var hp0 = l.hpNow;
+  // ダメージは そのまま 本体の体力から へる（土地ボーナス・装備などの 体力は その戦闘で 倒れにくくなるだけ）〔v5.18〕
+  R.aAfter = R.ah > 0 ? Math.max(1, Math.min(aD.hp, aD.hp - (R.A.hp - R.ah) + (aF0(R).regen ? 30 : 0))) : 0;
+  R.dAfter = R.dh > 0 ? Math.max(1, Math.min(dD.hp, hp0 - (R.D.hp - R.dh) + (dF0(R).regen ? 30 : 0))) : 0;
+  if (!R.dAfter && R.aAfter && R.dAb && dD.ab.indexOf('道連れ') >= 0) R.aAfter = 0; else if (!R.aAfter && R.dAfter && R.aAb && aD.ab.indexOf('道連れ') >= 0) R.dAfter = 0;
   await showBattle(p, o, aD, dD, R, aid, l.cr);
   R.steps.forEach(function (st) { var w = st[0] === 'a' ? aD.name : dD.name, t = st[0] === 'a' ? dD.name : aD.name; if (st[3] === 'shield') log('守護！ ' + t + 'は ' + w + 'の攻撃を 0にした。'); if (st[3] === 'poison') log('毒！ ' + t + 'に さらに 20ダメージ。'); if (st[3] === 'dt') log('接死！ ' + t + 'は ' + w + 'の攻撃で 倒れる。'); if (st[3] === 'pro') log(t + 'は ' + w + 'の 属性の ダメージを 受けない（よけ）。'); if (st[3] === 'ind') log('破壊不能！ ' + (st[0] === 'a' ? dD.name : aD.name) + 'は 体力1で 残った。'); if (st[4]) log('吸血！ ' + w + 'の体力が ' + st[4] + '回復。'); });
-  var aDead = R.ah <= 0, dDead = R.dh <= 0, hp0 = l.hpNow;
+  var aDead = R.ah <= 0, dDead = R.dh <= 0;
   if (dDead && !aDead && DEF[l.cr].ab.indexOf('道連れ') >= 0 && R.dAb) { aDead = true; log('道連れ！ ' + aD.name + 'も 倒れた。'); }
   else if (aDead && !dDead && aD.ab.indexOf('道連れ') >= 0 && R.aAb) { dDead = true; log('道連れ！ ' + dD.name + 'も 倒れた。'); }
   var aF = (R.aEq && DEF[R.aEq].fx) || {}, dF = (R.dEq && DEF[R.dEq].fx) || {};
@@ -1408,14 +1406,13 @@ async function battle(pi, i, k) {
   if (dDead && !aDead && R.aAb && aD.ab.indexOf('突撃') >= 0 && R.dh < 0) { var tv = Math.min(-R.dh * 2, Math.max(0, o.gold)); if (tv > 0) { o.gold -= tv; p.gold += tv; log('突撃！ あまったダメージ ' + (-R.dh) + ' × 2 = ' + tv + 'ゴールドを 奪った。'); } }
   if (dDead && !aDead) {
     if (!DEF[l.cr].tok) o.disc.push(l.cr); if (l.trap) { o.disc.push(l.trap); l.trap = null; } // 相手の罠は 土地といっしょに 奪わない（相手の墓て札へ）
-    insPay(o, l); l.owner = pi; l.cr = aid; l.gst = 0; l.hpNow = Math.max(1, Math.min(aDef(aid).hp, R.ah + (aF.regen ? 30 : 0))); // 上乗せの体力から先に減る
-    log(p.name + 'の 勝利！ 土地を奪った。' + aD.name + 'の体力 ' + aD.hp + ' → ' + l.hpNow + (R.ah < R.A.hp && l.hpNow === aD.hp ? '（ダメージは 装備などが受けた）' : '') + '。'); sfx('win');
+    insPay(o, l); l.owner = pi; l.cr = aid; l.gst = 0; l.hpNow = R.aAfter; // 受けたダメージは のこる
+    log(p.name + 'の 勝利！ 土地を奪った。' + aD.name + 'の体力 ' + aD.hp + ' → ' + l.hpNow + (aF.regen ? '（装備の効果で 体力+30）' : '') + '。'); sfx('win');
   } else if (dDead && aDead) {
     p.disc.push(aid); clearLand(i);
     log('両方 倒れた。土地は空き地になった。');
   } else {
-    if (!dDead) l.hpNow = dF.regen ? Math.max(1, Math.min(DEF[l.cr].hp, R.dh + 30)) : Math.max(1, Math.min(hp0, R.dh)); // 上乗せの体力から先に減る
-    if (!dDead) { var took = Math.max(0, R.D.hp - R.dh), ab = Math.min(took, R.D.hp - hp0); log(dD.name + 'の体力 ' + hp0 + ' → ' + l.hpNow + (dF.regen ? '（装備の効果で 体力+30）' : ab > 0 ? '（ダメージ' + took + 'のうち ' + ab + 'は 土地ボーナスや装備が受けた）' : '') + '。'); }
+    if (!dDead) { l.hpNow = R.dAfter; log(dD.name + 'の体力 ' + hp0 + ' → ' + l.hpNow + (dF.regen ? '（装備の効果で 体力+30）' : '') + '。'); } // 受けたダメージは のこる
     if (aDead) { p.disc.push(aid); log(aD.name + 'は 倒れた。'); } else { p.disc.push(aid); log(aD.name + 'は 土地を 奪えず、墓地へ 行った（攻めて 負けたら 墓地へ）。'); }
     log(o.name + 'が 土地を守った。'); sfx('ng');
     await payToll(pi, i, true);
@@ -1423,6 +1420,7 @@ async function battle(pi, i, k) {
   render();
 }
 function aDef(id) { return DEF[id]; }
+function aF0(R) { return (R.aEq && DEF[R.aEq].fx) || {}; } function dF0(R) { return (R.dEq && DEF[R.dEq].fx) || {}; }
 async function showBattle(p, o, aD, dD, R, aid, did) {
   var hpA = R.A.mx, hpD = R.D.mx; // バーは 最大体力が100%（傷ついていれば 最初から へっている）
   var m = modal('<h2 style="text-align:center">⚔ ' + kt('戦闘') + '</h2><div class="vs"><div><div class="big">' + pic(aD) + '</div><b>' + esc(aD.name) + '</b><br>' + kt('攻撃力') + ' ' + R.A.st + '<br>' + kt('体力') + ' <span id="bha">' + R.A.hp + '</span>/' + hpA + '<div class="hpbar"><i id="bia" style="width:' + Math.round(R.A.hp / hpA * 100) + '%"></i></div></div><div style="font-size:26px;font-weight:900">VS</div>' +
@@ -1440,6 +1438,8 @@ async function showBattle(p, o, aD, dD, R, aid, did) {
     sfx(s[2] <= 0 ? 'win' : 'ng'); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
     await sleep(900);
   }
+  var aft = R.dAfter > 0 ? dD.name + 'の体力 ' + R.dAfter + '/' + dD.hp + '（土地を守った）' : R.aAfter > 0 ? aD.name + 'の体力 ' + R.aAfter + '/' + aD.hp + '（土地を奪った）' : '両方 倒れた';
+  $('#bdbl', m).insertAdjacentHTML('beforeend', '<b>' + kt('戦闘のあと：' + aft + (R.dAfter > 0 || R.aAfter > 0 ? '。受けた ダメージは のこる' : '')) + '</b><br>');
   var b = $('#bdcl', m); b.disabled = false; b.textContent = 'OK';
   if (!p.me && !o.me) { closeM(); return; }
   await new Promise(function (r) { b.onclick = function () { closeM(); r(); }; });
@@ -1574,7 +1574,7 @@ function npcEq(p, mine, other, l, atk, otherEq) {
 function endGame(w, why) {
   if (G.over) return; G.over = true; G.why = why;
   if (w < 0) { var a0 = assets(0), a1 = assets(1); w = a0 >= a1 ? 0 : 1; log('ラウンド終了。資産の多いほうの勝利。'); }
-  var WHY = { goal: G.pl[w].name + 'が 目標資産 ' + GOAL + 'ゴールドで 城に到着した。', round: MAXR + 'ラウンドが 終わった。資産の多いほうの勝利。', broke: G.pl[1 - w].name + 'の ゴールドと 土地が なくなった（破産）。', jackpot: G.pl[w].name + 'が 伝説の大当たり（5000分の1）を引いた！' }[why] || '';
+  var WHY = { goal: G.pl[w].name + 'が 目標資産 ' + GOAL + 'ゴールドで 城に到着した。', broke: G.pl[1 - w].name + 'の ゴールドと 土地が なくなった（破産）。', jackpot: G.pl[w].name + 'が 伝説の大当たり（5000分の1）を引いた！' }[why] || '';
   var me = G.pl[0], win = w === 0, rank = win ? 1 : 2, prize = prizeOf(rank, G.pl.length);
   try { var P = YT.P(); P.coins += prize.coins; P.tickets = (P.tickets || 0) + prize.tickets; P.boardW = (P.boardW || 0) + (win ? 1 : 0); P.boardN = (P.boardN || 0) + 1; YT.save(); } catch (e) {}
   sfx(win ? 'win' : 'ng');
@@ -1588,7 +1588,7 @@ function closeBoard() { landLock(false); GEN++; var r = $('#bd'); if (r) r.remov
 
 /* ---------- 入口（ルール説明・ソーサラー選び） ---------- */
 var RULE = [
-'【目標】資産（ゴールド＋土地の価値）が ' + GOAL + 'ゴールド以上で 城に止まるか 通過すると勝ち。' + MAXR + 'ラウンドで終わったら、資産の多いほうの勝ち。破産では 負けない。',
+'【目標】資産（ゴールド＋土地の価値）が ' + GOAL + 'ゴールド以上で 城に止まるか 通過すると勝ち。ラウンドの 上限は ない（目標に とどくまで つづく）。破産では 負けない。',
 '【はじめ】資金 ' + START + 'ゴールド・手札5枚・デッキ ' + DMAX + '枚。',
 '【1 ドロー】カードを1枚引く（自動）。',
 '【2 準備】呪文・土地・罠のカードを 何枚でも使える（ゴールドが足りるかぎり）。→ サイコロを振る。',
@@ -1597,7 +1597,7 @@ var RULE = [
 '【6 領地コマンド】召喚も侵略もしなかったら、自分の土地1つに1回：レベルアップ・属性変更（' + ELCOST + 'G）・隣の空き地へ移動・手札のクリーチャーと交換。',
 '【7 終わり】手札が6枚を超えたら 捨てる。ゴールドがマイナスなら 土地を価値の80%で売る。土地もなければ 城から100ゴールドで再出発。',
 '【通行料】価値 × 0.5 × 連鎖倍率（同じ属性の土地 2つ1.5倍・3つ1.8倍・4つ2倍・5つ以上2.2倍）。',
-'【戦闘】攻める側が先（守る側だけ先制なら守る側が先）。守る側は、属性が土地と同じなら 体力+（レベル × 10）。ダメージは のこる（周回でも回復しない。能力「再生」は 周回で全回復）。',
+'【戦闘】攻める側が先（守る側だけ先制なら守る側が先）。守る側は、属性が土地と同じなら 体力+（レベル × 10）。受けた ダメージは 本体の 体力から へり、次の 戦闘にも のこる（土地ボーナスや 装備の 体力は その戦闘で 倒れにくくなるだけ）。回復するのは 呪文・能力「再生」（周回で+20）・装備の「再生」など だけ。',
 '【戦闘のあと】攻めて 土地を 奪えなかった クリーチャーは、生きていても 墓地へ 行く。',
 '【天気】雨・日照り・強風の カードを 使うと、3ラウンド 天気が かわる（2人とも 受ける。天気は 1つだけ。あとから 使うと 上書き）。',
 '【墓地と除外】使ったカード・倒れたクリーチャー・捨てたカードは「⚰️墓地」へ。山札が0枚になったら 墓地をシャッフルして 山札にもどす。「🚫除外」されたカードは このゲームでは もどらない。自分と相手の ⚰️・🚫 を押すと 中身が見られる。',
@@ -1833,5 +1833,5 @@ function info(id, extra, after) {
   var o = modal(cardHTML(DEF[id]) + (extra || '') + craftHTML(id) + '<div class="row"><button class="b k" id="bdcl">とじる</button></div>');
   $('#bdcl', o).onclick = closeM; o.onclick = function (e) { if (e.target === o) closeM(); }; bindCraft(o, id, after); return o;
 }
-window.YBoard = { _auto: function () { var p = G.pl[0]; p.me = 0; p.npc = 1; p.deck = npcDeck(); p.hand = []; for (var i = 0; i < 5; i++) drawCard(p, true); GEN++; PICK = null; HSEL = null; act(''); turn(); }, _end: function (w, y) { return endGame(w, y); }, _sim: simBattle, _battle: battle, _use: useCard,  open: open, welcome: welcome, deck: deckEdit, _fx: fxText, _render: function () { render(); }, card: function (id, op) { return DEF[id] ? ycard(DEF[id], op) : ''; }, info: info, starter: grantStarter, has: function (id) { return !!DEF[id]; }, rlabel: function (r) { return RLB[r] || r; }, capN: CAP3, _G: function () { return G; }, _DEF: DEF };
+window.YBoard = { _start: function (so) { start(so || 'yaku'); }, _auto: function () { var p = G.pl[0]; p.me = 0; p.npc = 1; p.deck = npcDeck(); p.hand = []; for (var i = 0; i < 5; i++) drawCard(p, true); GEN++; PICK = null; HSEL = null; act(''); turn(); }, _end: function (w, y) { return endGame(w, y); }, _sim: simBattle, _battle: battle, _use: useCard,  open: open, welcome: welcome, deck: deckEdit, _fx: fxText, _render: function () { render(); }, card: function (id, op) { return DEF[id] ? ycard(DEF[id], op) : ''; }, info: info, starter: grantStarter, has: function (id) { return !!DEF[id]; }, rlabel: function (r) { return RLB[r] || r; }, capN: CAP3, _G: function () { return G; }, _DEF: DEF };
 })();
