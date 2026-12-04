@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
 const files = [...html.matchAll(/<script src="(data[^"]*\.js)"/g)].map(m => m[1]);
-const vm = require('vm'); const ctx = vm.createContext({});
+const vm = require('vm'); const ctx = vm.createContext({}); ctx.window = ctx;
 for (const f of files) vm.runInContext(fs.readFileSync(path.join(R, f), 'utf8'), ctx, { filename: f });
 const D = vm.runInContext('DATA', ctx);
 const idx = JSON.parse(fs.readFileSync(path.join(R, 'audio/index.json'), 'utf8'));
