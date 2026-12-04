@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.24';
+window.YATRA_VER='v5.25';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -506,14 +506,19 @@ function vGame(){const p=P();
  <p style="margin-top:14px"><button class="btn w full" id="dexb">${im('1f4d6','')} ${T('ずかん','सङ्ग्रह','Collection')} ${Object.keys(p.coll).length}/${D.CHARS.length}</button></p></div>`;
  bindTop();$('#dexb').onclick=()=>go('dex');
  $('#games').parentNode.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;sfx.tap();
-  if(g==='gacha'){const bid=b.dataset.b||'yak';if(p.tickets>0)p.tickets--;else if(!pay(COST.gacha))return;save();gacha(1,bid)}
+  if(g==='gacha'){const bid=b.dataset.b||'yak';if(!gPay(1))return;gacha(1,bid)}
   else if(g==='glist'){gList(b.dataset.b||'yak');return}
-  else if(g==='gacha10'){if(!pay(900))return;gacha(10,b.dataset.b||'yak')}
+  else if(g==='gacha10'){if(!gPay(10))return;gacha(10,b.dataset.b||'yak')}
   else if(g==='boost'){if(!pay(150))return;p.boostUntil=Math.max(NOW(),p.boostUntil)+15*60000;save();bigText('XP ×2!','#8f5bff');sfx.win();go('game')}
   else if(g==='freeze'){if(!pay(150))return;p.freeze++;save();sfx.coin();go('game')}
   else if(g==='board'){if(window.YBoard)YBoard.open()}
   else if(g==='shoot'){p.minis++;mission('mini',1);gShoot()}
   else{if(!pay(COST[g]))return;p.minis++;mission('mini',1);({catch:gCatch,mem:gMem,slot:gSlot})[g]()}})}
+/* ガチャの はらいかた（v5.25）：ガチャけん（チケット）を 先に つかう。
+   1かい＝チケット1枚 か 100コイン。10れん＝チケット10枚。チケットが 10枚 ないときは、たりない 分を 1かい 90コインで はらう */
+function gCost(n,p){p=p||P();if(n===1)return p.tickets>0?{t:1,c:0}:{t:0,c:COST.gacha};const t=Math.min(p.tickets,10);return{t,c:(10-t)*90}}
+function gCostLbl(n,p){const k=gCost(n,p);return[k.t?`${im('1f39f','')}${k.t}`:'',k.c?`${im('1fa99','')}${k.c}`:''].filter(Boolean).join(' + ')}
+function gPay(n){const p=P(),k=gCost(n,p);if(k.c&&!pay(k.c))return false;p.tickets-=k.t;save();return true}
 function pay(c){const p=P();if(p.coins<c){toast(`コインが たりない… <span class="sub">${NE('कोइन पुगेन। क्विज खेल्नुहोस्!','Not enough coins. Play a quiz!')}</span>`,'1fa99');sfx.ng();return false}p.coins-=c;save();return true}
 
 /* gacha */
@@ -528,7 +533,8 @@ const inBan=(c,bid)=>(c[5]||'yak')===bid;
 function bannerCards(p){return (D.BANNERS||[BAN('yak')]).map(b=>{const all=D.CHARS.filter(c=>inBan(c,b.id)),own=all.filter(c=>p.coll[c[0]]).length,pu=pickupId()===b.id;
  return`<div class="game banner" style="background:linear-gradient(160deg,${b.c1},${b.c2});grid-column:1/-1;cursor:default">${pu?`<span class="pu">PICK UP! SSR ×2</span>`:''}
   <div style="display:flex;align-items:center;gap:10px">${im(b.icon,'')}<div style="text-align:left;flex:1"><b>${T(b.ja,b.ne,b.en)}</b><span class="sub" style="color:#fff;display:block">${NE(b.sub[0],b.sub[1])} · SSR ${pu?8:4}% · EPIC 1.2% · LEGEND 0.3%</span><span class="sub" style="color:#fff">${im('1f4d6','')} ${own}/${all.length}</span></div></div>
-  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn w" style="flex:1" data-g="gacha" data-b="${b.id}"><b>1かい</b>${im('1fa99','')}${COST.gacha} / ${im('1f39f','')}1</button><button class="btn y" style="flex:1" data-g="gacha10" data-b="${b.id}"><b>10れん</b>${im('1fa99','')}900 · SR!</button></div>
+  <div style="margin-top:8px;font-weight:900;color:#fff">${im('1f39f','')} ガチャけん ${p.tickets}まい · ${im('1fa99','')} ${p.coins}</div>
+  <div style="display:flex;gap:8px;margin-top:6px"><button class="btn w" style="flex:1" data-g="gacha" data-b="${b.id}"><b>1かい</b>${gCostLbl(1,p)}</button><button class="btn y" style="flex:1" data-g="gacha10" data-b="${b.id}"><b>10れん</b>${gCostLbl(10,p)} · SR!</button></div>
   <button class="btn w" style="width:100%;margin-top:8px" data-g="glist" data-b="${b.id}">📜 ${T('でる カードの いちらん','निस्कने कार्डहरूको सूची','Card list')}（${all.length}${T('しゅるい','प्रकार',' kinds')}）</button></div>`}).join('')}
 function roll(minR,bid){bid=bid||'yak';const rate=RATE.map(([k,v])=>[k,k==='SSR'&&pickupId()===bid?v*2:v]);let r=Math.random(),rar='N';for(const[k,v]of rate){if(r<v){rar=k;break}r-=v}if(minR==='SR'&&(rar==='N'||rar==='R'))rar='SR';const pool=D.CHARS.filter(c=>c[4]===rar&&inBan(c,bid));return pick(pool.length?pool:D.CHARS.filter(c=>c[4]===rar))}
 function gacha(n,bid){bid=bid||'yak';const p=P();const res=[];for(let i=0;i<n;i++)res.push(roll(n===10&&i===9?'SR':null,bid));
@@ -544,9 +550,10 @@ function gacha(n,bid){bid=bid||'yak';const p=P();const res=[];for(let i=0;i<n;i+
   rv.innerHTML=`<div class="rays"></div><div style="position:relative;display:grid;justify-items:center;gap:6px"><div class="rar">${bu?'UNIQUE · ':''}${RLB(R)}</div><div class="gbig">${window.YBoard&&YBoard.has(best[0])?YBoard.card(best[0]+(bu?'~u':''),{w:150}):`<img class="big" src="${IMG(best[0])}" alt="">`}</div><b style="font-size:26px">${nmR(best)}</b><span class="sub" style="color:#fff">${NE(esc(best[2]),esc(best[3]))}</span>
    ${n>1?`<div class="g10">${res.map((c,i)=>`<button class="g10c g10y R${c[4]}" data-gi="${i}" style="animation-delay:${.15+i*.12}s">${uq[i]?YBoard.card(c[0]+'~u',{w:62}):YC(c,{w:62})}</button>`).join('')}</div><p class="sub" style="color:#fff;margin:2px 0 0">${NE('थिचेर ठूलो हेर्नुहोस्','Tap a card to see it big')}</p>`:''}
    ${bu?'<b>✨ 5000分の1 ユニーク！ ✨</b>':dup?`<b>💠 ${T('4枚目からは かけらに 分解できる','चौथो देखि टुक्रा बनाउन सकिन्छ','From the 4th copy you can break it into shards')} ×${dup}</b>`:'<b>NEW!</b>'}</div>`;
-  const ok=document.createElement('div');ok.style.cssText='display:flex;gap:8px;margin-top:12px';ok.innerHTML=`<button class="btn p" id="again" style="flex:1">${T('もういっかい','फेरि','Again')}</button><button class="btn w" id="gok" style="flex:1">OK</button>`;o.querySelector('.modal').appendChild(ok);
+  const ok=document.createElement('div');ok.style.cssText='display:flex;gap:8px;margin-top:12px';const pq=P();ok.innerHTML=`<button class="btn p" id="again" style="flex:1"><b>${n>1?'もう10れん':'もう1かい'}</b> ${gCostLbl(n,pq)}</button><button class="btn w" id="gok" style="flex:1">OK</button>`;o.querySelector('.modal').appendChild(ok);
+  const gl=document.createElement('p');gl.style.cssText='margin:8px 0 0;font-weight:900;text-align:center';gl.innerHTML=`${im('1f39f','')} のこり ガチャけん ${pq.tickets}まい · ${im('1fa99','')} ${pq.coins}`;o.querySelector('.modal').appendChild(gl);
   o.querySelectorAll('[data-gi]').forEach(x=>x.onclick=()=>{const c=res[+x.dataset.gi];if(window.YBoard&&YBoard.has(c[0])){const z=YBoard.info(c[0]+(uq[+x.dataset.gi]?'~u':''),`<p class="note">${NE(esc(c[2]),esc(c[3]))}</p>`);return}const z=ov(`<div class="modal g10z"><span class="r R-${c[4]}">${c[4]}</span><img class="big" src="${IMG(c[0])}" alt=""><b style="font-size:26px;display:block">${nmR(c)}</b><span class="sub">${NE(esc(c[2]),esc(c[3]))}</span><button class="btn full" style="margin-top:12px">OK</button></div>`);z.style.zIndex=45;const cl=()=>z.remove();z.querySelector('button').onclick=cl;z.onclick=e=>{if(e.target===z)cl()}});
-  o.querySelector('#gok').onclick=()=>{o.remove();go('game')};o.querySelector('#again').onclick=()=>{o.remove();const pp=P();if(pp.tickets>0)pp.tickets--;else if(!pay(COST.gacha))return go('game');save();gacha(1,bid)}},1500)}
+  o.querySelector('#gok').onclick=()=>{o.remove();go('game')};o.querySelector('#again').onclick=()=>{o.remove();if(!gPay(n))return go('game');gacha(n,bid)}},1500)}
 /* ガチャごとの 出るカードの一覧（レア度ごとの確率と、1枚あたりの確率） */
 function gRates(bid){const pu=pickupId()===bid;const r={LG:.003,EP:.012,SSR:pu?.08:.04,SR:.12,R:.3};r.N=1-r.LG-r.EP-r.SSR-r.SR-r.R;return r}
 function gList(bid){const p=P(),b=BAN(bid),rt=gRates(bid),all=D.CHARS.filter(c=>inBan(c,bid));const TY={c:'クリーチャー',e:'そうび',s:'じゅもん',l:'とち',t:'わな'};
