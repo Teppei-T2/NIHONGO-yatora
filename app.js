@@ -448,6 +448,9 @@ function vDict(){const p=P();const list=D.GD.map((g,i)=>[g,i]).filter(([g])=>(di
  $('#dlv').onclick=e=>{const b=e.target.closest('[data-l]');if(b){dictLv=+b.dataset.l;dictQ='';vDict()}};
  $('#dl').onclick=e=>{const b=e.target.closest('[data-g]');if(b){sfx.tap();go('gd',+b.dataset.g)}};
  const pr=$('#dpr');if(pr)pr.onclick=()=>startQuiz('grammar',{lv:dictLv})}
+function gxH(g){const x=(D.GX||{})[g[1]];if(!x)return'';const[kz,use]=x;
+ return `<div class="gx"><h3>${im('1f9f1','')} ${T('くみたて','वाक्यको बनोट','How the sentence is built')}</h3><div class="gxk">${kz.map(([a,b])=>`<div class="gxp"><b>${rb(a)}</b>${b?`<small>${esc(b)}</small>`:''}</div>`).join('<span class="gxa">＋</span>')}</div>
+ <h3>${im('1f4a1','')} ${T('つかいかた','प्रयोग गर्ने तरिका','How to use it')}</h3><ol class="gxu">${use.map(u=>`<li>${esc(u)}</li>`).join('')}</ol></div>`}
 function vGd(i){const p=P(),g=D.GD[i];if(!p.gdSeen[i]){p.gdSeen[i]=1;mission('gd',1);addXp(p,5);save()}
  const same=D.GD.map((x,j)=>[x,j]).filter(([x])=>x[0]===g[0]);const k=same.findIndex(([,j])=>j===i);const prev=same[k-1],nx=same[k+1];
  $('#view').innerHTML=`<div class="wrap"><button class="btn w" id="gb">← ${T('もどる','फर्कने','Back')}</button>
@@ -455,7 +458,7 @@ function vGd(i){const p=P(),g=D.GD[i];if(!p.gdSeen[i]){p.gdSeen[i]=1;mission('gd
  <p><b>${T('せつぞく','जोड्ने तरिका','Form')}</b>: <span style="font-size:18px">${esc(g[2])}</span></p>
  <p style="font-size:18px">${esc(g[3])}</p><p class="ne" style="font-size:19px;font-weight:600">${esc(g[4])}</p><p class="en" style="font-size:17px">${esc(g[5])}</p>
  <div class="ex"><div style="display:flex;gap:10px;align-items:flex-start"><button class="play" data-say="${esc(g[6])}">▶</button><div><div class="jp">${rb(g[6])}</div><div class="ne">${esc(g[7])}</div><div class="en mut">${esc(g[8])}</div></div></div></div>
- ${g[9]?`<div class="tip">${im('1f1f3-1f1f5')} <b>${NE('नेपालीका लागि','For Nepali speakers')}</b><p class="ne" style="margin:4px 0 0">${esc(g[9])}</p></div>`:''}
+ ${gxH(g)}${g[9]?`<div class="tip">${im('1f1f3-1f1f5')} <b>${NE('नेपालीका लागि','For Nepali speakers')}</b><p class="ne" style="margin:4px 0 0">${esc(g[9])}</p></div>`:''}
  <label style="display:flex;gap:6px;align-items:center;font-weight:600;margin-top:10px"><input type="checkbox" id="furi" ${document.body.classList.contains('nofuri')?'':'checked'}> ふりがな</label></div>
  <div style="display:flex;gap:10px;margin-top:14px">${prev?`<button class="btn w" data-go="${prev[1]}" style="flex:1">← ${esc(prev[0][1])}</button>`:''}${nx?`<button class="btn" data-go="${nx[1]}" style="flex:1">${esc(nx[0][1])} →</button>`:''}</div>
  <p style="margin-top:12px"><button class="btn g full" id="gq">${im('1f9e9','')} N${g[0]} ${T('れんしゅう','अभ्यास','Practice')}</button></p></div>`;

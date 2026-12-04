@@ -1,8 +1,8 @@
 /* オフラインでも動くようにするサービスワーカー
    - プログラム・教材（html / js / json）: ネット優先。つながらない時だけ保存済みを使う → 更新がすぐ届く
    - 音声・画像: 保存済みを優先（量が多いため）。新しいファイルは一度読んだ時に保存する */
-const C='yatra-v62';
-const CORE=['./','index.html','app.js','fx2.js','fx3.js','fx4.js','board.js','data_objs.js','data_epic.js','data_ban.js','data_bal.js','brand.js','img/logo.png','data.js','data_n4.js','data_n3.js','data_n5.js','data_n4b.js','data_kanji.js','data_kanji2.js','data_more.js','data_n4c.js','data_n4d.js','data_n5b.js','data_q2.js','data_n4e.js','data_n4f.js','data_n4g.js','data_n5c.js','data_n4h.js','data_n5d.js','data_gacha.js','data_n3b.js','data_n3c.js','data_n3d.js','data_n3e.js','data_n3f.js','data_n3g.js','data_n3h.js','img/mtn_photo.webp','manifest.json','audio/index.json'];
+const C='yatra-v63';
+const CORE=['./','index.html','app.js','fx2.js','fx3.js','fx4.js','board.js','data_objs.js','data_epic.js','data_ban.js','data_bal.js','brand.js','img/logo.png','data.js','data_n4.js','data_n3.js','data_n5.js','data_n4b.js','data_kanji.js','data_kanji2.js','data_more.js','data_n4c.js','data_n4d.js','data_n5b.js','data_q2.js','data_n4e.js','data_n4f.js','data_n4g.js','data_n5c.js','data_n4h.js','data_n5d.js','data_gacha.js','data_n3b.js','data_n3c.js','data_n3d.js','data_n3e.js','data_n3f.js','data_n3g.js','data_n3h.js','data_gx.js','img/mtn_photo.webp','manifest.json','audio/index.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 /* 音声の目次 audio/index.json も保存済みを優先（版を上げるたびに install で最新を取り直す）→ 起動ごとの 370KB の再ダウンロードをなくす */
