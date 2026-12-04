@@ -398,7 +398,7 @@ var CSS = [
 '.yc.yoff{filter:grayscale(.85) brightness(.6)}',
 '.ycbig{display:flex;justify-content:center;margin:6px 0}',
 ':is(#bd,#bdo) .cd.cdy{width:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:10px}',
-'#bd.dk .dgrid>button{content-visibility:auto;contain-intrinsic-size:96px 135px;touch-action:manipulation}',
+'#bd.dk .dgrid>button{touch-action:manipulation}',
 '#bd.dk .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;justify-items:center;padding:8px 10px 140px;max-width:640px;margin:0 auto}',
 '#bd.dk .dgrid>button{background:none;border:0;padding:0;position:relative;font:inherit}',
 '#bd.dk .dgrid .inf{position:absolute;right:-6px;top:42%;z-index:5;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#2f8bff;color:#fff;font-weight:900;font-size:14px}',
@@ -1177,8 +1177,11 @@ function deckEdit(back) {
   }
   // タップした1枚と 下のバーだけを 書きかえる（全部を作り直すと スマホで1秒以上かかる）
   function patch(btn, id) {
+    var st = root.scrollTop; // iPhone で 書きかえのあと 一番上に もどされないように
     btn.innerHTML = ycard(DEF[id], { w: 96, n: cnt[id] || 0, off: !cnt[id] }) + '<span class="inf" data-i="' + id + '">i</span>';
     $('.dbar', root).innerHTML = barHTML(); bindBar(); padGrid();
+    if (root.scrollTop !== st) root.scrollTop = st;
+    requestAnimationFrame(function () { if (Math.abs(root.scrollTop - st) > 2) root.scrollTop = st; });
   }
   // 下のバーの高さぶん 空ける（いちばん下の段が バーに かくれないように）
   function padGrid() { var g = $('.dgrid', root), b = $('.dbar', root); if (g && b) g.style.paddingBottom = (b.offsetHeight + 24) + 'px'; }
