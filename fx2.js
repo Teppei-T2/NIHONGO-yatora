@@ -10,6 +10,8 @@ var KEY = 'yatra_fx';
 function rm() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
 var LV = null; try { LV = localStorage.getItem(KEY); } catch (e) {}
 if (LV !== 'max' && LV !== 'low' && LV !== 'off') LV = rm() ? 'low' : 'max';
+// ボードを 開いているあいだは 演出なし（v5.23）
+function bdOn() { return document.documentElement.classList.contains('bdlock'); }
 function setLv(v) { LV = v; try { localStorage.setItem(KEY, v); } catch (e) {} document.documentElement.dataset.fx = v; bgReset(); }
 document.documentElement.dataset.fx = LV;
 var PAL = ['#ff5fa8', '#ffc82e', '#2f6bff', '#1fc46b', '#8f5bff', '#ff8a1f', '#00d2ff', '#ff4757'];
@@ -93,7 +95,7 @@ function tsize() { tc.width = innerWidth * DPR; tc.height = innerHeight * DPR; t
 tsize(); addEventListener('resize', tsize);
 function star4(c, x, y, r) { c.beginPath(); c.moveTo(x, y - r); c.quadraticCurveTo(x, y, x + r, y); c.quadraticCurveTo(x, y, x, y + r); c.quadraticCurveTo(x, y, x - r, y); c.quadraticCurveTo(x, y, x, y - r); c.fill(); }
 function tapAt(x, y, big, col) {
-  if (LV === 'off') return;
+  if (LV === 'off' || bdOn()) return;
   var n = LV === 'max' ? (big ? 26 : 12) : (big ? 10 : 4);
   TP.push({ k: 'ring', x: x, y: y, r: 6, vr: big ? 9 : 5, life: 26, max: 26, c: col || pk(PAL), w: big ? 7 : 4 });
   if (LV === 'max') TP.push({ k: 'ring', x: x, y: y, r: 2, vr: big ? 5 : 3, life: 30, max: 30, c: '#ffffff', w: 3 });
@@ -121,12 +123,12 @@ function tloop() {
 }
 var TAPSEL = 'button,.mode,.ch,.chip,.lvt,.gi,.pill,a,[data-r],[data-m],[data-g],[data-i],[data-say],[data-seq],input[type=submit]';
 document.addEventListener('pointerdown', function (e) {
-  if (LV === 'off') return;
+  if (LV === 'off' || bdOn()) return;
   var el = e.target && e.target.closest ? e.target.closest(TAPSEL) : null;
   tapAt(e.clientX, e.clientY, !!el);
 }, { capture: true, passive: true });
 document.addEventListener('pointerup', function (e) {
-  if (LV === 'off') return;
+  if (LV === 'off' || bdOn()) return;
   var el = e.target && e.target.closest ? e.target.closest(TAPSEL) : null;
   if (!el) return;
   // ボードと デッキ編集では ボタンを ぷにっと 動かさない（画面が 揺れて 見えるため。v5.22）
@@ -205,7 +207,7 @@ if (view && window.MutationObserver) new MutationObserver(function () { popIn();
 
 /* ---------- タイル: 指の位置で傾いて、光がついてくる ＋ キラ星を散らす ---------- */
 function tilt(e) {
-  if (LV === 'off') return;
+  if (LV === 'off' || bdOn()) return;
   var m = e.target && e.target.closest ? e.target.closest('.mode') : null;
   if (!m) return;
   var b = m.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;

@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.22';
+window.YATRA_VER='v5.23';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -889,12 +889,12 @@ setTimeout(()=>loadIdx(),1200);
    ・中で スクロールする 所（手札・ログ・デッキ一覧など）は 端に ぴったり 着かないように して、外側まで 引っぱられないように する。 */
 (function(){
 'use strict';
-var sx=0,sy=0,locked=false,saveY=0,vp=document.querySelector('meta[name=viewport]'),vp0=vp?vp.getAttribute('content'):'';
+var sx=0,sy=0,locked=false,saveY=0,fx0=null,vp=document.querySelector('meta[name=viewport]'),vp0=vp?vp.getAttribute('content'):'';
 function boardOpen(){return !!(document.getElementById('bd')||document.getElementById('bdo'))}
 function lock(on){
   if(on===locked)return;locked=on;var h=document.documentElement;
-  if(on){saveY=window.scrollY||0;h.classList.add('bdlock');if(vp)vp.setAttribute('content',vp0.replace(/,?\s*(maximum-scale|user-scalable)=[^,]*/g,'')+',maximum-scale=1,user-scalable=no');}
-  else{h.classList.remove('bdlock');if(vp)vp.setAttribute('content',vp0);try{window.scrollTo(0,saveY)}catch(e){}}
+  if(on){saveY=window.scrollY||0;fx0=h.getAttribute('data-fx');h.setAttribute('data-fx','off');h.classList.add('bdlock');if(vp)vp.setAttribute('content',vp0.replace(/,?\s*(maximum-scale|user-scalable)=[^,]*/g,'')+',maximum-scale=1,user-scalable=no');}
+  else{h.classList.remove('bdlock');if(fx0!=null)h.setAttribute('data-fx',fx0);else h.removeAttribute('data-fx');if(vp)vp.setAttribute('content',vp0);try{window.scrollTo(0,saveY)}catch(e){}}
 }
 new MutationObserver(function(){lock(boardOpen())}).observe(document.body,{childList:true});
 function scrollable(el,axis){

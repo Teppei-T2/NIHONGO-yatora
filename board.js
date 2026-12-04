@@ -437,6 +437,11 @@ var CSS = [
 ':is(#bd,#bdo) .tok img,:is(#bd,#bdo) .tok svg{width:100%;height:100%;filter:drop-shadow(0 0 4px #fff)}',
 ':is(#bd,#bdo) .tok .ring{position:absolute;inset:-6%;border-radius:50%;border:3px solid currentColor;animation:bdp 1s infinite}',
 '@keyframes bdp{50%{opacity:.4}}',
+// v5.23：ボード（メニュー・デッキ編集・カードの説明も）を 開いているあいだは、動く 演出を ぜんぶ 止める。
+// 点滅・脈打ち・光が流れる・拡大縮小・すべる 動きは なし（選んだものは 動かない 枠の色と 光で 示す）。紙ふぶきなどの キャンバスも かくす。
+'html.bdlock *,html.bdlock *::before,html.bdlock *::after{animation:none!important;transition:none!important}html.bdlock canvas{visibility:hidden!important}',
+// 縦持ちのとき、操作の欄の 高さを 固定（文の長さで 下の手札や 盤面が ずれないように）
+'@media (orientation:portrait){#bd .dock .act{height:116px;min-height:116px;overflow:auto;align-content:flex-start}}',
 // v5.22：ボードと デッキ編集では、タップで ボタンや カードが 動かない（押した 感じは 色と 光で 出す）
 ':is(#bd,#bdo) :is(button,.btn,.ch,.mode,.cd,.sq,.chip,.pill):active{transform:none!important}',
 ':is(#bd,#bdo) .mid{grid-row:2/7;grid-column:2/7;display:flex;flex-direction:column;gap:4px;padding:4px;min-height:0}',
@@ -1466,7 +1471,7 @@ async function showBattle(p, o, aD, dD, R, aid, did) {
     $('#bdbl', m).insertAdjacentHTML('beforeend', kt(msg) + '<br>');
     var setA = function (v) { $('#bha', m).textContent = Math.max(0, v); $('#bia', m).style.width = Math.max(0, v / hpA * 100) + '%'; }, setD = function (v) { $('#bhd', m).textContent = Math.max(0, v); $('#bid', m).style.width = Math.max(0, v / hpD * 100) + '%'; };
     if (s[0] === 'a') { setD(s[2]); if (s[5] !== undefined) setA(s[5]); } else { setA(s[2]); if (s[5] !== undefined) setD(s[5]); }
-    sfx(s[2] <= 0 ? 'win' : 'ng'); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+    sfx(s[2] <= 0 ? 'win' : 'ng');
     await sleep(900);
   }
   var aft = R.dAfter > 0 ? dD.name + 'の体力 ' + R.dAfter + '/' + dD.hp + '（土地を守った）' : R.aAfter > 0 ? aD.name + 'の体力 ' + R.aAfter + '/' + aD.hp + '（土地を奪った）' : '両方 倒れた';
@@ -1480,7 +1485,7 @@ async function showBattle(p, o, aD, dD, R, aid, did) {
 async function eventSq(pi) {
   var p = G.pl[pi], ev = rnd(9), t = '';
   if (Math.random() < 1 / 5000) { // 伝説の大当たり：その場で勝利（5000分の1）
-    log('🌈 ' + p.name + '：伝説の大当たり！！ 5000分の1！'); try { window.YT && YT.confetti && YT.confetti(400); } catch (e) {}
+    log('🌈 ' + p.name + '：伝説の大当たり！！ 5000分の1！');
     if (p.me) { var jm = modal('<h2 style="text-align:center;font-size:28px">🌈 伝説の大当たり！！</h2><div class="tx">' + kt('5000分の1の 奇跡！ この瞬間 勝利が決まった。') + '</div><div class="row"><button class="b g" id="bdcl">やったー！</button></div>'); await new Promise(function (r) { $('#bdcl', jm).onclick = function () { closeM(); r(); }; }); }
     return endGame(pi, 'jackpot');
   }
@@ -1640,7 +1645,7 @@ function welcome(after) {
   if (got) {
     var m = modal('<h2>🎁 ようこそ！ カード40枚 プレゼント！</h2><p class="note">ヤトラ・ボード（ゲームタブ）で つかえる デッキだよ。ガチャで つよい カードを あつめて、デッキを つよくしよう！</p><div class="dgrid" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:46vh;overflow:auto">' +
       got.filter(function (id, i) { return got.indexOf(id) === i; }).map(function (id) { return ycard(DEF[id], { w: 72 }); }).join('') + '</div><div class="row"><button class="b g" id="bdst">やったー！</button></div>');
-    sfx('win'); try { window.YT && YT.confetti && YT.confetti(160); } catch (e) {}
+    sfx('win');
     $('#bdst', m).onclick = function () { closeM(); if (after) after(); }; return true;
   }
   return false;
