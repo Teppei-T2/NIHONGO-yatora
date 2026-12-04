@@ -8,7 +8,7 @@ function G(list) { list.forEach(function (x) { D.G.push([5, x[0], x[1], x[2], x[
 function P(list) { list.forEach(function (x) { D.PARA.push([5, x[0], x[1], x[2], x[3]]); }); }
 function C(list) { list.forEach(function (x) { D.CTX.push([5, x[0], x[1], x[2], x[3]]); }); }
 function OS(list) { list.forEach(function (x) { D.O.push([5, 's', x[0], x[1], x[2], x[3], x[4], x[5]]); }); }
-function OC(list) { list.forEach(function (x) { D.O.push([5, 'c', x[0], x[1], x[2], x[3]]); }); }
+function OC(list) { list.forEach(function (x) { D.O.push([5, 'c', x[0], x[1], x[2], x[3], x[4], x[5]]); }); }
 function R(list) { list.forEach(function (x) { D.R.push([5, x[0], x[1], x[2], x[3], x[4]]); }); }
 function L(list) { list.forEach(function (x) { D.L.push([5, x[0], x[1], x[2], x[3], x[4]]); }); }
 
@@ -112,20 +112,20 @@ C([
 
 /* ---------- 語順 ---------- */
 OS([
-['म हरेक बिहान ६ बजे उठ्छु।','I get up at 6 every morning.','わたしは',['まいあさ','6じ','に','おきます'],'。',2],
+['म हरेक बिहान ६ बजे उठ्छु।','I get up at 6 every morning.','わたしは まいあさ',['6じ','に','おき','ます'],'。',1],
 ['पसलमा अण्डा र दूध किनें।','I bought eggs and milk at the shop.','みせで',['たまご','と','ぎゅうにゅうを','かいました'],'。',1],
 ['मेरो कोठामा ठूलो झ्याल छ।','My room has a big window.','わたしの',['へやに','おおきい','まどが','あります'],'。',2],
 ['यो कसको छाता हो?','Whose umbrella is this?','これは',['だれ','の','かさ','ですか'],'。',1],
 ['बिहीबार साथीसँग सिनेमा हेर्न गएँ।','On Thursday I went to see a movie with a friend.','もくようびに ともだちと',['えいがを','みに','いきました'],'。',1],
 ['कारखाना स्टेसनदेखि १० मिनेट टाढा छ।','The factory is 10 minutes from the station.','こうじょうは',['えき','から','10ぷん','です'],'。',1],
 ['यहाँ फोटो नखिच्नुहोस्।','Please do not take photos here.','ここで',['しゃしんを','とらないで','ください'],'。',1],
-['जापानी भाषा अलि-अलि बुझ्छु।','I understand a little Japanese.','わたしは',['にほんごが','すこし','わかります'],'。',1]
+['जापानी भाषा अलि-अलि बुझ्छु।','I understand a little Japanese.','わたしは にほんごが',['すこし','わかり','ます'],'。',0]
 ]);
 OC([
-['आज धेरै जाडो छ।','It is very cold today.',['きょうは','とても','さむいです'],['आज','धेरै','जाडो छ']],
-['म नेपालबाट आएँ।','I came from Nepal.',['わたしは','ネパールから','きました'],['म','नेपालबाट','आएँ']],
-['बसमा कम्पनी जान्छु।','I go to the company by bus.',['バスで','かいしゃへ','いきます'],['बसमा','कम्पनीमा','जान्छु']],
-['भोलि सँगै खाना खाऔं।','Let\'s eat together tomorrow.',['あした','いっしょに','ごはんを','たべましょう'],['भोलि','सँगै','खाना','खाऔं']]
+['आज धेरै जाडो छ।','It is very cold today.',['とても','さむい','です'],['धेरै','जाडो','छ'],'きょうは',''],
+['म नेपालबाट आएँ।','I came from Nepal.',['ネパール','から','きました'],['नेपाल','बाट','आएँ'],'わたしは',''],
+['बसमा कम्पनी जान्छु।','I go to the company by bus.',['かいしゃ','へ','いきます'],['कम्पनी','तिर','जान्छु'],'バスで',''],
+['भोलि सँगै खाना खाऔं।','Let\'s eat together tomorrow.',['ごはんを','たべ','ましょう'],['खाना','खा-','औं'],'あした いっしょに','']
 ]);
 
 /* ---------- 長文 ---------- */

@@ -45,7 +45,7 @@ var L = 3;
 ].forEach(function (x) { D.GD.push([L].concat(x)); });
 
 D.O.push(
-[L,'c','बिहानको खाना नखाई कम्पनी आएँ।','I came to work without eating breakfast.',['あさごはんを','たべずに','かいしゃへ','きました'],['बिहानको खाना','नखाई','कम्पनी','आएँ']],
+[L,'c','बिहानको खाना नखाई कम्पनी आएँ।','I came to work without eating breakfast.',['あさごはんを','たべずに','かいしゃへ きました'],['बिहानको खाना','नखाई','कम्पनी आएँ']],
 [L,'c','जति पढे पनि बुझिँदैन।','No matter how much I read, I do not understand.',['いくら','よんでも','わかりません'],['जति','पढे पनि','बुझिँदैन']],
 [L,'s','कारखानामा हेल्मेट लगाउने नियम छ।','In the factory, the rule is to wear a helmet.','こうじょうでは',['ヘルメットを','かぶる','ことに','なって'],'いる。',2],
 [L,'s','जवान छँदै धेरै अनुभव गर्न चाहन्छु।','I want many experiences while I am young.','わかい',['うちに','いろいろな','けいけんを','して'],'みたい。',1]

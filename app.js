@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.25';
+window.YATRA_VER='v5.26';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -24,7 +24,7 @@ const ITEMS=[];
 D.V.forEach((v,i)=>ITEMS.push({id:'v'+i,kind:'v',jp:v[0],ka:v[1],ne:v[2],en:v[3],lv:v[4]}));
 D.K.forEach((v,i)=>ITEMS.push({id:'k'+i,kind:'k',jp:v[0],ka:v[1],ne:v[2],en:v[3],lv:v[4]}));
 D.G.forEach((v,i)=>ITEMS.push({id:'g'+i,kind:'g',lv:v[0],q:v[1],c:v[2],ne:v[3],en:v[4]}));
-D.O.forEach((v,i)=>ITEMS.push(v[1]==='c'?{id:'o'+i,kind:'o',t:'c',lv:v[0],ne:v[2],en:v[3],parts:v[4],gl:v[5]}:{id:'o'+i,kind:'o',t:'s',lv:v[0],ne:v[2],en:v[3],pre:v[4],parts:v[5],post:v[6],star:v[7]}));
+D.O.forEach((v,i)=>ITEMS.push(v[1]==='c'?{id:'o'+i,kind:'o',t:'c',lv:v[0],ne:v[2],en:v[3],parts:v[4],gl:v[5],pre:v[6]||'',post:v[7]||''}:{id:'o'+i,kind:'o',t:'s',lv:v[0],ne:v[2],en:v[3],pre:v[4],parts:v[5],post:v[6],star:v[7]}));
 (D.PARA||[]).forEach((v,i)=>ITEMS.push({id:'xp'+i,kind:'x',sub:'para',lv:v[0],q:v[1],c:v[2],ne:v[3],en:v[4]}));
 (D.CTX||[]).forEach((v,i)=>ITEMS.push({id:'xc'+i,kind:'x',sub:'ctx',lv:v[0],q:v[1],c:v[2],ne:v[3],en:v[4]}));
 (D.L||[]).forEach((v,i)=>ITEMS.push({id:'l'+i,kind:'l',n:i,lv:v[0],t:v[1],lines:v[2],c:v[3],ne:v[4],en:v[5]}));
@@ -326,9 +326,9 @@ function prep(it,mode){if(it.kind.length===1&&'jwchn'.indexOf(it.kind)>=0)return
   q.html=`<div class="card" style="text-align:left;max-height:42vh;overflow:auto;font-size:17px;line-height:1.9;margin-bottom:10px"><b style="font-size:18px">${rb(it.title)}</b><div style="margin-top:6px">${rb(it.text).replace(/\n/g,'<br>')}</div></div><div class="qmid" style="font-size:19px">${rb(it.q)}</div>`;
   q.ch=shuffle(it.c).map(c=>({key:c,html:rb(c)}));q.ans=it.c[0];q.note=`<div class="tr ne">${esc(it.ne)}</div><div class="tr en">${esc(it.en)}</div>`}
  else if(it.kind==='g'){q.jl='文法形式';q.type=T('（　）に はいるのは？','खाली ठाउँमा के आउँछ?','Fill in the blank');q.html=`<div class="qmid">${esc(it.q).replace('＿＿','<span style="color:var(--pink)">（　）</span>')}</div>`;q.ch=shuffle(it.c).map(c=>({key:c,html:esc(c)}));q.ans=it.c[0];q.say=it.q.replace('＿＿',it.c[0]);q.note=`<b>${esc(q.say)}</b><br>${NE(esc(it.ne),esc(it.en))}`}
- else if(it.kind==='o'&&it.t==='c'){q.jl='文の組み立て';q.type=T('ならべて ください','क्रम मिलाउनुहोस्','Put in order');q.order=true;q.pool=shuffle(it.parts.map((t,i)=>({t,i})));q.pick=[];q.say=it.parts.join('');
-  q.html=`<div class="qbig" style="font-size:clamp(22px,6vw,30px)">${NE(esc(it.ne),esc(it.en))}</div>`;
-  q.note=`<b>${esc(it.parts.join(' '))}</b><div class="gloss ne">${it.gl.map((g,i)=>`<span>${esc(it.parts[i])} = ${esc(g)}</span>`).join('')}</div>${NE('नेपाली र जापानीको क्रम उस्तै!','Japanese word order follows Nepali!')}`}
+ else if(it.kind==='o'&&it.t==='c'){q.jl='文の組み立て';q.type=T('ならべて ください','क्रम मिलाउनुहोस्','Put in order');q.order=true;q.pool=shuffle(it.parts.map((t,i)=>({t,i})));q.pick=[];q.say=it.pre+it.parts.join('')+it.post;
+  q.html=`<div class="qbig" style="font-size:clamp(22px,6vw,30px)">${NE(esc(it.ne),esc(it.en))}</div>${it.pre||it.post?`<div class="slots" style="margin-top:8px">${it.pre?`<span>${esc(it.pre)}</span>`:''}<span class="slot" style="min-width:110px;color:var(--mut)">？</span>${it.post?`<span>${esc(it.post)}</span>`:''}</div>`:''}`;
+  q.note=`<b>${esc(it.pre)} ${esc(it.parts.join(' '))} ${esc(it.post)}</b><div class="gloss ne">${it.gl.map((g,i)=>`<span>${esc(it.parts[i])} = ${esc(g)}</span>`).join('')}</div>${NE('नेपाली र जापानीको क्रम उस्तै!','Japanese word order follows Nepali!')}`}
  else if(it.kind==='o'){q.jl='文の組み立て (★)';q.type=T('★に はいるのは どれ？','★ मा कुन आउँछ?','Which goes in ★?');const sl=it.parts.map((_,i)=>`<span class="slot${i===it.star?' star':''}">${i===it.star?'★':'＿'}</span>`).join('');
   q.html=`<div class="slots"><span>${esc(it.pre)}</span>${sl}<span>${esc(it.post)}</span></div><p>${NE(esc(it.ne),esc(it.en))}</p><p class="note">${NE('खाली ठाउँका शब्दहरू (क्रम मिलाएर सोच्नुहोस्)','Words for the blanks (think about the order)')}: ${esc(it.parts.slice().sort().join(' / '))}</p>`;
   q.ch=shuffle(it.parts).map(c=>({key:c,html:esc(c)}));q.ans=it.parts[it.star];q.say=it.pre+it.parts.join('')+it.post;

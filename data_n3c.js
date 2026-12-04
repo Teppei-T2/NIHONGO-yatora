@@ -9,7 +9,7 @@ function K(list) { list.forEach(function (x) { if (hk[x[0]]) return; hk[x[0]] = 
 function P(list) { list.forEach(function (x) { D.PARA.push([3, x[0], x[1], x[2], x[3]]); }); }
 function C(list) { list.forEach(function (x) { D.CTX.push([3, x[0], x[1], x[2], x[3]]); }); }
 function OS(list) { list.forEach(function (x) { D.O.push([3, 's', x[0], x[1], x[2], x[3], x[4], x[5]]); }); }
-function OC(list) { list.forEach(function (x) { D.O.push([3, 'c', x[0], x[1], x[2], x[3]]); }); }
+function OC(list) { list.forEach(function (x) { D.O.push([3, 'c', x[0], x[1], x[2], x[3], x[4], x[5]]); }); }
 function R(list) { list.forEach(function (x) { D.R.push([3, x[0], x[1], x[2], x[3], x[4]]); }); }
 function L(list) { list.forEach(function (x) { D.L.push([3, x[0], x[1], x[2], x[3], x[4]]); }); }
 
@@ -149,20 +149,20 @@ OS([
 ['अर्को हप्ता बैठक भएकोले बिदा लिन मिल्दैन।','There is a meeting next week, so I cannot take a day off.','らいしゅうは かいぎが あるので、',['やすむ','わけ','には','いかない'],'。',1],
 ['सिनियरले भनेजस्तै गरेर हेर्नुहोस्।','Please try doing it as your senior said.','',['せんぱいが','いった','とおりに','やって'],'みて ください。',2],
 ['यो गीत सुन्दा हरेक पटक देश सम्झन्छु।','Every time I hear this song, I remember my country.','この',['うたを','きく','たびに','くにを'],'おもいだす。',2],
-['पानीको कारणले खेल रद्द भयो।','The match was cancelled because of the rain.','',['あめの','せいで','しあいが','ちゅうしに'],'なった。',1],
-['विदेशीका लागि कान्जी गाह्रो छ।','Kanji are hard for foreigners.','',['がいこくじん','に','とって','かんじは'],'むずかしい。',2],
+['पानीको कारणले खेल रद्द भयो।','The match was cancelled because of the rain.','',['あめ','の','せいで'],'しあいが ちゅうしに なった。',2],
+['विदेशीका लागि कान्जी गाह्रो छ।','Kanji are hard for foreigners.','',['がいこくじん','に','とって'],'かんじは むずかしい。',2],
 ['सस्तो त छ नै, मीठो पनि छ।','It is cheap, and tasty too.','この みせは',['やすい','うえに','りょうりも','おいしい'],'。',1],
-['ढोका खोल्नासाथ बिरालो बाहिर निस्क्यो।','The moment I opened the door, the cat ran out.','',['ドアを','あけた','とたん','ねこが'],'でて いった。',2],
+['ढोका खोल्नासाथ बिरालो बाहिर निस्क्यो।','The moment I opened the door, the cat ran out.','',['ドア','を','あけた','とたん'],'ねこが でて いった。',3],
 ['सुत्न लाग्दा फोन बज्यो।','Just as I was about to sleep, the phone rang.','',['ねよう','と','した','とき'],'でんわが なった。',2],
 ['यसपालि नै पास गरेर देखाउँछु।','This time I will pass for sure.','',['ことし','こそ','ごうかく','して'],'みせる。',1]
 ]);
 OC([
 ['जाँच नसकिउन्जेल नपस्नुहोस्।','Do not enter until the inspection is over.',['てんけんが','おわるまで','はいらないで','ください'],['जाँच','नसकिउन्जेल','नपस्नु','-होस्']],
-['मानौं धेरै पैसा भए के गर्छौ?','Supposing you had lots of money, what would you do?',['おかねが','たくさん','あったとしたら','なにを','しますか'],['पैसा','धेरै','भएको मान्दा','के','गर्छौ']],
+['मानौं धेरै पैसा भए के गर्छौ?','Supposing you had lots of money, what would you do?',['あった','としたら','なにを','しますか'],['भएको','मान्दा','के','गर्छौ'],'おかねが たくさん',''],
 ['भोलि बिदा दिनुहुन्छ कि?','Could you let me take tomorrow off?',['あした','やすませて','いただけませんか'],['भोलि','बिदा दिएर','पाउँ कि']],
 ['सधैं चिन्ता गर्नु पर्दैन।','There is no need to always worry.',['いつも','しんぱいする','ことは','ない'],['सधैं','चिन्ता गर्ने','कुरा','छैन']],
 ['बस छैन, हिँड्नुको विकल्प छैन।','There is no bus, so I have no choice but to walk.',['バスが','ないので','あるく','しかない'],['बस','नभएकोले','हिँड्ने','मात्र उपाय']],
-['पक्कै कोही घरमा छ।','Someone must be at home.',['だれかが','いえに','いる','にちがいない'],['कोही','घरमा','छ','पक्कै']]
+['पक्कै कोही घरमा छ।','Someone must be at home.',['いえに','いる','にちがいない'],['घरमा','छ','पक्कै'],'だれかが','']
 ]);
 
 /* ---------- 読解 ---------- */

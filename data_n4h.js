@@ -8,7 +8,7 @@ function G(list) { list.forEach(function (x) { D.G.push([4, x[0], x[1], x[2], x[
 function P(list) { list.forEach(function (x) { D.PARA.push([4, x[0], x[1], x[2], x[3]]); }); }
 function C(list) { list.forEach(function (x) { D.CTX.push([4, x[0], x[1], x[2], x[3]]); }); }
 function OS(list) { list.forEach(function (x) { D.O.push([4, 's', x[0], x[1], x[2], x[3], x[4], x[5]]); }); }
-function OC(list) { list.forEach(function (x) { D.O.push([4, 'c', x[0], x[1], x[2], x[3]]); }); }
+function OC(list) { list.forEach(function (x) { D.O.push([4, 'c', x[0], x[1], x[2], x[3], x[4], x[5]]); }); }
 function L(list) { list.forEach(function (x) { D.L.push([4, x[0], x[1], x[2], x[3], x[4]]); }); }
 
 /* ---------- 漢字の語 ---------- */
@@ -135,7 +135,7 @@ OS([
 ]);
 OC([
 ['बिहान उठेर, नुहाएर कम्पनी जान्छु।','I get up, shower and go to work.',['あさ','おきて','シャワーを','あびて','かいしゃへ','いきます'],['बिहान','उठेर','नुहाउने पानी','लिएर','कम्पनीमा','जान्छु']],
-['अर्को महिना देश फर्कने योजना छ।','I plan to go home next month.',['らいげつ','くにへ','かえる','よていです'],['अर्को महिना','देशमा','फर्कने','योजना छ']],
+['अर्को महिना देश फर्कने योजना छ।','I plan to go home next month.',['くにへ','かえる','よていです'],['देशमा','फर्कने','योजना छ'],'らいげつ',''],
 ['जापानी गाह्रो छ, तर रमाइलो छ।','Japanese is hard but fun.',['にほんごは','むずかしいですが','おもしろいです'],['जापानी','गाह्रो छ तर','रमाइलो छ']],
 ['ढिलो भएकोमा माफ गर्नुहोस्।','I am sorry for being late.',['おくれて','もうしわけ','ありません'],['ढिलो भएर','माफ','गर्नुहोस्']]
 ]);
