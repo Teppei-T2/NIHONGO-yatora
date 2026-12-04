@@ -47,7 +47,9 @@ const FX1 = {
   'おつきみ': { scry: 3 }, '夏祭り': { tutorC: 1 }, 'カラオケ': { tutorS: 1 }, 'だんご': { discPick: 1 }, '結婚式': { raze: 1 }, '盆踊り': { token: 1 }, '流れ星': { reanim: 1 },
   '自転車': { swapPos: 1 }, 'おでん': { freeToll: 1 }, 'お弁当': { tollCut: 30 }, '花火大会': { lvAll: 1 }, '満月': { cLap: 3 }, 'ふうりん': { bounce: 1 },
   'かさ': { hp: 20, pWater: 1 }, 'かま': { st: 10, shatter: 1 }, 'しょうかき': { hp: 10, pFire: 1 }, '白衣': { hp: 20, life: 1 }, '剣': { st: 20, ds: 1 }, 'ちょうちん': { first: 1, guard: 1 },
-  'タコ': { discC: 1 }, '赤信号': { cTax: 2 }, 'くもの巣': { rest: 1, gN: 50 }, 'こうじちゅう': { cLap: 2 }, '飛行機の旅': { exile: 1 }, '宝くじ': { sweep: 60 }, '七夕': { disc: 1, fb: 1 }, '月見': { dmg: 30, fb: 1 }, 'たなばた': { back: 3, fb: 1 }
+  'タコ': { discC: 1 }, '赤信号': { cTax: 2 }, 'くもの巣': { rest: 1, gN: 50 }, 'こうじちゅう': { cLap: 2 }, '飛行機の旅': { exile: 1 }, '宝くじ': { sweep: 60 }, '七夕': { disc: 1, fb: 1 }, '月見': { dmg: 30, fb: 1 }, 'たなばた': { back: 3, fb: 1 },
+  // v5.12（I章 ○）：盤面・天気・時間・言霊。シナジー：雨↔種まき・日照り↔時限爆弾・強風↔向かい風/飛行・通せんぼ↔足あとの代金
+  'ひな祭り': { blk: 1 }, 'どうぐばこ': { warp: 1 }, 'ヘリコプター': { hw: 1 }, 'たなばた': { sis: 1 }, '七夕': { wx: 'rain' }, 'ラッシー': { wx: 'sun' }, '台風': { wx: 'wind' }, 'すき焼き': { bomb: 1 }, 'ブッダ・ジャヤンティ': { seed: 1 }, '月見': { koto: 40 },
 };
 const SUB = [{ hp20: 20 }, { dmg: 30 }, { disc: 1 }, { back: 3 }, { cWeak: 2 }, { lvDown: 1 }, { dmgAll: 10 }];
 let subI = 0;
@@ -96,7 +98,7 @@ function otherValue(f) {
   if (f.drainS) v += f.drainS * 2.3;
   if (f.scry) v += 10 * f.scry;
   if (f.soulBolt) v += 50;
-  const PT2 = { fpay: 40, rsv: 40, ins: 40, quake: 80, plant: 25, swapH: 30 };
+  const PT2 = { fpay: 40, rsv: 40, ins: 40, quake: 80, plant: 25, swapH: 30, blk: 35, warp: 35, hw: 30, sis: 50, wx: 40, bomb: 50, seed: 45, koto: 45 };
   for (const k in PT2) if (f[k]) v += PT2[k];
   if (f.kuyouG) v += 40;
   if (f.esc) v *= 1.4;
