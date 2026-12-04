@@ -502,6 +502,7 @@ function vGame(){const p=P();
  bindTop();$('#dexb').onclick=()=>go('dex');
  $('#games').parentNode.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;sfx.tap();
   if(g==='gacha'){const bid=b.dataset.b||'yak';if(p.tickets>0)p.tickets--;else if(!pay(COST.gacha))return;save();gacha(1,bid)}
+  else if(g==='glist'){gList(b.dataset.b||'yak');return}
   else if(g==='gacha10'){if(!pay(900))return;gacha(10,b.dataset.b||'yak')}
   else if(g==='boost'){if(!pay(150))return;p.boostUntil=Math.max(NOW(),p.boostUntil)+15*60000;save();bigText('XP ×2!','#8f5bff');sfx.win();go('game')}
   else if(g==='freeze'){if(!pay(150))return;p.freeze++;save();sfx.coin();go('game')}
@@ -511,31 +512,45 @@ function vGame(){const p=P();
 function pay(c){const p=P();if(p.coins<c){toast(`コインが たりない… <span class="sub">${NE('कोइन पुगेन। क्विज खेल्नुहोस्!','Not enough coins. Play a quiz!')}</span>`,'1fa99');sfx.ng();return false}p.coins-=c;save();return true}
 
 /* gacha */
-const RATE=[['SSR',.03],['SR',.12],['R',.3],['N',1]];
-const RCOL={N:'#8a8aa8',R:'#2f6bff',SR:'#b04bff',SSR:'#ff4fa0'};
-/* ガチャの種類。日本時間で日ごとに1つが「ピックアップ」（SSR 3%→6%） */
+/* レア度の確率（CARD_DESIGN.md 3章）。ユニークは 引いたカードが 5000分の1 で 強化版になる */
+const RATE=[['LG',.003],['EP',.012],['SSR',.04],['SR',.12],['R',.3],['N',1]],UQP=1/5000,RORD='LG EP SSR SR R N'.split(' ');
+const RCOL={N:'#8a8aa8',R:'#2f6bff',SR:'#b04bff',SSR:'#ff4fa0',EP:'#0fd99a',LG:'#ffb300'};
+const RLB=r=>window.YBoard&&YBoard.rlabel?YBoard.rlabel(r):r;
+/* ガチャの種類。日本時間で日ごとに1つが「ピックアップ」（SSR 4%→8%） */
 const BAN=id=>(D.BANNERS||[]).find(b=>b.id===id)||{id:'yak',ja:'ヤクまるガチャ',ne:'ग्याचा',en:'Gacha',icon:'1f3b0',c1:'#ff5fa8',c2:'#8f5bff',sub:['','']};
 function pickupId(){const L=D.BANNERS||[];if(!L.length)return'yak';return L[Math.floor((NOW()+9*3600e3)/864e5)%L.length].id}
 const inBan=(c,bid)=>(c[5]||'yak')===bid;
 function bannerCards(p){return (D.BANNERS||[BAN('yak')]).map(b=>{const all=D.CHARS.filter(c=>inBan(c,b.id)),own=all.filter(c=>p.coll[c[0]]).length,pu=pickupId()===b.id;
  return`<div class="game banner" style="background:linear-gradient(160deg,${b.c1},${b.c2});grid-column:1/-1;cursor:default">${pu?`<span class="pu">PICK UP! SSR ×2</span>`:''}
-  <div style="display:flex;align-items:center;gap:10px">${im(b.icon,'')}<div style="text-align:left;flex:1"><b>${T(b.ja,b.ne,b.en)}</b><span class="sub" style="color:#fff;display:block">${NE(b.sub[0],b.sub[1])} · SSR ${pu?6:3}%</span><span class="sub" style="color:#fff">${im('1f4d6','')} ${own}/${all.length}</span></div></div>
-  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn w" style="flex:1" data-g="gacha" data-b="${b.id}"><b>1かい</b>${im('1fa99','')}${COST.gacha} / ${im('1f39f','')}1</button><button class="btn y" style="flex:1" data-g="gacha10" data-b="${b.id}"><b>10れん</b>${im('1fa99','')}900 · SR!</button></div></div>`}).join('')}
+  <div style="display:flex;align-items:center;gap:10px">${im(b.icon,'')}<div style="text-align:left;flex:1"><b>${T(b.ja,b.ne,b.en)}</b><span class="sub" style="color:#fff;display:block">${NE(b.sub[0],b.sub[1])} · SSR ${pu?8:4}% · EPIC 1.2% · LEGEND 0.3%</span><span class="sub" style="color:#fff">${im('1f4d6','')} ${own}/${all.length}</span></div></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn w" style="flex:1" data-g="gacha" data-b="${b.id}"><b>1かい</b>${im('1fa99','')}${COST.gacha} / ${im('1f39f','')}1</button><button class="btn y" style="flex:1" data-g="gacha10" data-b="${b.id}"><b>10れん</b>${im('1fa99','')}900 · SR!</button></div>
+  <button class="btn w" style="width:100%;margin-top:8px" data-g="glist" data-b="${b.id}">📜 ${T('でる カードの いちらん','निस्कने कार्डहरूको सूची','Card list')}（${all.length}${T('しゅるい','प्रकार',' kinds')}）</button></div>`}).join('')}
 function roll(minR,bid){bid=bid||'yak';const rate=RATE.map(([k,v])=>[k,k==='SSR'&&pickupId()===bid?v*2:v]);let r=Math.random(),rar='N';for(const[k,v]of rate){if(r<v){rar=k;break}r-=v}if(minR==='SR'&&(rar==='N'||rar==='R'))rar='SR';const pool=D.CHARS.filter(c=>c[4]===rar&&inBan(c,bid));return pick(pool.length?pool:D.CHARS.filter(c=>c[4]===rar))}
 function gacha(n,bid){bid=bid||'yak';const p=P();const res=[];for(let i=0;i<n;i++)res.push(roll(n===10&&i===9?'SR':null,bid));
- let bonus=0;res.forEach(c=>{const had=p.coll[c[0]]||0;p.coll[c[0]]=had+1;if(had)bonus+={N:5,R:15,SR:50,SSR:200}[c[4]]});p.coins+=bonus;p.pulls+=n;checkBadges(p);save();
- const best=res.slice().sort((a,b)=>'SSR SR R N'.split(' ').indexOf(a[4])-'SSR SR R N'.split(' ').indexOf(b[4]))[0];
+ // ユニーク（強化版）：1枚ごとに 5000分の1
+ const uq=res.map(c=>Math.random()<UQP&&window.YBoard&&YBoard.has(c[0]+'~u'));
+ let dup=0;res.forEach((c,i)=>{const k=uq[i]?c[0]+'~u':c[0];const had=p.coll[k]||0;p.coll[k]=had+1;if(!uq[i]&&had>=3)dup++});p.pulls+=n;checkBadges(p);save();
+ const bi=res.map((c,i)=>i).sort((a,b)=>(uq[b]-uq[a])||RORD.indexOf(res[a][4])-RORD.indexOf(res[b][4]))[0],best=res[bi],bu=uq[bi],bonus=0;
  voice('gacha');const o=ov(`<div class="modal" style="padding:14px"><div class="reveal" id="rv" style="background:radial-gradient(circle,#4a3a9a,#22184a)"><div style="position:relative;display:grid;justify-items:center;gap:8px">${im('1f381','big')}<b style="font-size:18px">${esc(BAN(bid).ja)}</b><b style="font-size:22px">${NE('के निस्कन्छ?','What will it be?')}</b></div></div></div>`);
  const rv=o.querySelector('#rv');const gift=rv.querySelector('img');gift.style.animation='wob .25s infinite';sfx.spin();
- setTimeout(()=>{const R=best[4];const ssr=R==='SSR',sr=R==='SR';
+ setTimeout(()=>{const R=best[4];const ssr=R==='SSR'||R==='EP'||R==='LG'||bu,sr=R==='SR';
   rv.style.background=ssr?'linear-gradient(135deg,#ff4757,#ffc82e,#1fc46b,#2f6bff,#8f5bff)':`radial-gradient(circle,${RCOL[R]},#22184a)`;if(ssr){rv.style.backgroundSize='300% 300%';rv.style.animation='rain 2s linear infinite'}
-  flash(ssr?'#ffe14d':sr?'#e0b0ff':'#fff');if(ssr||sr){shake();sfx.rare();voice(ssr?'ssr':'sr');bigText(R+'!!',ssr?'#ffc82e':'#d79bff');confetti(ssr?260:120)}else sfx.win();
-  rv.innerHTML=`<div class="rays"></div><div style="position:relative;display:grid;justify-items:center;gap:6px"><div class="rar">${R}</div><div class="gbig">${window.YBoard&&YBoard.has(best[0])?YBoard.card(best[0],{w:150}):`<img class="big" src="${IMG(best[0])}" alt="">`}</div><b style="font-size:26px">${nmR(best)}</b><span class="sub" style="color:#fff">${NE(esc(best[2]),esc(best[3]))}</span>
-   ${n>1?`<div class="g10">${res.map((c,i)=>`<button class="g10c g10y R${c[4]}" data-gi="${i}" style="animation-delay:${.15+i*.12}s">${YC(c,{w:62})}</button>`).join('')}</div><p class="sub" style="color:#fff;margin:2px 0 0">${NE('थिचेर ठूलो हेर्नुहोस्','Tap a card to see it big')}</p>`:''}
-   ${bonus?`<b>${NE('दोहोरिएकोले','Duplicate bonus')} +${bonus} ${im('1fa99')}</b>`:'<b>NEW!</b>'}</div>`;
+  flash(ssr?'#ffe14d':sr?'#e0b0ff':'#fff');if(ssr||sr){shake();sfx.rare();voice(ssr?'ssr':'sr');bigText((bu?'UNIQUE':RLB(R))+'!!',bu?'#b3f0ff':R==='EP'?'#0fd99a':ssr?'#ffc82e':'#d79bff');confetti(bu?600:R==='LG'?420:ssr?260:120)}else sfx.win();
+  rv.innerHTML=`<div class="rays"></div><div style="position:relative;display:grid;justify-items:center;gap:6px"><div class="rar">${bu?'UNIQUE · ':''}${RLB(R)}</div><div class="gbig">${window.YBoard&&YBoard.has(best[0])?YBoard.card(best[0]+(bu?'~u':''),{w:150}):`<img class="big" src="${IMG(best[0])}" alt="">`}</div><b style="font-size:26px">${nmR(best)}</b><span class="sub" style="color:#fff">${NE(esc(best[2]),esc(best[3]))}</span>
+   ${n>1?`<div class="g10">${res.map((c,i)=>`<button class="g10c g10y R${c[4]}" data-gi="${i}" style="animation-delay:${.15+i*.12}s">${uq[i]?YBoard.card(c[0]+'~u',{w:62}):YC(c,{w:62})}</button>`).join('')}</div><p class="sub" style="color:#fff;margin:2px 0 0">${NE('थिचेर ठूलो हेर्नुहोस्','Tap a card to see it big')}</p>`:''}
+   ${bu?'<b>✨ 5000分の1 ユニーク！ ✨</b>':dup?`<b>💠 ${T('4枚目からは かけらに 分解できる','चौथो देखि टुक्रा बनाउन सकिन्छ','From the 4th copy you can break it into shards')} ×${dup}</b>`:'<b>NEW!</b>'}</div>`;
   const ok=document.createElement('div');ok.style.cssText='display:flex;gap:8px;margin-top:12px';ok.innerHTML=`<button class="btn p" id="again" style="flex:1">${T('もういっかい','फेरि','Again')}</button><button class="btn w" id="gok" style="flex:1">OK</button>`;o.querySelector('.modal').appendChild(ok);
-  o.querySelectorAll('[data-gi]').forEach(x=>x.onclick=()=>{const c=res[+x.dataset.gi];if(window.YBoard&&YBoard.has(c[0])){const z=YBoard.info(c[0],`<p class="note">${NE(esc(c[2]),esc(c[3]))}</p>`);return}const z=ov(`<div class="modal g10z"><span class="r R-${c[4]}">${c[4]}</span><img class="big" src="${IMG(c[0])}" alt=""><b style="font-size:26px;display:block">${nmR(c)}</b><span class="sub">${NE(esc(c[2]),esc(c[3]))}</span><button class="btn full" style="margin-top:12px">OK</button></div>`);z.style.zIndex=45;const cl=()=>z.remove();z.querySelector('button').onclick=cl;z.onclick=e=>{if(e.target===z)cl()}});
+  o.querySelectorAll('[data-gi]').forEach(x=>x.onclick=()=>{const c=res[+x.dataset.gi];if(window.YBoard&&YBoard.has(c[0])){const z=YBoard.info(c[0]+(uq[+x.dataset.gi]?'~u':''),`<p class="note">${NE(esc(c[2]),esc(c[3]))}</p>`);return}const z=ov(`<div class="modal g10z"><span class="r R-${c[4]}">${c[4]}</span><img class="big" src="${IMG(c[0])}" alt=""><b style="font-size:26px;display:block">${nmR(c)}</b><span class="sub">${NE(esc(c[2]),esc(c[3]))}</span><button class="btn full" style="margin-top:12px">OK</button></div>`);z.style.zIndex=45;const cl=()=>z.remove();z.querySelector('button').onclick=cl;z.onclick=e=>{if(e.target===z)cl()}});
   o.querySelector('#gok').onclick=()=>{o.remove();go('game')};o.querySelector('#again').onclick=()=>{o.remove();const pp=P();if(pp.tickets>0)pp.tickets--;else if(!pay(COST.gacha))return go('game');save();gacha(1,bid)}},1500)}
+/* ガチャごとの 出るカードの一覧（レア度ごとの確率と、1枚あたりの確率） */
+function gRates(bid){const pu=pickupId()===bid;const r={LG:.003,EP:.012,SSR:pu?.08:.04,SR:.12,R:.3};r.N=1-r.LG-r.EP-r.SSR-r.SR-r.R;return r}
+function gList(bid){const p=P(),b=BAN(bid),rt=gRates(bid),all=D.CHARS.filter(c=>inBan(c,bid));const TY={c:'クリーチャー',e:'そうび',s:'じゅもん',l:'とち',t:'わな',o:'ソーサラー'};
+ const sec=RORD.map(R=>{const cs=all.filter(c=>c[4]===R);if(!cs.length)return'';const per=rt[R]/cs.length*100;
+  return`<h3 style="margin:12px 0 4px"><span class="r R-${R}" style="position:static;display:inline-block;padding:0 8px;border-radius:8px;color:#fff">${RLB(R)}</span> ${(rt[R]*100).toFixed(1)}% <small class="mut">${cs.length}しゅるい · 1まい ${per<0.1?per.toFixed(3):per.toFixed(2)}%</small></h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px">${cs.map(c=>{const d=window.YBoard&&YBoard._DEF[c[0]],own=p.coll[c[0]]||0;return`<button class="gi" data-gl="${c[0]}" style="padding:4px 6px;gap:6px;min-height:0;${own?'':'opacity:.75'}"><img src="${IMG(c[0])}" alt="" style="width:30px;height:30px" loading="lazy"><span style="flex:1;text-align:left;line-height:1.2"><b style="font-size:14px">${esc(c[1])}</b><span class="sub" style="display:block;font-size:11px">${d?TY[d.t]||'':''}</span></span>${own?`<b style="color:#1fc46b;font-size:13px">✓${own}</b>`:''}</button>`}).join('')}</div>`}).join('');
+ const o=ov(`<div class="modal" style="max-height:86vh;overflow:auto;text-align:left;padding:14px"><h2 style="margin:0">📜 ${T(b.ja,b.ne,b.en)}</h2><p class="mut" style="margin:4px 0">${all.length}しゅるい · どのカードも 5000分の1で ユニーク（強化版）に なる${pickupId()===bid?' · PICK UP! SSR ×2':''}</p>${sec}<button class="btn full" id="glok" style="margin-top:12px;position:sticky;bottom:0">OK</button></div>`);
+ o.querySelector('#glok').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};
+ o.querySelectorAll('[data-gl]').forEach(x=>x.onclick=()=>{if(window.YBoard&&YBoard.has(x.dataset.gl)){const z=YBoard.info(x.dataset.gl);if(z)z.style.zIndex=10060}})}
 const YC=(c,o)=>window.YBoard&&YBoard.has(c[0])?YBoard.card(c[0],o):im(c[0],'');
 const nmR=c=>c[7]&&c[7]!==c[1]?`<ruby>${esc(c[1])}<rt>${esc(c[7])}</rt></ruby>`:esc(c[1]);
 let dexTab=null;
@@ -547,12 +562,15 @@ function vDex(){const p=P();if(window.YBoard)YBoard.starter();const bans=D.BANNE
  <p style="display:flex;gap:8px;margin:8px 0"><button class="btn y" style="flex:1" id="dkb">${im('1f0cf','')} ${T('デッキ','डेक','Deck')}</button><button class="btn p" style="flex:1" id="tog">${im('1f3b0','')} ${T('ガチャへ','ग्याचा','To gacha')}</button></p>
  <div class="dextabs">${bans.map(x=>{const a=D.CHARS.filter(c=>inBan(c,x.id));return`<button data-t="${x.id}" class="${x.id===dexTab?'on':''}" style="--c1:${x.c1};--c2:${x.c2}">${im(x.icon,'')}<span>${esc(x.ja.replace('ガチャ',''))}</span><small>${a.filter(c=>p.coll[c[0]]).length}/${a.length}</small></button>`}).join('')}</div>
  <p class="mut" style="margin:6px 0">${NE('थिचेर प्रभाव हेर्नुहोस् / अवतार बनाउनुहोस्','Tap to see the effect / set as avatar')}</p>
- <div class="dexg" id="dex">${cs.map(c=>{const own=p.coll[c[0]];return own?`<button data-c="${c[0]}" class="${p.avatar===c[0]?'cur':''}">${YC(c,{w:100})}<small>×${own}</small></button>`:`<button class="no" disabled><span class="q">？</span><span class="r R-${c[4]}">${c[4]}</span></button>`}).join('')}</div></div>`;
+ <div class="dexg" id="dex">${cs.map(c=>{const own=p.coll[c[0]],uo=p.coll[c[0]+'~u']||0,bd=window.YBoard&&YBoard.has(c[0]);return own||uo?`<button data-c="${c[0]}" class="${p.avatar===c[0]?'cur':''}">${uo&&bd?YBoard.card(c[0]+'~u',{w:100}):YC(c,{w:100})}<small>×${own||0}${uo?' ・U×'+uo:''}</small></button>`:`<button class="no"${bd?` data-c="${c[0]}" data-no="1"`:' disabled'}><span class="q">？</span><span class="r R-${c[4]}">${RLB(c[4])}</span></button>`}).join('')}</div></div>`;
  bindTop();$('#tog').onclick=()=>go('game');$('#dkb').onclick=()=>{if(window.YBoard)YBoard.deck(()=>vDex())};
  document.querySelectorAll('.dextabs [data-t]').forEach(x=>x.onclick=()=>{dexTab=x.dataset.t;sfx.tap();vDex()});
  $('#dex').onclick=e=>{const bt=e.target.closest('[data-c]');if(!bt)return;const c=D.CHARS.find(x=>x[0]===bt.dataset.c);sfx.tap();
-  const extra=`<p class="note">${NE(esc(c[2]),esc(c[3]))} · ×${p.coll[c[0]]}</p><div class="row"><button class="b p" id="dxav">${T('アバターにする','अवतार बनाउने','Set as avatar')}</button></div>`;
-  const o=window.YBoard&&YBoard.info(c[0],extra);
+  if(bt.dataset.no){if(window.YBoard)YBoard.info(c[0],`<p class="note">${T('まだ 持っていない。かけらで 作れる。','अझै छैन। टुक्राले बनाउन सकिन्छ।','Not owned yet. You can craft it with shards.')}</p>`,()=>vDex());return}
+  const uo=p.coll[c[0]+'~u']||0;
+  const extra=`<p class="note">${NE(esc(c[2]),esc(c[3]))} · ×${p.coll[c[0]]||0}${uo?' ・ユニーク×'+uo:''}</p><div class="row"><button class="b p" id="dxav">${T('アバターにする','अवतार बनाउने','Set as avatar')}</button>${uo?`<button class="b g" id="dxu">${T('ユニークを見る','युनिक हेर्ने','See unique')}</button>`:''}</div>`;
+  const o=window.YBoard&&YBoard.info(p.coll[c[0]]?c[0]:c[0]+'~u',extra,()=>vDex());
+  if(o&&o.querySelector('#dxu'))o.querySelector('#dxu').onclick=()=>{o.remove();YBoard.info(c[0]+'~u','',()=>vDex())};
   const setAv=()=>{p.avatar=c[0];save();sfx.coin();const[x,y]=ctr(bt);burst(x,y,40);if(o)o.remove();vDex()};
   if(o)o.querySelector('#dxav').onclick=setAv;else setAv()}}
 
