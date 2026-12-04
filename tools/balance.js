@@ -28,12 +28,14 @@ const INCK = new Set(['尾瀬', '草津温泉', '白川郷', 'カトマンズ・
 const LOOTK = new Set(['ダルバート', 'どうぐばこ', '花見', 'クリスマス', 'ガイジャトラ']);
 // v5.7：墓地・除外を使う 新しい効果を 持たせるカード（段階③で もっと ふやす）
 const FX1 = {
-  '大掃除': { recycle: 1, disc: 1 }, '誕生日': { regrow: 1 }, 'お盆休み': { reclaim: 1, back: 2 }, 'ガチャガチャ': { reclaim: 2 },
+  '大掃除': { recycle: 1, disc: 1 }, '誕生日': { regrow: 1 }, 'ガチャガチャ': { reclaim: 2 },
   'カレー': { mill: 3 },
   // v5.8（段階②）：全回復をしぼり、倒す手段をふやす
   'チヤ': { hp20: 20 }, 'ラーメン': { hp20: 20 }, 'チャット': { hp20: 20 }, 'ラッシー': { hp20: 20, back: 2 }, 'おちゃ': { hp20: 20, draw: 1 }, 'こどもの日': { hp20: 20, disc: 1 },
   '虹': { heal1: 1 }, 'テージ': { cRot: 3 }, '運動会': { fight: 1, convoke: 1 }, 'すき焼き': { fight: 1 }, 'ひな祭り': { bounce: 1 }, '大売り出し': { unprot: 1, back: 2 },
   'お正月': { kill: 1, affin: 1 },
+  // v5.10：墓地から除外して効果が出るカード（オーナー追加）
+  'お盆休み': { kuyouG: 1 }, 'ラッシー': { soulBolt: 1 }, 'すし': { soulBolt: 1 }, '台風': { cSlow: 3, dmgAll: 20, delve: 1 }, 'たつまき': { dmgAll: 30, cSlow: 2, delve: 1 }, '大雪': { cSlow: 3, esc: 1 },
   // v5.9（段階③）：ヒマラヤガチャ
   'お茶会': { tutorL: 1 }, 'ロサール': { sac: 1 }, 'ビスケット・ジャトラ': { swapL: 1 }, 'タクシー': { wheel: 1 }, 'セルロティ': { toll2: 1 }, 'たこ焼き': { restS: 1 },
   '卒業式': { gates: 1 }, 'こどもの日': { drainS: 30 }, 'ハロウィン': { cFrail: 3 }, 'ホーリー': { cTax: 3, disc: 1 }, 'たこあげ': { kill: 1 },
@@ -43,7 +45,7 @@ const FX1 = {
   'おつきみ': { scry: 3 }, '夏祭り': { tutorC: 1 }, 'カラオケ': { tutorS: 1 }, 'だんご': { discPick: 1 }, '結婚式': { raze: 1 }, '盆踊り': { token: 1 }, '流れ星': { reanim: 1 },
   '自転車': { swapPos: 1 }, 'おでん': { freeToll: 1 }, 'お弁当': { tollCut: 30 }, '花火大会': { lvAll: 1 }, '満月': { cLap: 3 }, 'ふうりん': { bounce: 1 },
   'かさ': { hp: 20, pWater: 1 }, 'かま': { st: 10, shatter: 1 }, 'しょうかき': { hp: 10, pFire: 1 }, '白衣': { hp: 20, life: 1 }, '剣': { st: 20, ds: 1 }, 'ちょうちん': { first: 1, guard: 1 },
-  'タコ': { discC: 1 }, '赤信号': { cTax: 2 }, 'くもの巣': { rest: 1, gN: 50 }, 'こうじちゅう': { cLap: 2 }, '飛行機の旅': { exile: 1 }, '宝くじ': { sweep: 60 }, 'すし': { disc: 1, exG: 2 }, '七夕': { disc: 1, fb: 1 }, '月見': { dmg: 30, fb: 1 }, 'たなばた': { back: 3, fb: 1 }
+  'タコ': { discC: 1 }, '赤信号': { cTax: 2 }, 'くもの巣': { rest: 1, gN: 50 }, 'こうじちゅう': { cLap: 2 }, '飛行機の旅': { exile: 1 }, '宝くじ': { sweep: 60 }, '七夕': { disc: 1, fb: 1 }, '月見': { dmg: 30, fb: 1 }, 'たなばた': { back: 3, fb: 1 }
 };
 const SUB = [{ hp20: 20 }, { dmg: 30 }, { disc: 1 }, { back: 3 }, { cWeak: 2 }, { lvDown: 1 }, { dmgAll: 10 }];
 let subI = 0;
@@ -91,6 +93,9 @@ function otherValue(f) {
   for (const k in PT) if (f[k]) v += PT[k];
   if (f.drainS) v += f.drainS * 2.3;
   if (f.scry) v += 10 * f.scry;
+  if (f.soulBolt) v += 50;
+  if (f.kuyouG) v += 40;
+  if (f.esc) v *= 1.4;
   if (f.regrow) v += 35 * f.regrow;
   if (f.reclaim) v += 20 * f.reclaim;
   if (f.recycle) v += 20;
