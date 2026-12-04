@@ -14,6 +14,27 @@ const MV = [null, ['4-6', 25], ['1-6', 35], ['2-9', 50], ['1-12', 65]];     // �
 const MVMAX = { N: 2, R: 3, SR: 4, SSR: 4, EP: 4, LG: 4 };
 const r10 = v => Math.round(v / 10) * 10, c10 = v => Math.ceil(v / 10) * 10;
 
+// 種類をしぼる（v5.6・オーナー指示）：お金・移動・手札を増やすカードは あってよいが、種類が多すぎた。
+// ここに名前があるカードだけが その効果を持てる。ほかのカードからは その効果を外し、何も残らなければ ほかの効果に置きかえる。
+const GOLDK = new Set(['ちょきん', 'モモ', 'お年玉', '給料日', 'インドラ・ジャトラ', 'ボーナス', 'ダサイン', 'おきゅうりょう', 'れんが', '銀行', 'パタン・ダルバール広場', '手袋', '宝石']);
+const MVK = new Set(['リキシャ', 'トラック', 'しんかんせん', '新幹線の旅', 'ヘリコプター']);
+const DRAWK = new Set(['ダルバート', 'おにぎり', 'おちゃ', 'どうぐばこ', '花見', 'ガイジャトラ', 'クリスマス', 'みかづき', 'こうじょう', 'ルンビニ', '郵便局', 'くろねこ', 'いたずらお化け']);
+const INCK = new Set(['尾瀬', '草津温泉', '白川郷', 'カトマンズ・ダルバール広場', 'アンナプルナ', 'サガルマータ', '天の川', 'てらす太陽']); // 周回ごとの収入（土地）
+const SUB = [{ heal: 1 }, { dmg: 30 }, { disc: 1 }, { back: 3 }, { cWeak: 2 }, { lvDown: 1 }, { dmgAll: 10 }];
+let subI = 0;
+function narrow(d, f, note) {
+  const had = Object.keys(f).length;
+  if (!GOLDK.has(d.name)) for (const k of ['gold', 'goldLand']) if (f[k]) { delete f[k]; note.push('お金の効果を外した'); }
+  if (!INCK.has(d.name) && f.inc) { delete f.inc; note.push('収入の効果を外した'); }
+  if (!GOLDK.has(d.name) && d.t === 's' && f.steal) { delete f.steal; note.push('奪う効果を外した'); }
+  if (!MVK.has(d.name)) for (const k of ['dice', 'dbl', 'two', 'mv']) if (f[k]) { delete f[k]; if (note.indexOf('移動の効果を外した') < 0) note.push('移動の効果を外した'); }
+  if (!DRAWK.has(d.name)) for (const k of ['draw', 'drawSelf']) if (f[k]) { delete f[k]; note.push('引く効果を外した'); }
+  if (had && !Object.keys(f).length) {
+    if (d.t === 's') { Object.assign(f, SUB[subI++ % SUB.length]); note.push('ほかの効果に置きかえ ' + JSON.stringify(f)); }
+    else if (d.t === 'l') { f.hb = 10; note.push('守りの効果に置きかえ'); }
+    else if (d.t === 't') { f.rest = 1; note.push('休みの効果に置きかえ'); }
+  }
+}
 // 呪文の効果の価値点（お金以外）
 function otherValue(f) {
   let v = 0;
@@ -33,6 +54,7 @@ const goldValue = f => (f.gold || 0) + 4 * (f.goldLand || 0) + 4 * (f.steal || 0
 
 function spell(d) {
   const f = Object.assign({}, d.fx), r = d.rare, note = [];
+  narrow(d, f, note);
   // 原則3：サイコロは「足す」をやめて「目を選ぶ」
   const s = (f.dice || 0) + (f.dbl ? 4 : 0) + (f.two ? 3 : 0);
   if (s) {
@@ -58,6 +80,7 @@ function creature(d) {
 // 土地：引くとお金を同時に持たない。お金は純益の上限まで
 function landCard(d) {
   const f = Object.assign({}, d.fx); let cost = d.cost; const note = [];
+  narrow(d, f, note);
   if (f.draw && f.gold) { delete f.gold; note.push('引くので お金の効果を外した'); }
   if (f.gold && f.gold - cost > CAP[d.rare]) { cost = c10(f.gold - CAP[d.rare]); note.push('純益を上限まで'); }
   return { cost, fx: f, note };
@@ -69,16 +92,19 @@ function landCard(d) {
   await pg.goto('http://127.0.0.1:8766/index.html'); await pg.waitForTimeout(1500);
   const DEF = await pg.evaluate(() => JSON.parse(JSON.stringify(YBoard._DEF)));
   await b.close();
+  const names = new Set(Object.values(DEF).map(d => d.name));
+  for (const k of [...GOLDK, ...MVK, ...DRAWK, ...INCK]) if (!names.has(k)) console.log('見つからない:', k);
   const BAL = {}, rep = [];
   for (const id of Object.keys(DEF).sort()) {
     const d = DEF[id]; let o = null; if (d.u) continue;
     if (d.t === 's') o = spell(d); else if (d.t === 'c' && !d.masc) o = creature(d); else if (d.t === 'l') o = landCard(d);
+    else if (d.t === 'e' || d.t === 't') { const f = Object.assign({}, d.fx), note = []; narrow(d, f, note); o = { cost: d.cost, fx: f, note }; }
     if (!o) continue;
     const ch = { cost: o.cost }; if (o.fx) ch.fx = o.fx;
     const same = o.cost === d.cost && (!o.fx || JSON.stringify(o.fx) === JSON.stringify(d.fx));
     if (same) continue;
     BAL[id] = ch;
-    rep.push('| ' + d.name + ' | ' + d.rare + ' | ' + ({ s: '呪文', c: 'クリーチャー', l: '土地' })[d.t] + ' | ' + d.cost + ' → ' + o.cost + ' | ' +
+    rep.push('| ' + d.name + ' | ' + d.rare + ' | ' + ({ s: '呪文', c: 'クリーチャー', l: '土地', e: '装備', t: '罠' })[d.t] + ' | ' + d.cost + ' → ' + o.cost + ' | ' +
       (d.t === 'c' ? '⚔' + d.st + ' ❤' + d.hp + (d.ab.length ? ' ' + d.ab.join('・') : '') : JSON.stringify(d.fx) + ' → ' + JSON.stringify(o.fx)) + ' | ' + (o.note || []).join('、') + ' |');
   }
   fs.writeFileSync(path.join(ROOT, 'data_bal.js'),
