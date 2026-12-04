@@ -904,30 +904,55 @@ function canScroll(el,dx,dy){
   if(Math.abs(dx)>Math.abs(dy)){if(!scrollable(el,'x'))return false;return dx>0?el.scrollLeft>0:el.scrollLeft+el.clientWidth<el.scrollWidth-1}
   if(!scrollable(el,'y'))return false;return dy>0?el.scrollTop>0:el.scrollTop+el.clientHeight<el.scrollHeight-1;
 }
+/* ボード中（locked）：ブラウザの スクロールは 全部 止めて、指の動きを 自分で スクロールに 変える。
+   ブラウザが スクロールしないので、端で はねる・画面ごと ゆれる ことが 起きない。慣性も 端で ぴたっと 止まる。 */
+var st=null,raf=0;
+function stopInertia(){if(raf){cancelAnimationFrame(raf);raf=0}}
+function findScroller(el,axis){for(;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){if(scrollable(el,axis))return el}return null}
+function isField(el){return el&&el.closest&&el.closest('input,textarea,select,[contenteditable="true"]')}
 document.addEventListener('touchstart',function(e){
   if(e.touches.length!==1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;
-  if(!locked)return;
-  // ボード中：さわった所の 中の スクロール欄を 端から 1px はなす（端に いると 外側ごと 引っぱられるため）
-  for(var el=e.target;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){
-    if(scrollable(el,'y')){if(el.scrollTop<=0)el.scrollTop=1;else if(el.scrollTop+el.clientHeight>=el.scrollHeight)el.scrollTop=el.scrollHeight-el.clientHeight-1}
-    if(scrollable(el,'x')){if(el.scrollLeft<=0)el.scrollLeft=1;else if(el.scrollLeft+el.clientWidth>=el.scrollWidth)el.scrollLeft=el.scrollWidth-el.clientWidth-1}
-  }
+  if(!locked)return;stopInertia();
+  st={el:e.target,axis:null,sc:null,lx:sx,ly:sy,lt:performance.now(),v:0};
 },{passive:true});
 document.addEventListener('touchmove',function(e){
+  if(locked){
+    if(isField(e.target))return;
+    if(e.cancelable)e.preventDefault();
+    if(!st||e.touches.length!==1)return;
+    var t=e.touches[0],now=performance.now();
+    if(!st.axis){var tx=t.clientX-sx,ty=t.clientY-sy;if(Math.max(Math.abs(tx),Math.abs(ty))<6)return;
+      st.axis=Math.abs(tx)>Math.abs(ty)?'x':'y';st.sc=findScroller(st.el,st.axis);st.lx=t.clientX;st.ly=t.clientY;st.lt=now;return}
+    var d=st.axis==='x'?t.clientX-st.lx:t.clientY-st.ly,dt=Math.max(1,now-st.lt);
+    if(st.sc){if(st.axis==='x')st.sc.scrollLeft-=d;else st.sc.scrollTop-=d}
+    st.v=st.v*.3+(d/dt)*.7;st.lx=t.clientX;st.ly=t.clientY;st.lt=now;
+    return;
+  }
   if(!e.cancelable)return;
-  if(e.touches.length!==1){if(locked)e.preventDefault();return}
+  if(e.touches.length!==1)return;
   var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(!dx&&!dy)return;
   var el=e.target;
-  if(el&&el.closest&&el.closest('input,textarea,select,[contenteditable="true"]'))return;
+  if(isField(el))return;
   for(;el&&el.nodeType===1;el=el.parentElement){
     if(el===document.body||el===document.documentElement)break;
     if(canScroll(el,dx,dy))return;
   }
-  if(!locked&&!boardOpen()){var se=document.scrollingElement||document.documentElement;
+  if(!boardOpen()){var se=document.scrollingElement||document.documentElement;
     if(Math.abs(dx)<=Math.abs(dy)&&(dy>0?se.scrollTop>0:se.scrollTop+innerHeight<se.scrollHeight-1))return;}
   e.preventDefault();
 },{passive:false});
+document.addEventListener('touchend',function(){
+  if(!locked||!st||!st.sc)return;
+  var sc=st.sc,ax=st.axis,v=st.v,last=performance.now();
+  if(performance.now()-st.lt>80||Math.abs(v)<.15){st=null;return}
+  st=null;
+  function step(now){var dt=Math.max(1,Math.min(32,now-last));last=now;var before=ax==='x'?sc.scrollLeft:sc.scrollTop;
+    if(ax==='x')sc.scrollLeft-=v*dt;else sc.scrollTop-=v*dt;
+    var after=ax==='x'?sc.scrollLeft:sc.scrollTop;v*=Math.pow(.95,dt/16);
+    if(Math.abs(v)<.02||after===before){raf=0;return}raf=requestAnimationFrame(step)}
+  raf=requestAnimationFrame(step);
+},{passive:true});
 // ボード中は 2本指の 拡大（iPhone の gesture）も 止める
 ['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){if(locked)e.preventDefault()},{passive:false})});
 })();

@@ -414,8 +414,8 @@ var CSS = [
 'html:has(#bd),html:has(#bd) body{overflow:hidden!important;overscroll-behavior:none}#bd,#bd *,#bdo,#bdo *{overscroll-behavior:none}',
 // ボード中は 画面を 固定（v5.17）：指で 動かせるのは 中で スクロールする 所だけ。それ以外は どこを さわっても 画面は 動かない
 'html.bdlock,html.bdlock body{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}',
-'#bd{touch-action:none}#bdo{touch-action:pan-y}#bd:not(.dk){touch-action:pan-y}#bd.dk,#bd.dk .dkside,#bdo .bx,#bdo .cdR,#bdo .zg,:is(#bd,#bdo) .blg,#bd .dock .act{touch-action:pan-y}:is(#bd,#bdo) .hand,#bd.dk .tabs,#bd .dchips{touch-action:pan-x}',
-'@media (orientation:landscape){#bd:not(.dk){touch-action:none}}',
+// v5.20：ボード中は ブラウザに スクロールさせない（指の動きは app.js が 自分で スクロールに 変える）→ はねる・ゆれるが 起きない
+'#bd,#bd *,#bdo,#bdo *{touch-action:none!important;-webkit-overflow-scrolling:auto!important}:is(#bd,#bdo) :is(input,textarea,select){touch-action:manipulation!important}',
 '#bd{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#3a1c7a,#150a33 70%);color:#fff;overflow:auto;overflow-x:hidden;font-family:inherit;-webkit-user-select:none;user-select:none}',
 ':is(#bd,#bdo) .top{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px))}',
 ':is(#bd,#bdo) .x{width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:#22184a;color:#fff;font-size:18px;font-weight:900}',
@@ -529,7 +529,7 @@ var CSS = [
 '#bd.dk .dbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(0deg,#150a33 70%,rgba(21,10,51,0));padding:16px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;align-items:center}',
 '#bd.dk .dkh{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;padding:4px 10px;max-width:640px;margin:0 auto}',
 '#bd.dk .dkh select,#bd.dk .dkh input{font:inherit;font-weight:900;font-size:15px;border-radius:10px;border:2px solid #ffd23f;padding:5px 8px;background:#fff;color:#22184a;-webkit-user-select:text;user-select:text}',
-'.dchips{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}.dchips button{flex:0 0 auto;font:inherit;font-weight:900;font-size:14px;border-radius:12px;border:2px solid #8a7fb8;background:#2a2050;color:#fff;padding:6px 10px;line-height:1.2}.dchips button small{display:block;font-size:11px;color:#ff9db0}.dchips button.ok small{color:#5cff9d}.dchips button.on{border-color:#ffd23f;background:#4a3a10}#bd.dk .dchips{margin:4px 8px 0}' +
+'.dchips{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.dchips button{flex:0 0 auto;font:inherit;font-weight:900;font-size:14px;border-radius:12px;border:2px solid #8a7fb8;background:#2a2050;color:#fff;padding:6px 10px;line-height:1.2}.dchips button small{display:block;font-size:11px;color:#ff9db0}.dchips button.ok small{color:#5cff9d}.dchips button.on{border-color:#ffd23f;background:#4a3a10}#bd.dk .dchips{margin:4px 8px 0}' +
 '#bd.dk .dkh input{width:9em}#bd.dk .dkh .b{font-size:13px;padding:6px 10px}#bd.dk .dkuse{color:#ffd23f;font-weight:900}',
 '#bd.dk .dbar .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}',
 '#bd.dk .dsum{font-weight:900;font-size:14px;text-align:center}#bd.dk .dsum .bad{color:#ff6b81}#bd.dk .dsum .good{color:#5cff9d}',
@@ -574,11 +574,11 @@ var CSS = [
 ' #bd:not(.dk) .sq{font-size:9px;border-radius:7px}#bd:not(.dk) .pl{font-size:11px;line-height:1.3}#bd:not(.dk) .blg{font-size:12px}',
 // くわしい表示などの まど：横に広く、画面の高さに おさめる
 ' #bdo{padding:6px max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px))}',
-' #bdo .bx{max-width:min(640px,94vw);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow:auto;-webkit-overflow-scrolling:touch}',
+' #bdo .bx{max-width:min(640px,94vw);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow:auto}',
 ' #bdo .bx.wide{max-width:min(860px,96vw)}',
 ' #bdo .bx.wide{overflow:hidden;padding:12px}',
 ' #bdo .cdet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}#bdo .cdet .ycbig{margin:0}',
-' #bdo .cdet .cdR{max-height:calc(100vh - 42px);max-height:calc(100dvh - 42px);overflow:auto;-webkit-overflow-scrolling:touch;padding-right:4px}',
+' #bdo .cdet .cdR{max-height:calc(100vh - 42px);max-height:calc(100dvh - 42px);overflow:auto;padding-right:4px}',
 ' #bdo .cdR>.row:last-child{bottom:0;margin:8px 0 0;padding:8px 0 2px;border-radius:0;background:linear-gradient(rgba(18,6,52,.5),#160838 40%)}',
 ' #bdo .cdet .ycbig .yc{--w:min(210px,calc((100vh - 44px) * .71))!important;--w:min(210px,calc((100dvh - 44px) * .71))!important}',
 ' #bdo .cdet .cdh{text-align:left;border-bottom:2px solid rgba(255,210,63,.5);padding-bottom:6px}#bdo .cdet h2{font-size:24px}#bdo .cdet .cdst{justify-content:flex-start}',
@@ -586,7 +586,7 @@ var CSS = [
 ' #bdo .vs .big{width:64px;height:64px}',
 // デッキ編成：左に カードの一覧、右に デッキ・説明・枚数と ほぞん
 ' #bd.dk{--sw:min(330px,40vw);padding-right:calc(var(--sw) + env(safe-area-inset-right,0px));padding-left:env(safe-area-inset-left,0px)}',
-' #bd.dk .dkside{position:fixed;top:0;right:0;bottom:0;width:var(--sw);z-index:6;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,#24104f,#150a33);border-left:2px solid rgba(255,210,63,.5);padding:calc(6px + env(safe-area-inset-top,0px)) calc(6px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) 6px;box-shadow:-6px 0 16px rgba(0,0,0,.4)}',
+' #bd.dk .dkside{position:fixed;top:0;right:0;bottom:0;width:var(--sw);z-index:6;overflow:auto;display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,#24104f,#150a33);border-left:2px solid rgba(255,210,63,.5);padding:calc(6px + env(safe-area-inset-top,0px)) calc(6px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) 6px;box-shadow:-6px 0 16px rgba(0,0,0,.4)}',
 ' #bd.dk .dkside .dchips{margin:0;flex-wrap:wrap;overflow:visible;padding:2px}#bd.dk .dkside .dchips button{font-size:13px;padding:4px 8px}',
 ' #bd.dk .dkside .dkh{padding:2px;max-width:none;margin:0}',
 ' #bd.dk .dkd{display:block;flex:1 0 auto;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:6px 8px}',
