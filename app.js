@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.27';
+window.YATRA_VER='v5.28';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -336,8 +336,9 @@ function prep(it,mode){if(it.kind.length===1&&'jwchn'.indexOf(it.kind)>=0)return
  else{const t=Math.random()<.5?0:1;q.type=T('どっち？','कुन सुनियो?','Which did you hear?');q.html=`<button class="speak" data-say="${esc(it.a[t])}">▶</button><p class="ne mut">${esc(it.tip)}</p>`;const ex4=shuffle(ITEMS.filter(x=>x.kind==='p'&&x!==it).flatMap(x=>x.a)).filter(w=>!it.a.includes(w)).slice(0,2);q.ch=shuffle([...it.a,...ex4]).map(w=>({key:w,html:esc(w)}));q.ans=it.a[t];q.auto=true;q.say=it.a[t];
   q.note=`<b>${esc(it.a[0])}</b> = ${NE(esc(it.m[0]),esc(it.me[0]))}<br><b>${esc(it.a[1])}</b> = ${NE(esc(it.m[1]),esc(it.me[1]))}`}
  return q}
-function pickItems(pool,n){const p=P(),t=NOW();return pool.map(x=>{const s=p.stats[x.id];const pr=!s?1:(s.d<=t?0:2+s.b*.3);return[pr+Math.random()*.9,x]}).sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])}
-function startQuiz(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.sel;let list=[];const byK=k=>ITEMS.filter(x=>x.kind===k&&x.lv===lv);
+let SKIP=null;/* 「つぎ」のとき いま といた もんだいを うしろに まわす */
+function pickItems(pool,n){const p=P(),t=NOW();return pool.map(x=>{const s=p.stats[x.id];const pr=(!s?1:(s.d<=t?0:2+s.b*.3))+(SKIP&&SKIP.has(x.id)?9:0);return[pr+Math.random()*.9,x]}).sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])}
+function startQuiz(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.sel;let list=[];SKIP=opt&&opt.skip?new Set(opt.skip):null;const byK=k=>ITEMS.filter(x=>x.kind===k&&x.lv===lv);
  if(mode==='vocab')list=pickItems(byK('v').concat(byK('x')),10);else if(mode==='chokai'){list=pickItems(byK('l'),5);if(list.length<5)list=list.concat(pickItems(ITEMS.filter(x=>x.kind==='l'&&x.lv>lv),5-list.length))}else if(mode==='kanji')list=pickItems(byK('k'),10);else if(mode==='grammar')list=pickItems(byK('g'),8);
  else if(mode==='order')list=pickItems(byK('o'),5);else if(mode==='listen')list=pickItems(ITEMS.filter(x=>x.kind==='p'||(x.kind==='v'&&x.lv===lv)),10);
  else if(mode==='review'){list=shuffle(ITEMS.filter(x=>p.stats[x.id]&&p.stats[x.id].w>0&&p.stats[x.id].b<3)).slice(0,10);if(!list.length)list=pickItems(ITEMS.filter(x=>x.lv===lv),10)}
@@ -347,7 +348,8 @@ function startQuiz(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.sel;let list=
  const ls=sub('l');list=list.concat(r(ls,8));if(ls.length<8)list=list.concat(r(ITEMS.filter(x=>x.kind==='l'&&x.lv===lv-1),8-ls.length))}
  else if(mode==='place')list=placeBlock(5);
  if(KMODES[mode])list=kList(mode,opt);
- if(!list.length)list=pickItems(ITEMS.filter(x=>x.lv===lv),8);
+ if(opt&&opt.same&&opt.same.length)list=opt.same.slice();/* 「もういちど」: おなじ もんだいを もう一度 */
+ if(!list.length)list=pickItems(ITEMS.filter(x=>x.lv===lv),8);SKIP=null;
  Q={mode,lv,qs:list.map(x=>prep(x,mode)),i:0,combo:0,best:0,ok:0,xp:0,hearts:mode==='boss'?3:0,lvOk:{},t0:NOW(),time:mode==='boss'?110:0,fever:false,plv:5,pblock:0,speed:0,quick:0};
  $('#view').hidden=true;$('#nav').hidden=true;const z=$('#quiz');z.hidden=false;z.className='';
  z.innerHTML=`<div class="qtop"><button class="x" id="qx" aria-label="close">✕</button><div class="prog"><b id="qp"></b></div><span class="pill" id="qh"></span></div><div class="tbar" id="tbar" ${mode==='boss'||mode==='ranked'?'':'hidden'}><b id="tb"></b></div><div class="qmain"><div class="qhead"><span id="qm">${masc('n')}</span><div class="combo" id="combo"></div><span class="mult" id="mult" hidden></span></div><div id="qbox"></div></div><div class="fb" id="fb" hidden><div class="in"><div class="fbs"><h3 id="fbh"></h3><div id="fbt"></div></div><button class="btn full" id="fbn">${T('つぎへ','अर्को','Next')}</button></div></div>`;
@@ -398,10 +400,13 @@ function answer(ok,el){const q=Q.qs[Q.i];q.done=true;if(Q.mode==='moshi'){const 
  $('#fbt').innerHTML=q.note+(q.listen?` <button class="play" data-say-seq="1" style="width:38px;height:38px;font-size:14px">▶</button>`:'')+(q.say?` <button class="play" data-say="${esc(q.say)}" style="width:38px;height:38px;font-size:14px;vertical-align:middle">▶</button>`:'');
  if(q.say&&!q.auto&&ok)setTimeout(()=>sayNext(q.say),300);$('#fbn').focus()}
 function next(){if(!Q)return;stopAudio();if(Q.mode==='place'&&placeStep())return;Q.i++;if(Q.i>=Q.qs.length||(Q.mode==='boss'&&Q.hearts<=0))finish();else renderQ()}
-/* 課題が終わったら「つぎ」: ホームのモードの順に次へ進む */
-const NX={vocab:['ことば'],kanji:['かんじ'],ono:['オノマトペ'],grammar:['ぶんぽう'],order:['ならべる'],chokai:['ちょうかい'],listen:['ききわけ'],review:['にがて'],read:['どっかい']};
-const NXO=['vocab','kanji','ono','grammar','order','chokai','listen','review','read'];
-function nextMode(m){const i=NXO.indexOf(m);return i<0?'grammar':NXO[(i+1)%NXO.length]}
+/* 課題が終わったら「つぎ」: 同じセクションの 次の単元へ進む（v5.28）
+   かんじ: 1もじ → じゅくご → くみあわせ → どうおんいぎご → かく → ミックス → かんじメニューへ もどる
+   ほかのセクション: 同じセクションの つぎの もんだい（いま といた もんだいは うしろに まわす） */
+const KCH=['kj1','kjw','kjc','homo','write','kmix'];
+const KNM={kj1:['1もじの よみ','एक कान्जीको पढाइ','Single-kanji readings'],kjw:['じゅくごの よみ','कान्जी शब्दको पढाइ','Compound readings'],kjc:['くみあわせ','जोडेर अर्थ बुझ्ने','Kanji combos'],homo:['どうおんいぎご','उस्तै आवाज, फरक कान्जी','Homophones'],write:['かく（なぞる）','औंलाले लेख्ने','Trace & write'],kmix:['ミックス','सबै मिसाएर','Mixed']};
+function nextStep(m){const i=KCH.indexOf(m);if(i<0)return{m,lab:T('つぎの もんだい','अर्को प्रश्नहरू','Next questions')};const n=KCH[i+1];return n?{m:n,lab:T('つぎ','अर्को','Next')+': '+T(...KNM[n])}:{m:'kmenu',lab:T('かんじ メニューへ','कान्जी मेनुमा','To kanji menu')}}
+function goNext(s,lv,ids){if(s.m==='kmenu')go('kanji');else if(s.m==='write')go('write',{chars:pickWrite(P(),P().kjLv||5)});else startQuiz(s.m,{lv,skip:ids})}
 function finish(){clearInterval(Q.tm);const p=P();const n=Q.qs.length,pct=Q.ok/n;const sec=Math.min(900,(NOW()-Q.t0)/1000|0);
  if(Q.mode==='place'){const o=Q.lvOk;const passed=LV.filter(l=>(o[l]||0)>=4);const failed=LV.find(l=>o[l]!==undefined&&o[l]<4);const st=failed||1;const first=!p.placed;p.start=first?st:Math.min(p.start,st);p.sel=p.start;p.placed=1;save();
   route='res';$('#quiz').hidden=true;$('#view').hidden=false;$('#nav').hidden=true;
@@ -416,7 +421,7 @@ function finish(){clearInterval(Q.tm);const p=P();const n=Q.qs.length,pct=Q.ok/n
  p.hist.unshift({t:NOW(),m:Q.mode,lv:Q.lv,ok:Q.ok,n,xp:Q.xp});p.hist=p.hist.slice(0,60);
  mission('sess',1);if(Q.mode==='grammar')mission('g',1);if(Q.mode==='listen'||Q.mode==='chokai')mission('lis',1);if(Q.mode==='boss')mission('boss',1);
  const newB=checkBadges(p);save();
- const rank=pct>=.9?'S':pct>=.7?'A':pct>=.5?'B':'C';const R={mode:Q.mode,ok:Q.ok,n,xp:Q.xp,best:Q.best,rank,win,lvup,newB,coins,ms:Q.ms,lv:Q.lv};if(Q.ms){const g=Q.ms.G,l=Q.ms.L;R.sG=Math.round(g[0]/Math.max(1,g[1])*120);R.sL=Math.round(l[0]/Math.max(1,l[1])*60);R.line={5:80,4:90,3:95,2:90,1:100}[R.lv]||90;R.pass=R.sG+R.sL>=R.line&&R.sG>=38&&R.sL>=19;p.moshi=(p.moshi||[]);p.moshi.unshift({t:NOW(),lv:Q.lv,g:R.sG,l:R.sL,pass:R.pass});p.moshi=p.moshi.slice(0,20);save()}boardPush();if(R.mode==='ranked'){Object.assign(R,rankedSettle(p,Q));Q=null;go('rankres',R)}else{Q=null;go('res',R)}}
+ const rank=pct>=.9?'S':pct>=.7?'A':pct>=.5?'B':'C';const R={mode:Q.mode,ok:Q.ok,n,xp:Q.xp,best:Q.best,rank,win,lvup,newB,coins,ms:Q.ms,lv:Q.lv,ids:Q.qs.map(q=>q.it&&q.it.id).filter(Boolean),its:Q.qs.map(q=>q.it).filter(Boolean)};if(Q.ms){const g=Q.ms.G,l=Q.ms.L;R.sG=Math.round(g[0]/Math.max(1,g[1])*120);R.sL=Math.round(l[0]/Math.max(1,l[1])*60);R.line={5:80,4:90,3:95,2:90,1:100}[R.lv]||90;R.pass=R.sG+R.sL>=R.line&&R.sG>=38&&R.sL>=19;p.moshi=(p.moshi||[]);p.moshi.unshift({t:NOW(),lv:Q.lv,g:R.sG,l:R.sL,pass:R.pass});p.moshi=p.moshi.slice(0,20);save()}boardPush();if(R.mode==='ranked'){Object.assign(R,rankedSettle(p,Q));Q=null;go('rankres',R)}else{Q=null;go('res',R)}}
 function vRes(R){const p=P();const msg={S:['てんさい！','तपाईं जिनियस!','You are a genius!'],A:['すごい！','धेरै राम्रो!','Awesome!'],B:['いいね！','राम्रो! अझै अभ्यास गरौं।','Nice! Keep practicing.'],C:['だいじょうぶ！','गल्तीबाटै सिकिन्छ!','Mistakes help you learn!']}[R.rank];
  $('#nav').hidden=true;
  $('#view').innerHTML=`<div class="wrap res" style="overflow:hidden"><div class="rays" style="opacity:.5;z-index:-1;background:repeating-conic-gradient(rgba(255,200,46,.35) 0 10deg,transparent 10deg 20deg)"></div>
@@ -427,10 +432,10 @@ function vRes(R){const p=P();const msg={S:['てんさい！','तपाईं �
  ${R.newB.map(b=>`<p class="card" style="display:flex;gap:8px;align-items:center;justify-content:center">${im(b[1])} <b>${b[2]}</b> <span class="sub">${NE(b[3],b[4])}</span></p>`).join('')}
  <p>${T('たからばこを タップ！','सन्दुक थिच्नुहोस्!','Tap the treasure box!')}</p>
  <button class="chest shk" id="chest" aria-label="chest">${im('1f381','')}</button><p id="chestm" style="font-size:26px;font-weight:900;min-height:40px"></p>
- <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn p" id="rnext" style="flex-basis:100%">${T('つぎ','अर्को','Next')}: ${NX[nextMode(R.mode)][0]} ▶</button><button class="btn g" id="ragain">${T('もういちど','फेरि','Again')}</button><button class="btn w" id="rhome">${T('ホーム','होम','Home')}</button></div></div>`;
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn p" id="rnext" style="flex-basis:100%">${nextStep(R.mode).lab} ▶</button><button class="btn g" id="ragain">${T('もういちど','फेरि','Again')}</button><button class="btn w" id="rhome">${T('ホーム','होम','Home')}</button></div></div>`;
  if(R.rank==='S'||R.rank==='A'||R.win){sfx.win();confetti(160);voice('win')}
  if(R.lvup)setTimeout(()=>{if(route==='res'&&!Q)lvUp(lvOf(p.xp))},500);
- $('#ragain').onclick=()=>startQuiz(R.mode);$('#rnext').onclick=()=>{const m=nextMode(R.mode);if(m==='kanji'||m==='ono'||m==='read')go(m);else startQuiz(m)};$('#rhome').onclick=()=>go('home');
+ $('#ragain').onclick=()=>startQuiz(R.mode,{lv:R.lv,same:R.its});$('#rnext').onclick=()=>goNext(nextStep(R.mode),R.lv,R.ids);$('#rhome').onclick=()=>go('home');
  let opened=false;$('#chest').onclick=e=>{if(opened)return;opened=true;const r=Math.random();const jp=r<.04,rare=r<.16;const c=jp?500:rare?150:15+(Math.random()*45|0)+(R.rank==='S'?30:0);p.coins+=c;let tk='';if(Math.random()<.08){p.tickets++;tk=` + ${im('1f39f')}`}save();
   const b=$('#chest');b.classList.remove('shk');b.innerHTML=im(jp?'1f48e':rare?'1f4b0':'1fa99','');const[x,y]=ctr(b);burst(x,y,jp?200:rare?120:60,jp?16:11);flash(jp?'#ffd52e':'#fff');
   $('#chestm').innerHTML=(jp?'JACKPOT!! ':rare?'レア！ ':'')+`+${c} ${im('1fa99')}${tk}`;if(jp){voice('jackpot');sfx.rare();bigText('JACKPOT!','#ffc82e')}else{sfx.coin();if(rare)voice('sr')}}}
@@ -853,8 +858,8 @@ async function vWrite(arg){const p=P();await loadStrokes();if(route!=='write')re
   $('#wshow').onclick=()=>{const h=$('#whint');h.innerHTML=paths.map(d=>`<path d="${esc(d)}"/>`).join('');animateStrokes(h,140);setTimeout(()=>{if(h.isConnected)h.innerHTML=''},paths.length*900+600)};
   $('#wskip').onclick=()=>{idx++;run()}};
  const done=()=>{const lvup=addXp(p,xp);p.coins+=Math.round(xp/3);mission('ok',list.length);save();
-  $('#view').innerHTML=`<div class="wrap res">${masc('h')}<h1>${T('かけた！','लेख्यौं!','Well written!')}</h1><p class="rank" style="font-size:70px">${'★'.repeat(Math.round(stars/Math.max(1,list.length)))}</p><p style="font-size:22px;font-weight:900">+${xp} XP · ${im('1fa99')} +${Math.round(xp/3)}</p><div style="display:grid;gap:12px;max-width:340px;margin:0 auto"><button class="btn y" id="wagain">${T('もっと かく','अझै लेख्ने','Write more')}</button><button class="btn w" id="wback">${T('もどる','फर्कने','Back')}</button></div></div>`;
-  confetti(120);sfx.win();$('#wagain').onclick=()=>go('write',{chars:pickWrite(p,p.kjLv||5)});$('#wback').onclick=()=>go('kanji');if(lvup)lvUp(lvOf(p.xp))};
+  $('#view').innerHTML=`<div class="wrap res">${masc('h')}<h1>${T('かけた！','लेख्यौं!','Well written!')}</h1><p class="rank" style="font-size:70px">${'★'.repeat(Math.round(stars/Math.max(1,list.length)))}</p><p style="font-size:22px;font-weight:900">+${xp} XP · ${im('1fa99')} +${Math.round(xp/3)}</p><div style="display:grid;gap:12px;max-width:340px;margin:0 auto"><button class="btn p" id="wnext">${nextStep('write').lab} ▶</button><button class="btn y" id="wagain">${T('もっと かく','अझै लेख्ने','Write more')}</button><button class="btn w" id="wback">${T('もどる','फर्कने','Back')}</button></div></div>`;
+  confetti(120);sfx.win();$('#wnext').onclick=()=>goNext(nextStep('write'),p.kjLv||5);$('#wagain').onclick=()=>go('write',{chars:pickWrite(p,p.kjLv||5)});$('#wback').onclick=()=>go('kanji');if(lvup)lvUp(lvOf(p.xp))};
  if(!list.length)return go('kanji');run()}
 
 /* onomatopoeia */
