@@ -27,9 +27,9 @@ for (const k in D) {
 const seen = {}; const R = rows.filter(r => { const key = r.n + r.t; if (seen[key]) return false; seen[key] = 1; return true; });
 const T = { c: 'クリーチャー', s: '呪文', e: '装備', l: '土地', t: '罠' };
 for (const t of ['c', 's', 'e', 'l', 't']) {
-  const a = R.filter(r => r.t === t).sort((x, y) => x.q - y.q); const med = a[a.length >> 1].q;
+  const a = R.filter(r => r.t === t).sort((x, y) => x.q - y.q); const med = { c: 1, s: 1, e: 0.65, l: 0.75, t: 1.74 }[t]; // v5.13 しらべの ときの 中央値で 固定（強化しても 基準が 動かない ように）
   console.log('\n## ' + T[t] + ' ' + a.length + '枚  中央値 ' + med.toFixed(2));
-  const hi = a.filter(r => r.q > 1.3), lo = a.filter(r => r.q < 0.75);
+  const hi = a.filter(r => r.q > 1.3 * med), lo = a.filter(r => r.q < 0.75 * med); // 種類ごとの 中央値と くらべる
   console.log('割安（強すぎ）' + hi.length + '：' + hi.reverse().map(r => r.n + '(' + r.r + ' 費用' + r.c + ' ' + r.q.toFixed(2) + ' ' + r.s + ')').join(' / '));
   console.log('割高（弱すぎ）' + lo.length + '：' + lo.map(r => r.n + '(' + r.r + ' 費用' + r.c + ' ' + r.q.toFixed(2) + ' ' + r.s + ')').join(' / '));
 }

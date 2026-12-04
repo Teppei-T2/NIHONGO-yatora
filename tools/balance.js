@@ -54,6 +54,8 @@ const FX1 = {
 const SUB = [{ hp20: 20 }, { dmg: 30 }, { disc: 1 }, { back: 3 }, { cWeak: 2 }, { lvDown: 1 }, { dmgAll: 10 }];
 let subI = 0;
 // v5.8：全回復の呪文は この3種類だけ（SR 以上）。ほかの呪文の全回復は「体力+20」に。土地の全回復は SR 以上だけ（N・R は +20）
+// v5.13：弱すぎる 装備・土地・罠を 強化（費用は そのまま）。オーナー：「弱すぎるカードは強化をお願いします」。tools/cost_audit.md
+const BUFF = {"こいのぼり": {"st": 30, "hp": 15}, "おてら": {"lv": 2}, "はす": {"heal": 1, "hb": 30, "lv": 1}, "トラクター": {"hp20": 20, "hb": 30}, "伏見稲荷大社": {"toll": 30, "lv": 2}, "金閣寺": {"lv": 1, "toll": 50, "heal": 1, "hb": 30}, "浅草寺": {"toll": 30, "hp20": 20, "lv": 1}, "バクタプル": {"toll": 30, "lv": 1}, "ランタン谷": {"setEl": "風", "hb": 20}, "サランコット": {"setEl": "風", "hb": 30}, "ララ湖": {"setEl": "水", "hb": 20}, "ムスタン": {"setEl": "火", "hb": 20}, "沖縄の海": {"setEl": "水", "hb": 30}, "鳥取砂丘": {"setEl": "火", "hb": 30}, "奈良公園": {"setEl": "地", "hb": 20}, "東京タワー": {"toll": 50, "lv": 1}, "東京スカイツリー": {"toll": 70, "lv": 2}, "みなとみらい": {"toll": 30, "lv": 1}, "明石海峡大橋": {"setEl": "水", "toll": 30, "lv": 1}, "東京駅": {"toll": 30, "lv": 1}, "中華街": {"toll": 20, "lv": 1}, "遊園地": {"toll": 20, "hb": 10, "lv": 1}, "空港": {"toll": 20, "sb": 10, "lv": 1}, "病院": {"hp20": 20, "hb": 20}, "コンビニ": {"toll": 20, "lv": 1}, "日光東照宮": {"toll": 40, "prot": 1, "lv": 1}, "ポカラ": {"setEl": "水", "toll": 30, "lv": 1}, "バンディプル": {"toll": 20, "hp20": 20, "lv": 1}, "ジョムソン": {"setEl": "風", "hb": 30}, "名古屋港水族館": {"setEl": "水", "toll": 20, "lv": 1}, "京都タワー": {"toll": 30, "sb": 15, "lv": 1}, "二刀流": {"st": 40, "hp": 25, "regen": 1}, "王冠": {"st": 45, "hp": 40, "nullAb": 1, "shield": 1}, "水晶玉": {"first": 1, "nullEq": 1, "st": 15, "hp": 15}, "サリー": {"hp": 70, "st": 15, "regen": 1}, "白衣": {"hp": 20, "life": 1, "st": 20}, "ふしぎなつぼ": {"st": 60, "hp": 60, "shield": 1, "drain": 1}, "はぐるま": {"st": 60, "hp": 60, "first": 1}, "こうそうビル": {"lv": 3, "toll": 40}, "おおだいこ": {"rest": 1, "disc": 3, "back": 2}, "ブラックホール": {"tollx2": 1, "rest": 1, "back": 3}, "料金所": {"tollx2": 1, "back": 4, "steal": 20}, "こうじちゅう": {"cLap": 3}, "斧": {"st": 35, "hp": 0, "pierce": 1}};
 const HEALK = new Set(['ダサイン', 'ブッダ・ジャヤンティ', 'みかづき']);
 // v5.8：能力を変えるクリーチャー（毒 → 接死）
 const ABMOD = { 'さそり': ['接死'], 'くも': ['接死'], 'ふぐ': ['接死'],
@@ -154,7 +156,7 @@ function creature(d) {
 
 // 土地：引くとお金を同時に持たない。お金は純益の上限まで
 function landCard(d) {
-  const f = Object.assign({}, d.fx); let cost = d.cost; const note = [];
+  const f = Object.assign({}, BUFF[d.name] || d.fx); let cost = d.cost; const note = []; if (BUFF[d.name]) note.push('強化（v5.13）');
   narrow(d, f, note);
   if (f.heal && ['N', 'R'].includes(d.rare)) { delete f.heal; f.hp20 = 20; note.push('全回復→体力+20'); }
   if (f.draw && f.gold) { delete f.gold; note.push('引くので お金の効果を外した'); }
@@ -174,7 +176,7 @@ function landCard(d) {
   for (const id of Object.keys(DEF).sort()) {
     const d = DEF[id]; let o = null; if (d.u) continue;
     if (d.t === 's') o = spell(d); else if (d.t === 'c' && !d.masc) o = creature(d); else if (d.t === 'l') o = landCard(d);
-    else if (d.t === 'e' || d.t === 't') { const f = Object.assign({}, FX1[d.name] || d.fx), note = []; if (FX1[d.name]) note.push('新しい効果'); narrow(d, f, note); o = { cost: d.cost, fx: f, note }; }
+    else if (d.t === 'e' || d.t === 't') { const f = Object.assign({}, BUFF[d.name] || FX1[d.name] || d.fx), note = []; if (FX1[d.name]) note.push('新しい効果'); if (BUFF[d.name]) note.push('強化（v5.13）'); narrow(d, f, note); o = { cost: d.cost, fx: f, note }; }
     if (!o) continue;
     const ch = { cost: o.cost }; if (o.fx) ch.fx = o.fx; if (o.ab) ch.ab = o.ab;
     const same = !o.ab && o.cost === d.cost && (!o.fx || JSON.stringify(o.fx) === JSON.stringify(d.fx));
