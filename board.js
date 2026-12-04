@@ -418,6 +418,9 @@ var CSS = [
 '#bd.dk .dsum{font-weight:900;font-size:14px;text-align:center}#bd.dk .dsum .bad{color:#ff6b81}#bd.dk .dsum .good{color:#5cff9d}',
 '#bdo{position:fixed;inset:0;z-index:55;background:rgba(10,4,30,.75);display:grid;place-items:center;padding:14px;overflow:auto}',
 '#bdo .bx{background:linear-gradient(160deg,#2a1260,#120634);border:3px solid #ffd23f;border-radius:20px;padding:14px;max-width:420px;width:100%;color:#fff;box-shadow:0 0 30px rgba(255,210,63,.5)}',
+// 小さいスマホでも「使う」「OK」などのボタンが 画面の外に出ないように、いちばん下のボタンの列は 画面の下に くっつける
+'#bdo .bx>.row:last-child{position:sticky;bottom:-14px;z-index:5;margin:10px -14px -14px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(18,6,52,.6),#120634 35%);border-radius:0 0 17px 17px}',
+'@media (max-height:700px){#bdo .ycbig .yc{--w:min(170px,26vh)!important}}',
 '#bdo h2{margin:0 0 6px;font-size:21px}#bdo .tx{white-space:pre-line;font-size:16px;line-height:2;background:rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;margin:8px 0}',
 '#bdo .big{width:110px;height:110px;display:block;margin:4px auto}#bdo .big svg,#bdo .big img{width:100%;height:100%;object-fit:contain}',
 '#bdo .st{display:flex;gap:8px;justify-content:center;font-weight:900;font-size:17px;flex-wrap:wrap}',
