@@ -20,6 +20,13 @@ const GOLDK = new Set(['ちょきん', 'モモ', 'お年玉', '給料日', 'イ�
 const MVK = new Set(['リキシャ', 'トラック', 'しんかんせん', '新幹線の旅', 'ヘリコプター']);
 const DRAWK = new Set(['ダルバート', 'おにぎり', 'おちゃ', 'どうぐばこ', '花見', 'ガイジャトラ', 'クリスマス', 'みかづき', 'こうじょう', 'ルンビニ', '郵便局', 'くろねこ', 'いたずらお化け']);
 const INCK = new Set(['尾瀬', '草津温泉', '白川郷', 'カトマンズ・ダルバール広場', 'アンナプルナ', 'サガルマータ', '天の川', 'てらす太陽']); // 周回ごとの収入（土地）
+// v5.7（EFFECTS.md 段階①）：引く呪文は「引いて 1枚捨てる」（ルーティング）。純粋に増えるのは おにぎり・おちゃ・みかづき だけ
+const LOOTK = new Set(['ダルバート', 'どうぐばこ', '花見', 'クリスマス', 'ガイジャトラ']);
+// v5.7：墓地・除外を使う 新しい効果を 持たせるカード（段階③で もっと ふやす）
+const FX1 = {
+  '大掃除': { recycle: 1, disc: 1 }, '誕生日': { regrow: 1 }, 'お盆休み': { reclaim: 1, back: 2 }, 'ガチャガチャ': { reclaim: 2 },
+  'カレー': { mill: 3 }, 'すし': { disc: 1, exG: 2 }, '七夕': { disc: 1, fb: 1 }, '月見': { dmg: 30, fb: 1 }, 'たなばた': { back: 3, fb: 1 }
+};
 const SUB = [{ heal: 1 }, { dmg: 30 }, { disc: 1 }, { back: 3 }, { cWeak: 2 }, { lvDown: 1 }, { dmgAll: 10 }];
 let subI = 0;
 function narrow(d, f, note) {
@@ -39,6 +46,12 @@ function narrow(d, f, note) {
 function otherValue(f) {
   let v = 0;
   if (f.draw) v += 20 * f.draw;
+  if (f.loot) v -= 10 * f.loot;
+  if (f.regrow) v += 35 * f.regrow;
+  if (f.reclaim) v += 20 * f.reclaim;
+  if (f.recycle) v += 20;
+  if (f.mill) v += 8 * f.mill;
+  if (f.exG) v += 6 * f.exG;
   if (f.heal) v += 30;
   if (f.dmg) v += f.dmg * 1.3;
   if (f.dmgAll) v += f.dmgAll * 2.5;
@@ -48,13 +61,17 @@ function otherValue(f) {
   if (f.mv) v += MV.find(m => m && m[0] === f.mv)[1];
   for (const k of ['cSeal']) if (f[k]) v += 20 * f[k];
   for (const k of ['cWeak', 'cPoor', 'cSlow', 'bToll']) if (f[k]) v += 15 * f[k];
+  if (f.fb) v *= 1.5;
   return v;
 }
-const goldValue = f => (f.gold || 0) + 4 * (f.goldLand || 0) + 4 * (f.steal || 0);
+const goldValue = f => (f.gold || 0) + (f.gN || 0) + 4 * (f.goldLand || 0) + 4 * (f.steal || 0);
 
 function spell(d) {
-  const f = Object.assign({}, d.fx), r = d.rare, note = [];
+  const f = Object.assign({}, FX1[d.name] || d.fx), r = d.rare, note = [];
+  if (FX1[d.name]) note.push('新しい効果（墓地・除外）');
+  delete f.once;
   narrow(d, f, note);
+  if (f.draw && LOOTK.has(d.name)) { f.loot = 1; note.push('引いて1枚捨てる'); }
   // 原則3：サイコロは「足す」をやめて「目を選ぶ」
   const s = (f.dice || 0) + (f.dbl ? 4 : 0) + (f.two ? 3 : 0);
   if (s) {
@@ -65,8 +82,9 @@ function spell(d) {
   if (f.draw && goldValue(f)) { delete f.gold; delete f.goldLand; delete f.steal; note.push('引くので お金の効果を外した'); }
   let cost;
   const G = goldValue(f), O = otherValue(f);
-  if (G) { // 原則2：お金のカードは使い切り。純益は上限まで
-    f.once = 1; cost = Math.max(10, c10(G - CAP[r] + O / MULT[r]));
+  if (G) { // 原則2（v5.7）：お金は 次の自分のターンのはじめに入る（同じターンに つなげられない）。純益は上限まで
+    if (f.gold) { f.gN = f.gold; delete f.gold; note.push('お金は次のターン'); }
+    cost = Math.max(10, c10(G - CAP[r] + O / MULT[r]));
   } else cost = Math.max(10, r10(O / MULT[r]));
   return { cost, fx: f, note };
 }

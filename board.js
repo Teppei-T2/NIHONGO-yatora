@@ -156,7 +156,12 @@ function fxText(d) {
     if (f.steal) a.push('相手のゴールドの' + f.steal + '%を奪う。'); if (f.disc) a.push('相手の手札を' + f.disc + '枚捨てさせる。');
     if (f.dmgAll) a.push('相手のクリーチャー全部に' + f.dmgAll + 'ダメージ（結界の土地をのぞく）。'); if (f.lvDown) a.push('相手の土地1つのレベルを' + f.lvDown + '下げる（最低1）。');
     if (f.goldLand) a.push('自分の土地1つにつき' + f.goldLand + 'ゴールドを獲得。'); if (f.back) a.push('相手を' + f.back + 'マス後ろへもどす。');
-    if (f.once) a.push('使い切り：使うと このゲームでは 山札にもどらない。');
+    if (f.loot) a.push('そのあと 手札を' + f.loot + '枚 選んで 捨てる。');
+    if (f.gN) a.push('⏳ 次の 自分のターンの はじめに ' + f.gN + 'ゴールドを 獲得する。');
+    if (f.regrow) a.push('自分の墓地のカードを' + f.regrow + '枚 選んで 手札にもどす。'); if (f.reclaim) a.push('自分の墓地のカードを' + f.reclaim + '枚 選んで 山札の一番上に もどす。');
+    if (f.recycle) a.push('自分の墓地のカードを 全部 山札にもどして シャッフルする。'); if (f.mill) a.push('相手の山札の上' + f.mill + '枚を 相手の墓地へ 送る。');
+    if (f.exG) a.push('相手の墓地のカードを' + f.exG + '枚（費用の高い順）除外する。');
+    if (f.fb) a.push('⚰️ フラッシュバック：墓地にあるとき、もう1回 使える（使ったら 除外）。');
     var ck = curseOf(f); if (ck) a.push('😈呪い「' + CURSE[ck][0] + '」を' + (CURSE[ck][2] ? '自分' : '相手') + 'にかける：' + (CURSE[ck][2] ? '' : '相手の') + CURSE[ck][1] + '（相手の' + f[ck] + 'ターン）。呪いは1人1つ、新しい呪いで上書き。');
   }
   if (d.t === 'l') {
@@ -221,9 +226,9 @@ var GOAL = 2000, START = 500, MAXR = 25;
 
 var G = null; // ゲームの状態
 function newGame(meSorc) {
-  var me = { name: (window.YT && YT.P() && YT.P().name) || 'あなた', me: 1, gold: START, pos: 0, hand: [], deck: myDeck(), disc: [], sorc: DEF[meSorc] || DEF.yaku, gates: {}, rest: 0, dice: 0, dbl: 0, two: 0, col: '#ff5fa8' };
+  var me = { name: (window.YT && YT.P() && YT.P().name) || 'あなた', me: 1, gold: START, pos: 0, hand: [], deck: myDeck(), disc: [], ex: [], gN: 0, sorc: DEF[meSorc] || DEF.yaku, gates: {}, rest: 0, dice: 0, dbl: 0, two: 0, col: '#ff5fa8' };
   var npcS = shuffle(['1f9d9','1f977','1f9da','1f451','1fadb','1f9d1-200d-1f33e','1f9d1-200d-1f3ed','1f9d1-200d-1f527','1f1f3-1f1f5'])[0];
-  var npc = { name: 'ロボまる', npc: 1, gold: START, pos: 0, hand: [], deck: npcDeck(), disc: [], sorc: DEF[npcS], gates: {}, rest: 0, dice: 0, dbl: 0, two: 0, col: '#2f8bff' };
+  var npc = { name: 'ロボまる', npc: 1, gold: START, pos: 0, hand: [], deck: npcDeck(), disc: [], ex: [], gN: 0, sorc: DEF[npcS], gates: {}, rest: 0, dice: 0, dbl: 0, two: 0, col: '#2f8bff' };
   [me, npc].forEach(function (q) { if (q.sorc.fx.startGold) q.gold += q.sorc.fx.startGold; });
   G = { pl: [me, npc], cur: 0, round: 1, land: SQ.map(function (s) { return s.k === 'land' ? { owner: -1, lv: 0, el: s.el, cr: null, hpNow: 0, trap: null } : null; }), log: [], over: false, used: false };
   [me, npc].forEach(function (p) { for (var i = 0; i < 5; i++) drawCard(p, true); });
@@ -306,11 +311,11 @@ function npcDeck() {
 }
 function handMax(p) { return p.sorc.fx.hand2 ? 8 : 6; }
 function drawCard(p, quiet) {
-  if (!p.deck.length) { p.deck = shuffle(p.disc); p.disc = []; }
+  if (!p.deck.length && p.disc.length) { p.deck = shuffle(p.disc); p.disc = []; if (G && G.log) log('🔄 ' + p.name + 'の 山札が なくなった。墓地を シャッフルして 山札にもどした。'); }
   if (!p.deck.length) return null;
   var c = p.deck.pop(); p.hand.push(c); if (!quiet) log(p.name + 'は カードを1枚引いた。'); return c;
 }
-// 土地を空き地にもどす。そこのクリーチャーと罠は 持ち主の捨て札へ（カードが消えないように）
+// 土地を空き地にもどす。そこのクリーチャーと罠は 持ち主の墓地へ（カードが消えないように）
 function clearLand(i) {
   var l = G.land[i], q = l.owner >= 0 ? G.pl[l.owner] : null;
   if (q && l.cr) q.disc.push(l.cr); if (q && l.trap) q.disc.push(l.trap);
@@ -362,6 +367,8 @@ var CSS = [
 ':is(#bd,#bdo) .pl{border-radius:10px;padding:3px 6px;font-size:11px;line-height:1.35;background:rgba(255,255,255,.1);border:2px solid transparent}',
 ':is(#bd,#bdo) .pl.on{border-color:#ffd23f;box-shadow:0 0 10px #ffd23f}',
 ':is(#bd,#bdo) .pl b{font-size:13px}',
+':is(#bd,#bdo) .pl .zn u{text-decoration:none;display:inline-block;padding:0 5px;margin:1px 0;border-radius:8px;background:rgba(255,255,255,.18);cursor:pointer}',
+'#bdo .zg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:60vh;overflow:auto}#bdo .zg .cd{cursor:pointer}',
 ':is(#bd,#bdo) .pl .crs{display:inline-block;margin-top:2px;padding:0 6px;border-radius:8px;background:linear-gradient(90deg,#7a1fa2,#d6249f);color:#fff;font-weight:800;animation:crsP 1.2s ease-in-out infinite alternate}',
 '@keyframes crsP{to{box-shadow:0 0 10px #d6249f}}',
 ':is(#bd,#bdo) .blg{flex:1;min-height:0;overflow:auto;font-size:12px;line-height:1.4;background:rgba(0,0,0,.25);border-radius:10px;padding:4px 6px}',
@@ -498,7 +505,7 @@ function render() {
   var root = $('#bd'); if (!root || !G) return;
   var me = G.pl[0], np = G.pl[1];
   function plH(p, i) {
-    return '<div class="pl ' + (G.cur === i ? 'on' : '') + '" style="color:' + p.col + '"><b style="color:#fff">' + esc(p.name) + '</b><br><span style="color:#fff">💰' + p.gold + 'G　資産' + assets(i) + '</span><br><span style="color:#fff">🃏' + p.hand.length + '　' + kt('関所') + (p.gates.A ? 'A✓' : 'A・') + (p.gates.B ? 'B✓' : 'B・') + '</span>' + (p.curse ? '<br><span class="crs">😈' + CURSE[p.curse.k][0] + '・のこり' + p.curse.n + '</span>' : '') + '</div>';
+    return '<div class="pl ' + (G.cur === i ? 'on' : '') + '" style="color:' + p.col + '"><b style="color:#fff">' + esc(p.name) + '</b><br><span style="color:#fff">💰' + p.gold + 'G　資産' + assets(i) + '</span><br><span style="color:#fff">🃏' + p.hand.length + '　' + kt('関所') + (p.gates.A ? 'A✓' : 'A・') + (p.gates.B ? 'B✓' : 'B・') + '</span><br><span class="zn" style="color:#fff">📚' + p.deck.length + ' <u data-z="' + i + ':disc">⚰️' + p.disc.length + '</u> <u data-z="' + i + ':ex">🚫' + p.ex.length + '</u>' + (p.gN ? ' ⏳+' + p.gN : '') + '</span>' + (p.curse ? '<br><span class="crs">😈' + CURSE[p.curse.k][0] + '・のこり' + p.curse.n + '</span>' : '') + '</div>';
   }
   var b = '';
   for (var i = 0; i < 24; i++) b += sqHTML(i);
@@ -509,6 +516,7 @@ function render() {
   var lg = $('#bdlg'); if (lg) lg.scrollTop = 1e6;
   renderHand();
   root.querySelectorAll('.sq').forEach(function (e) { e.onclick = function () { sqInfo(+e.dataset.i); }; });
+  root.querySelectorAll('[data-z]').forEach(function (e) { e.onclick = function (ev) { ev.stopPropagation(); var z = e.dataset.z.split(':'); zoneView(+z[0], z[1]); }; });
 }
 function placeTok() {
   G.pl.forEach(function (p, k) {
@@ -637,6 +645,7 @@ async function turn() {
   if (G.over) return;
   var pi = G.cur, p = G.pl[pi]; G.used = false; G.acted = 0; render();
   log('―― ' + p.name + 'の番 ――');
+  if (p.gN) { p.gold += p.gN; log('⏳ ' + p.name + 'は 前のターンの カードで ' + p.gN + 'ゴールドを 受け取った。'); p.gN = 0; render(); }
   if (p.rest > 0) { p.rest--; log(p.name + 'は 休み。'); await sleep(700); tickCurse(pi); return next(); }
   var got = drawCard(p); render(); await sleep(300);
   if (p.sorc.fx.mvSel) { var ms = mvR(p.sorc.fx.mvSel); if (!p.mv || mvS(ms) > mvS(p.mv)) p.mv = ms; }
@@ -644,8 +653,10 @@ async function turn() {
   if (p.me) {
     G.prep = true;
     while (true) {
-      var ch = await choose([['🎲 サイコロを振る', 'roll', 'g']], '準備フェーズ：呪文・土地・罠のカードを 何枚でも使える（光っているカード）。', function (d) { return canUse(pi, d); });
+      var fbB = fbList(pi).map(function (k) { var dd = DEF[p.disc[k]]; return ['⚰️ ' + esc(dd.name) + 'を 墓地から（' + costOf(p, dd) + 'G）', { g: k }, 'p']; });
+      var ch = await choose([['🎲 サイコロを振る', 'roll', 'g']].concat(fbB), '準備フェーズ：呪文・土地・罠のカードを 何枚でも使える（光っているカード）。', function (d) { return canUse(pi, d); });
       if (ch === 'roll') break;
+      if (ch && ch.g !== undefined) { await useCard(pi, ch.g, 1); render(); if (G.over) return; continue; }
       if (ch && ch.hand !== undefined) { var r = await useCard(pi, ch.hand); render(); if (G.over) return; }
     }
   } else { await npcPre(pi); }
@@ -825,6 +836,42 @@ async function terrCmd(pi) {
 }
 function landOk(l, pi, f) { return l.owner === pi && (!f.lv || l.lv < 5) && (!f.el || (l.cr && DEF[l.cr].el !== '無' && DEF[l.cr].el !== l.el)); }
 /* いま使えるか（対象がいないカードは 光らせない） */
+// 墓地・除外（EFFECTS.md A-2）
+function fbList(pi) { var p = G.pl[pi], a = []; p.disc.forEach(function (id, k) { var d = DEF[id]; if (d && d.t === 's' && d.fx && d.fx.fb && canUse(pi, d)) a.push(k); }); return a; }
+// 自分の手札を n 枚 捨てる（ルーティング）。人は選ぶ、ロボは いちばん安いカード
+async function discardOwn(pi, n) {
+  var p = G.pl[pi];
+  for (var i = 0; i < n && p.hand.length; i++) {
+    var k = -1;
+    if (p.me) { var c = await choose([], '手札を1枚 選んで 墓地へ 捨てる。', function () { return true; }, '🗑 捨てる'); k = c && c.hand !== undefined ? c.hand : 0; }
+    else { k = 0; p.hand.forEach(function (x, j) { if (DEF[x].cost < DEF[p.hand[k]].cost) k = j; }); }
+    var id = p.hand.splice(k, 1)[0]; p.disc.push(id); log(p.name + 'は「' + DEF[id].name + '」を 捨てた。');
+  }
+  render();
+}
+// 自分の墓地から1枚 選ぶ（ロボは いちばん費用の高いカード）。やめたら -1
+function pickGrave(pi, msg) {
+  var p = G.pl[pi];
+  if (!p.disc.length) return Promise.resolve(-1);
+  if (!p.me) { var b = 0; p.disc.forEach(function (x, j) { if (DEF[x].cost > DEF[p.disc[b]].cost) b = j; }); return Promise.resolve(b); }
+  return new Promise(function (res) {
+    var o = modal('<h2>⚰️ ' + kt('墓地') + '</h2><p>' + kt(msg) + '</p>' + zoneGrid(p.disc, 1) + '<div class="row"><button class="b k" id="bdcl">やめる</button></div>');
+    o.querySelectorAll('[data-zk]').forEach(function (e) { e.onclick = function () { closeM(o); res(+e.dataset.zk); }; });
+    $('#bdcl', o).onclick = function () { closeM(o); res(-1); };
+  });
+}
+function zoneGrid(ids, pick) {
+  if (!ids.length) return '<p class="note">' + kt('カードは ありません。') + '</p>';
+  var a = ids.map(function (id, k) { return [id, k]; }).reverse(); // 新しいものから
+  return '<div class="zg">' + a.map(function (x) { return '<div class="cd cdy' + (pick ? ' ok' : '') + '" data-zk="' + x[1] + '">' + ycard(DEF[x[0]], { w: 76 }) + '</div>'; }).join('') + '</div>';
+}
+// 山札・墓地・除外を見る（だれでも見られる。山札は枚数だけ）
+function zoneView(i, z) {
+  var p = G.pl[i], t = z === 'ex' ? '🚫 除外' : '⚰️ 墓地';
+  var o = modal('<h2>' + esc(p.name) + 'の ' + kt(t) + '（' + p[z].length + '）</h2><p class="note">' + kt(z === 'ex' ? '除外された カードは このゲームでは もどらない。' : '使った カード・倒れた クリーチャー・捨てた カード。山札が なくなったら シャッフルして 山札に もどる。') + '　📚' + kt('山札') + ' ' + p.deck.length + '</p>' + zoneGrid(p[z]) + '<div class="row"><button class="b k" id="bdcl">とじる</button></div>');
+  o.querySelectorAll('[data-zk]').forEach(function (e) { e.onclick = function () { info(p[z][+e.dataset.zk]); }; });
+  $('#bdcl', o).onclick = function () { closeM(o); }; o.onclick = function (e) { if (e.target === o) closeM(o); };
+}
 function canUse(pi, d) {
   var f = d.fx || {}, p = G.pl[pi];
   if (['s', 'l', 't'].indexOf(d.t) < 0 || costOf(p, d) > p.gold) return false;
@@ -834,6 +881,7 @@ function canUse(pi, d) {
   if (d.t === 't') return some(function (l) { return l.owner === pi && !l.trap; });
   if (f.dmg && !some(function (l) { return l.owner === 1 - pi && l.cr && !l.prot && DEF[l.cr].ab.indexOf('呪文無効') < 0; })) return false;
   if (f.lvDown && !some(function (l) { return l.owner === 1 - pi && !l.prot && l.lv > 1; })) return false;
+  if ((f.regrow || f.reclaim) && !p.disc.length) return false;
   return true;
 }
 function whyNot(pi, d) {
@@ -847,8 +895,8 @@ function whyNot(pi, d) {
   return '';
 }
 /* カードを使う（サイコロの前） */
-async function useCard(pi, k) {
-  var p = G.pl[pi], id = p.hand[k], d = DEF[id], f = d.fx, c = costOf(p, d), opp = G.pl[1 - pi], tgt = -1;
+async function useCard(pi, k, fromG) {
+  var p = G.pl[pi], src = fromG ? p.disc : p.hand, id = src[k], d = DEF[id], f = d.fx, c = costOf(p, d), opp = G.pl[1 - pi], tgt = -1;
   if (c > p.gold) return false;
   if (d.t === 's' && cursed(p, 'cSeal')) { log(p.name + 'は 封印の呪いで 呪文を使えない。'); return false; }
   if (d.t === 'l') {
@@ -867,9 +915,8 @@ async function useCard(pi, k) {
     tgt = p.me ? await pickLand(function (i) { var l = G.land[i]; return l && l.owner === 1 - pi && !l.prot && l.lv > 1; }, 'レベルを下げる 相手の土地を選ぶ。') : (function () { var b = -1; lands(1 - pi).forEach(function (i) { var l = G.land[i]; if (!l.prot && l.lv > 1 && (b < 0 || l.lv > G.land[b].lv)) b = i; }); return b; })();
     if (tgt < 0) return false;
   }
-  p.hand.splice(k, 1); p.gold -= c; log(p.name + 'は「' + d.name + '」を使った。（費用' + c + 'G）');
+  src.splice(k, 1); p.gold -= c; log(p.name + 'は「' + d.name + '」を' + (fromG ? '墓地から ' : '') + '使った。（費用' + c + 'G）');
   if (d.t === 't') { G.land[tgt].trap = id; log(p.name + 'は 土地に 罠を設置した。'); render(); return true; }
-  if (!f.once) p.disc.push(id); else log('（使い切りの カード。このゲームでは もどらない）');
   if (d.t === 'l') {
     var l = G.land[tgt];
     if (f.lv) { l.lv = Math.min(5, l.lv + f.lv); log('土地のレベルが ' + l.lv + 'になった。'); }
@@ -886,6 +933,13 @@ async function useCard(pi, k) {
   } else {
     if (f.gold) { p.gold += f.gold; log(f.gold + 'ゴールドを獲得。'); }
     if (f.draw) for (var q = 0; q < f.draw; q++) drawCard(p);
+    if (f.loot) await discardOwn(pi, f.loot);
+    if (f.gN) { p.gN += f.gN; log('⏳ 次の ' + p.name + 'のターンの はじめに ' + f.gN + 'ゴールドが 入る。'); }
+    if (f.regrow) for (var rg = 0; rg < f.regrow && p.disc.length; rg++) { var gk = await pickGrave(pi, '墓地から 手札にもどすカードを選ぶ。'); if (gk < 0) break; var gid = p.disc.splice(gk, 1)[0]; p.hand.push(gid); log(p.name + 'は 墓地の「' + DEF[gid].name + '」を 手札にもどした。'); }
+    if (f.reclaim) for (var rc2 = 0; rc2 < f.reclaim && p.disc.length; rc2++) { var gk2 = await pickGrave(pi, '墓地から 山札の一番上に もどすカードを選ぶ。'); if (gk2 < 0) break; var gid2 = p.disc.splice(gk2, 1)[0]; p.deck.push(gid2); log(p.name + 'は 墓地の「' + DEF[gid2].name + '」を 山札の一番上に もどした。'); }
+    if (f.recycle) { var nR = p.disc.length; p.deck = shuffle(p.deck.concat(p.disc)); p.disc = []; log(p.name + 'は 墓地の ' + nR + '枚を 山札にもどして シャッフルした。'); }
+    if (f.mill) { var nm = 0; for (var mi = 0; mi < f.mill && opp.deck.length; mi++) { opp.disc.push(opp.deck.pop()); nm++; } log(opp.name + 'の 山札の上 ' + nm + '枚が 墓地へ 行った。'); }
+    if (f.exG) { var ne = 0; for (var xi = 0; xi < f.exG && opp.disc.length; xi++) { var bx = 0; opp.disc.forEach(function (x, j) { if (DEF[x].cost > DEF[opp.disc[bx]].cost) bx = j; }); var xid = opp.disc.splice(bx, 1)[0]; opp.ex.push(xid); ne++; log('🚫 ' + opp.name + 'の 墓地の「' + DEF[xid].name + '」を 除外した。'); } if (!ne) log(opp.name + 'の 墓地は 空っぽ。'); }
     if (f.heal) { lands(pi).forEach(function (i) { var l = G.land[i]; if (l.cr) l.hpNow = DEF[l.cr].hp; }); log('自分のクリーチャーが 全回復した。'); }
     if (f.dice) p.dice += f.dice; if (f.dbl) p.dbl = 1; if (f.two) p.two = 1;
     if (f.mv) { var nv = mvR(f.mv); if (!p.mv || mvS(nv) > mvS(p.mv)) p.mv = nv; log('次の移動は ' + p.mv[0] + '〜' + p.mv[1] + ' から 選べる。'); }
@@ -902,6 +956,7 @@ async function useCard(pi, k) {
       if (L.hpNow <= 0) { legacy(L.owner, L.cr); clearLand(tgt); log('クリーチャーが倒れ、その土地は空き地になった。'); }
     }
   }
+  if (fromG) { p.ex.push(id); log('🚫「' + d.name + '」は 除外された（もう もどらない）。'); } else p.disc.push(id);
   sfx('win'); render(); return true;
 }
 
@@ -996,7 +1051,7 @@ async function battle(pi, i, k) {
   if (dDead) legacy(l.owner, l.cr); if (aDead) legacy(pi, aid);
   if (dDead && !aDead && R.aAb && aD.ab.indexOf('突撃') >= 0 && R.dh < 0) { var tv = Math.min(-R.dh * 2, Math.max(0, o.gold)); if (tv > 0) { o.gold -= tv; p.gold += tv; log('突撃！ あまったダメージ ' + (-R.dh) + ' × 2 = ' + tv + 'ゴールドを 奪った。'); } }
   if (dDead && !aDead) {
-    o.disc.push(l.cr); if (l.trap) { o.disc.push(l.trap); l.trap = null; } // 相手の罠は 土地といっしょに 奪わない（相手の捨て札へ）
+    o.disc.push(l.cr); if (l.trap) { o.disc.push(l.trap); l.trap = null; } // 相手の罠は 土地といっしょに 奪わない（相手の墓て札へ）
     l.owner = pi; l.cr = aid; l.hpNow = aF.regen ? aDef(aid).hp : Math.max(1, Math.min(aDef(aid).hp, R.ah)); // 上乗せの体力から先に減る
     log(p.name + 'の 勝利！ 土地を奪った。' + aD.name + 'の体力 ' + aD.hp + ' → ' + l.hpNow + (R.ah < R.A.hp && l.hpNow === aD.hp ? '（ダメージは 装備などが受けた）' : '') + '。'); sfx('win');
   } else if (dDead && aDead) {
@@ -1084,12 +1139,13 @@ async function npcPre(pi) {
   p.hand.forEach(function (id, k) {
     var d = DEF[id], f = d.fx || {}, c = costOf(p, d), sc = 0; if (!canUse(pi, d)) return;
     if (d.t === 's' && cursed(p, 'cSeal')) return;
-    if (d.t === 's') { if (f.gold) sc = f.gold - c; if (f.draw) sc = p.gold - c >= 200 ? 30 * f.draw - c / 2 : 0; if (f.steal) sc = G.pl[1 - pi].gold * f.steal / 100 - c; if (f.dmg && npcDmgTarget(pi) >= 0) sc = 60; if (f.heal) sc = lands(pi).some(function (i) { var l = G.land[i]; return l.cr && l.hpNow < DEF[l.cr].hp; }) ? 40 : 0; if (f.disc) sc = 25; if (f.dice || f.dbl || f.two) sc = 10; if (f.mv) sc = p.mv && mvS(p.mv) >= mvS(mvR(f.mv)) ? 0 : 20; if (f.goldLand) sc = f.goldLand * lands(pi).length - c; if (f.dmgAll) sc = 25 * lands(1 - pi).length; if (f.lvDown) sc = lands(1 - pi).some(function (i) { return G.land[i].lv > 1 && !G.land[i].prot; }) ? 70 : 0; if (f.back) sc = 15; var ck = curseOf(f); if (ck) { var tp = CURSE[ck][2] ? p : G.pl[1 - pi]; sc = tp.curse && (tp.curse.k === ck || (tp === p && !CURSE[tp.curse.k][2])) ? 0 : ck === 'bToll' ? 20 * lands(pi).length : ck === 'cPoor' ? 15 * lands(1 - pi).length : 50; } }
+    if (d.t === 's') { if (f.gold) sc = f.gold - c; if (f.draw) sc = p.gold - c >= 200 ? 30 * f.draw - c / 2 : 0; if (f.steal) sc = G.pl[1 - pi].gold * f.steal / 100 - c; if (f.dmg && npcDmgTarget(pi) >= 0) sc = 60; if (f.heal) sc = lands(pi).some(function (i) { var l = G.land[i]; return l.cr && l.hpNow < DEF[l.cr].hp; }) ? 40 : 0; if (f.disc) sc = 25; if (f.dice || f.dbl || f.two) sc = 10; if (f.mv) sc = p.mv && mvS(p.mv) >= mvS(mvR(f.mv)) ? 0 : 20; if (f.goldLand) sc = f.goldLand * lands(pi).length - c; if (f.dmgAll) sc = 25 * lands(1 - pi).length; if (f.lvDown) sc = lands(1 - pi).some(function (i) { return G.land[i].lv > 1 && !G.land[i].prot; }) ? 70 : 0; if (f.back) sc = 15; if (f.gN) sc = f.gN - c; if (f.regrow) sc = 35; if (f.reclaim) sc = 15; if (f.recycle) sc = p.deck.length < 6 ? 30 : 0; if (f.mill) sc = 8 * f.mill; if (f.exG) sc = G.pl[1 - pi].disc.length ? 8 * f.exG : 0; var ck = curseOf(f); if (ck) { var tp = CURSE[ck][2] ? p : G.pl[1 - pi]; sc = tp.curse && (tp.curse.k === ck || (tp === p && !CURSE[tp.curse.k][2])) ? 0 : ck === 'bToll' ? 20 * lands(pi).length : ck === 'cPoor' ? 15 * lands(1 - pi).length : 50; } }
     if (d.t === 'l' && npcLandTarget(pi, f) >= 0) sc = (f.lv ? 80 * f.lv : 0) + (f.toll ? 50 : 0) + (f.inc ? 40 : 0) + (f.hb || f.sb ? 35 : 0) + (f.gold || 0) / 2 + (f.draw ? 25 : 0) + 15;
     if (d.t === 't' && npcTrapTarget(pi) >= 0) sc = 45;
     if (p.gold - c < 120) sc -= 40;
     if (sc > score) { score = sc; best = k; }
   });
+  if (best < 0 && score <= 0) { var fl = fbList(pi); if (fl.length && p.gold - costOf(p, DEF[p.disc[fl[0]]]) >= 150) { var u2 = await useCard(pi, fl[0], 1); await sleep(500); if (u2 && (p.npcN = (p.npcN || 0) + 1) < 5) return npcPre(pi); } }
   if (best >= 0) { var used = await useCard(pi, best); await sleep(500); if (used && (p.npcN = (p.npcN || 0) + 1) < 5) return npcPre(pi); }
   p.npcN = 0;
 }
@@ -1138,7 +1194,7 @@ function npcEq(p, mine, other, l, atk, otherEq) {
 
 /* ---------- 終わり ---------- */
 function endGame(w, why) {
-  if (G.over) return; G.over = true;
+  if (G.over) return; G.over = true; G.why = why;
   if (w < 0) { var a0 = assets(0), a1 = assets(1); w = a0 >= a1 ? 0 : 1; log('ラウンド終了。資産の多いほうの勝利。'); }
   var WHY = { goal: G.pl[w].name + 'が 目標資産 ' + GOAL + 'ゴールドで 城に到着した。', round: MAXR + 'ラウンドが 終わった。資産の多いほうの勝利。', broke: G.pl[1 - w].name + 'の ゴールドと 土地が なくなった（破産）。', jackpot: G.pl[w].name + 'が 伝説の大当たり（5000分の1）を引いた！' }[why] || '';
   var me = G.pl[0], win = w === 0, rank = win ? 1 : 2, prize = prizeOf(rank, G.pl.length);
@@ -1162,6 +1218,8 @@ var RULE = [
 '【7 終わり】手札が6枚を超えたら 捨てる。ゴールドがマイナスなら 土地を価値の80%で売る。土地もなければ 城から100ゴールドで再出発。',
 '【通行料】価値 × 0.5 × 連鎖倍率（同じ属性の土地 2つ1.5倍・3つ1.8倍・4つ2倍・5つ以上2.2倍）。',
 '【戦闘】攻める側が先（守る側だけ先制なら守る側が先）。守る側は、属性が土地と同じなら 体力+（レベル × 10）。ダメージは のこる（周回でも回復しない。能力「再生」は 周回で全回復）。',
+'【墓地と除外】使ったカード・倒れたクリーチャー・捨てたカードは「⚰️墓地」へ。山札が0枚になったら 墓地をシャッフルして 山札にもどす。「🚫除外」されたカードは このゲームでは もどらない。自分と相手の ⚰️・🚫 を押すと 中身が見られる。',
+'【お金のカード】大きなお金は ⏳次の自分のターンの はじめに 入る。',
 '【デッキ】' + DMAX + '枚ちょうど。同じカードは4枚まで（持っている枚数まで）。はじめに40枚のスターターがもらえる。'
 ];
 function welcome(after) {
@@ -1376,5 +1434,5 @@ function info(id, extra, after) {
   var o = modal(cardHTML(DEF[id]) + (extra || '') + craftHTML(id) + '<div class="row"><button class="b k" id="bdcl">とじる</button></div>');
   $('#bdcl', o).onclick = closeM; o.onclick = function (e) { if (e.target === o) closeM(); }; bindCraft(o, id, after); return o;
 }
-window.YBoard = { _end: function (w, y) { return endGame(w, y); }, _sim: simBattle, _battle: battle, _use: useCard,  open: open, welcome: welcome, deck: deckEdit, _fx: fxText, _render: function () { render(); }, card: function (id, op) { return DEF[id] ? ycard(DEF[id], op) : ''; }, info: info, starter: grantStarter, has: function (id) { return !!DEF[id]; }, rlabel: function (r) { return RLB[r] || r; }, capN: CAP3, _G: function () { return G; }, _DEF: DEF };
+window.YBoard = { _auto: function () { var p = G.pl[0]; p.me = 0; p.npc = 1; p.deck = npcDeck(); p.hand = []; for (var i = 0; i < 5; i++) drawCard(p, true); GEN++; PICK = null; HSEL = null; act(''); turn(); }, _end: function (w, y) { return endGame(w, y); }, _sim: simBattle, _battle: battle, _use: useCard,  open: open, welcome: welcome, deck: deckEdit, _fx: fxText, _render: function () { render(); }, card: function (id, op) { return DEF[id] ? ycard(DEF[id], op) : ''; }, info: info, starter: grantStarter, has: function (id) { return !!DEF[id]; }, rlabel: function (r) { return RLB[r] || r; }, capN: CAP3, _G: function () { return G; }, _DEF: DEF };
 })();
