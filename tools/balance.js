@@ -25,15 +25,17 @@ const MVK = new Set(['リキシャ', 'トラック', 'しんかんせん', '新�
 const DRAWK = new Set(['ダルバート', 'おにぎり', 'おちゃ', 'どうぐばこ', '花見', 'ガイジャトラ', 'クリスマス', 'みかづき', 'こうじょう', 'ルンビニ', '郵便局', 'くろねこ', 'いたずらお化け']);
 const INCK = new Set(['尾瀬', '草津温泉', '白川郷', 'カトマンズ・ダルバール広場', 'アンナプルナ', 'サガルマータ', '天の川', 'てらす太陽']); // 周回ごとの収入（土地）
 // v5.7（EFFECTS.md 段階①）：引く呪文は「引いて 1枚捨てる」（ルーティング）。純粋に増えるのは おにぎり・おちゃ・みかづき だけ
-const LOOTK = new Set(['ダルバート', 'どうぐばこ', '花見', 'クリスマス', 'ガイジャトラ']);
+const LOOTK = new Set(['ダルバート', 'どうぐばこ', 'クリスマス']);
 // v5.7：墓地・除外を使う 新しい効果を 持たせるカード（段階③で もっと ふやす）
 const FX1 = {
   '大掃除': { recycle: 1, disc: 1 }, '誕生日': { regrow: 1 }, 'ガチャガチャ': { reclaim: 2 },
   'カレー': { mill: 3 },
   // v5.8（段階②）：全回復をしぼり、倒す手段をふやす
-  'チヤ': { hp20: 20 }, 'ラーメン': { hp20: 20 }, 'チャット': { hp20: 20 }, 'ラッシー': { hp20: 20, back: 2 }, 'おちゃ': { hp20: 20, draw: 1 }, 'こどもの日': { hp20: 20, disc: 1 },
+  'ラッシー': { hp20: 20, back: 2 }, 'こどもの日': { hp20: 20, disc: 1 },
   '虹': { heal1: 1 }, 'テージ': { cRot: 3 }, '運動会': { fight: 1, convoke: 1 }, 'すき焼き': { fight: 1 }, 'ひな祭り': { bounce: 1 }, '大売り出し': { unprot: 1, back: 2 },
   'お正月': { kill: 1, affin: 1 },
+  // v5.11：新しく考えた効果（EFFECTS.md I・◎）
+  'チャット': { fpay: 1 }, 'チヤ': { ins: 1 }, 'ガイジャトラ': { quake: 1 }, 'おちゃ': { plant: 1 }, 'ラーメン': { rsv: 1 }, '花見': { swapH: 1 },
   // v5.10：墓地から除外して効果が出るカード（オーナー追加）
   'お盆休み': { kuyouG: 1 }, 'ラッシー': { soulBolt: 1 }, 'すし': { soulBolt: 1 }, '台風': { cSlow: 3, dmgAll: 20, delve: 1 }, 'たつまき': { dmgAll: 30, cSlow: 2, delve: 1 }, '大雪': { cSlow: 3, esc: 1 },
   // v5.9（段階③）：ヒマラヤガチャ
@@ -94,6 +96,8 @@ function otherValue(f) {
   if (f.drainS) v += f.drainS * 2.3;
   if (f.scry) v += 10 * f.scry;
   if (f.soulBolt) v += 50;
+  const PT2 = { fpay: 40, rsv: 40, ins: 40, quake: 80, plant: 25, swapH: 30 };
+  for (const k in PT2) if (f[k]) v += PT2[k];
   if (f.kuyouG) v += 40;
   if (f.esc) v *= 1.4;
   if (f.regrow) v += 35 * f.regrow;

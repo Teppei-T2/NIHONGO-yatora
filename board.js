@@ -178,6 +178,9 @@ function fxText(d) {
     if (f.regrow) a.push('自分の墓地のカードを' + f.regrow + '枚 選んで 手札にもどす。'); if (f.reclaim) a.push('自分の墓地のカードを' + f.reclaim + '枚 選んで 山札の一番上に もどす。');
     if (f.recycle) a.push('自分の墓地のカードを 全部 山札にもどして シャッフルする。'); if (f.mill) a.push('相手の山札の上' + f.mill + '枚を 相手の墓地へ 送る。');
     if (f.exG) a.push('相手の墓地のカードを' + f.exG + '枚（費用の高い順）除外する。');
+    if (f.fpay) a.push('👣 足あとの代金：このターン、通りすぎた 相手の土地1つにつき、その土地の レベル×10 ゴールドを 相手から もらう。'); if (f.rsv) a.push('📛 予約札：空き地1つに 置く。3ラウンド、相手は そこに 召喚できない。');
+    if (f.ins) a.push('🛡 保険：次に 自分の土地を 失ったとき、その価値の 半分を 受け取る。'); if (f.quake) a.push('🌋 地震：2人の 土地 全部の レベル−1（最低1。結界の土地も）。');
+    if (f.plant) a.push('✉ 置き手紙：手札の カード1枚を、山札の 上から 好きな位置（1〜5枚目）に 入れる。'); if (f.swapH) a.push('📒 交換日記：自分の手札1枚（選ぶ）と 相手の手札1枚（ランダム）を 交換する。');
     if (f.delve) a.push('探査：自分の墓地のカード1枚につき 費用−10（使ったぶん 除外する）。'); if (f.esc) a.push('⚰️ 脱出：墓地にあるとき、ほかの墓地のカード3枚を 除外すると もう1回 使える（使ったら 除外）。');
     if (f.soulBolt) a.push('自分の墓地の クリーチャー1体を 除外して、その攻撃力の分 相手のクリーチャー1体に ダメージ。'); if (f.kuyouG) a.push('🙏 供養：自分の墓地を 全部 除外する。1枚につき 次のターンに 10ゴールド（墓地3枚以上で使える）。');
     if (f.fb) a.push('⚰️ フラッシュバック：墓地にあるとき、もう1回 使える（使ったら 除外）。');
@@ -337,8 +340,9 @@ function drawCard(p, quiet) {
   var c = p.deck.pop(); p.hand.push(c); if (!quiet) log(p.name + 'は カードを1枚引いた。'); return c;
 }
 // 土地を空き地にもどす。そこのクリーチャーと罠は 持ち主の墓地へ（カードが消えないように）
+function insPay(q, l) { if (!q || !q.ins || G.noIns) return; var v = r10(LVV[l.lv] / 2); q.ins = 0; q.gold += v; log('🛡 保険：' + q.name + 'は 土地を 失ったので ' + v + 'ゴールドを 受け取った。'); }
 function clearLand(i) {
-  var l = G.land[i], q = l.owner >= 0 ? G.pl[l.owner] : null;
+  var l = G.land[i], q = l.owner >= 0 ? G.pl[l.owner] : null; insPay(q, l);
   if (q && l.cr && !DEF[l.cr].tok) q.disc.push(l.cr); if (q && l.trap) q.disc.push(l.trap);
   G.land[i] = { owner: -1, lv: 0, el: l.el, cr: null, hpNow: 0, trap: null };
 }
@@ -702,10 +706,12 @@ async function turn() {
   log(p.name + 'の出た目：' + steps + (extra ? '（' + extra + '）' : ''));
   for (var s = 0; s < steps; s++) {
     p.pos = (p.pos + 1) % 24; placeTok(); await sleep(170);
+    var Lf = G.land[p.pos]; if (p.fpay && s < steps - 1 && Lf && Lf.owner === 1 - pi) { var fv = Math.min(Math.max(0, G.pl[1 - pi].gold), Lf.lv * 10); G.pl[1 - pi].gold -= fv; p.gold += fv; log('👣 足あとの代金：' + G.pl[1 - pi].name + 'から ' + fv + 'ゴールド。'); }
     var sq = SQ[p.pos];
     if (sq.k === 'gate' && !p.gates[sq.g]) { p.gates[sq.g] = 1; log(p.name + 'は 関所' + sq.g + 'を通過した。'); render(); }
     if (sq.k === 'castle') { await passCastle(pi); if (G.over) return; }
   }
+  p.fpay = 0;
   await land(pi);
   if (G.over) return;
   if (G.pushBack || G.pushCastle) {
@@ -759,6 +765,7 @@ async function land(pi) {
   if (sq.k === 'gate') return;
   if (sq.k === 'event') return eventSq(pi);
   if (l.owner < 0) {
+    if (l.rsv && l.rsv.p !== pi && G.round < l.rsv.r) { log('📛 予約札：この空き地は ' + G.pl[l.rsv.p].name + 'の 予約。召喚できない（ラウンド' + l.rsv.r + 'まで）。'); return; }
     var cs = p.hand.map(function (id, k) { return [id, k]; }).filter(function (x) { return DEF[x[0]].t === 'c' && costOf(p, DEF[x[0]]) <= p.gold; });
     if (p.me) {
       if (!cs.length) { log('空き地。召喚できるクリーチャーがない。'); return; }
@@ -823,7 +830,7 @@ async function solvency(pi) {
     }
     ls.sort(function (a, b) { return LVV[G.land[a].lv] - LVV[G.land[b].lv]; });
     var i = ls[0], l = G.land[i], v = r10(LVV[l.lv] * .8);
-    p.gold += v; clearLand(i);
+    p.gold += v; G.noIns = 1; clearLand(i); G.noIns = 0;
     log(p.name + 'は ゴールドが足りないので 土地を売った（価値の80% = ' + v + 'G）。'); render(); await sleep(500);
   }
 }
@@ -875,7 +882,7 @@ async function terrCmd(pi) {
     if (!pickd) continue;
     if (pickd.slice(0, 2) === 'lv') { var to = +pickd.slice(2), cc = lvCost(p, l, to - l.lv); p.gold -= cc; l.lv = to; log(p.name + 'は 土地をレベル' + to + 'に上げた（' + cc + 'G）。'); }
     else if (pickd.slice(0, 2) === 'el') { p.gold -= ELCOST; l.el = pickd.slice(2); log(p.name + 'は 土地の属性を ' + l.el + 'に変えた（' + ELCOST + 'G）。'); }
-    else if (pickd.slice(0, 2) === 'mv') { var j = +pickd.slice(2), L2 = G.land[j]; L2.owner = pi; L2.lv = 1; L2.cr = l.cr; L2.hpNow = l.hpNow; l.cr = null; clearLand(i); log(p.name + 'は ' + DEF[L2.cr].name + 'を 隣の土地へ 移動した。もとの土地は 空き地になった。'); }
+    else if (pickd.slice(0, 2) === 'mv') { var j = +pickd.slice(2), L2 = G.land[j]; L2.owner = pi; L2.lv = 1; L2.cr = l.cr; L2.hpNow = l.hpNow; l.cr = null; G.noIns = 1; clearLand(i); G.noIns = 0; log(p.name + 'は ' + DEF[L2.cr].name + 'を 隣の土地へ 移動した。もとの土地は 空き地になった。'); }
     else {
       var ch = await choose([['やめる', 'no', 'k']], '交換する 手札のクリーチャーを選ぶ（光っているカード）。', function (d) { return d.t === 'c' && costOf(p, d) <= p.gold; }, '交換する');
       if (!ch || ch.hand === undefined) continue;
@@ -979,6 +986,10 @@ function canUse(pi, d) {
   if (d.t === 's' && f.drainS && !some(oppT)) return false;
   if (d.t === 's' && f.soulBolt && !(some(oppT) && p.disc.some(function (x) { return DEF[x].t === 'c'; }))) return false;
   if (d.t === 's' && f.kuyouG && p.disc.length < 3) return false;
+  if (d.t === 's' && f.rsv && !some(empty)) return false;
+  if (d.t === 's' && (f.plant || f.swapH) && p.hand.length < 2) return false;
+  if (d.t === 's' && f.swapH && !G.pl[1 - pi].hand.length) return false;
+  if (d.t === 's' && f.ins && p.ins) return false;
   if (d.t === 's' && f.sac && !some(function (l) { return l.owner === pi && l.cr; })) return false;
   if (d.t === 's' && f.swapL && !(some(function (l) { return l.owner === pi && l.cr; }) && some(oppT))) return false;
   if (d.t === 's' && (f.raze || f.tollCut) && !some(function (l) { return l.owner === 1 - pi && !l.prot && (!f.raze || l.lv <= 2); })) return false;
@@ -1046,6 +1057,10 @@ async function useCard(pi, k, fromG) {
     tgt = p.me ? await pickLand(function (i) { var l = G.land[i]; return l && l.owner === 1 - pi && !l.prot && (!f.raze || l.lv <= 2); }, f.raze ? '空き地にする 相手の土地を選ぶ。' : '通行料を下げる 相手の土地を選ぶ。') : npcBestOppLand(pi, f.raze);
     if (tgt < 0) return false;
   }
+  if (d.t === 's' && f.rsv) {
+    tgt = p.me ? await pickLand(function (i) { var l = G.land[i]; return l && l.owner < 0; }, '予約札を置く 空き地を選ぶ。') : npcEmpty(pi);
+    if (tgt < 0) return false;
+  }
   if (d.t === 's' && (f.token || f.reanim)) {
     tgt = p.me ? await pickLand(function (i) { var l = G.land[i]; return l && l.owner < 0; }, (f.token ? '「こうし」を置く' : 'クリーチャーを よみがえらせる') + ' 空き地を選ぶ。') : npcEmpty(pi);
     if (tgt < 0) return false;
@@ -1096,6 +1111,12 @@ async function useCard(pi, k, fromG) {
     if (f.token) { var Lt2 = G.land[tgt]; Lt2.owner = pi; Lt2.lv = 1; Lt2.cr = 'tok_yak'; Lt2.hpNow = DEF.tok_yak.hp; Lt2.gst = 0; log('🐄「こうし」（攻撃力10・体力20）が 空き地に 来た。' + p.name + 'の 土地になった。'); }
     if (f.reanim) { var rk = await pickGraveT(pi, 'c', 'よみがえらせる クリーチャーを 墓地から選ぶ。'); if (rk >= 0) { var rid = p.disc.splice(rk, 1)[0], Lv = G.land[tgt]; Lv.owner = pi; Lv.lv = 1; Lv.cr = rid; Lv.hpNow = DEF[rid].hp; Lv.gst = 0; log('✨ ' + DEF[rid].name + 'が 墓地から よみがえった。'); } }
     if (f.scry) await scry(pi, f.scry);
+    if (f.fpay) { p.fpay = 1; log('👣 このターン、通りすぎた ' + opp.name + 'の 土地から お金を もらう。'); }
+    if (f.rsv) { G.land[tgt].rsv = { p: pi, r: G.round + 3 }; log('📛 空き地に 予約札を置いた（' + opp.name + 'は ラウンド' + (G.round + 3) + 'まで 召喚できない）。'); }
+    if (f.ins) { p.ins = 1; log('🛡 ' + p.name + 'は 保険に 入った（次に 土地を 失ったら 価値の半分）。'); }
+    if (f.quake) { G.land.forEach(function (Lq) { if (Lq && Lq.owner >= 0 && Lq.lv > 1) Lq.lv--; }); log('🌋 地震！ 2人の 土地 全部の レベルが 1 下がった（最低1）。'); }
+    if (f.plant && p.hand.length) { var pk = 0, pos = 1; if (p.me) { var pc = await choose([], '山札に 入れる 手札のカードを 選ぶ。', function () { return true; }, '✉ これを入れる'); pk = pc && pc.hand !== undefined ? pc.hand : 0; pos = await choose([1, 2, 3, 4, 5].map(function (n) { return ['上から ' + n + '枚目', n, 'g']; }), '山札の 何枚目に 入れる？'); } else { p.hand.forEach(function (x, j) { if (DEF[x].cost > DEF[p.hand[pk]].cost) pk = j; }); } var pid = p.hand.splice(pk, 1)[0]; p.deck.splice(Math.max(0, p.deck.length - pos + 1), 0, pid); log('✉ 置き手紙：' + p.name + 'は 手札の カードを 山札の 上から ' + pos + '枚目に 入れた。'); }
+    if (f.swapH && p.hand.length && opp.hand.length) { var gk3 = 0; if (p.me) { var hc = await choose([], '相手に わたす 手札のカードを 選ぶ。', function () { return true; }, '📒 これを わたす'); gk3 = hc && hc.hand !== undefined ? hc.hand : 0; } else { p.hand.forEach(function (x, j) { if (DEF[x].cost < DEF[p.hand[gk3]].cost) gk3 = j; }); } var give = p.hand.splice(gk3, 1)[0], got = opp.hand.splice(rnd(opp.hand.length), 1)[0]; p.hand.push(got); opp.hand.push(give); log('📒 交換日記：' + p.name + 'と ' + opp.name + 'が 手札を 1枚ずつ 交換した。' + (p.me ? '（もらったのは「' + DEF[got].name + '」）' : '')); }
     if (f.tutorC || f.tutorS || f.tutorL) { var tt = f.tutorC ? 'c' : f.tutorS ? 's' : 'l', tk = await pickDeckT(pi, tt); if (tk >= 0) { var tid = p.deck.splice(tk, 1)[0]; p.hand.push(tid); log(p.name + 'は 山札から「' + (p.me ? DEF[tid].name : '？') + '」を 手札に入れた。'); } p.deck = shuffle(p.deck); }
     if (f.discPick && opp.hand.length) { var dk = await pickOppHand(pi); var did2 = opp.hand.splice(dk, 1)[0]; opp.disc.push(did2); log(opp.name + 'は「' + DEF[did2].name + '」を 捨てた（選ばれた）。'); }
     if (f.wheel) { var nw = p.hand.length; while (p.hand.length) p.disc.push(p.hand.pop()); for (var wq = 0; wq < nw; wq++) drawCard(p, true); log(p.name + 'は 手札を ' + nw + '枚 捨てて、' + nw + '枚 引いた。'); }
@@ -1263,7 +1284,7 @@ async function battle(pi, i, k) {
   if (dDead && !aDead && R.aAb && aD.ab.indexOf('突撃') >= 0 && R.dh < 0) { var tv = Math.min(-R.dh * 2, Math.max(0, o.gold)); if (tv > 0) { o.gold -= tv; p.gold += tv; log('突撃！ あまったダメージ ' + (-R.dh) + ' × 2 = ' + tv + 'ゴールドを 奪った。'); } }
   if (dDead && !aDead) {
     if (!DEF[l.cr].tok) o.disc.push(l.cr); if (l.trap) { o.disc.push(l.trap); l.trap = null; } // 相手の罠は 土地といっしょに 奪わない（相手の墓て札へ）
-    l.owner = pi; l.cr = aid; l.gst = 0; l.hpNow = Math.max(1, Math.min(aDef(aid).hp, R.ah + (aF.regen ? 30 : 0))); // 上乗せの体力から先に減る
+    insPay(o, l); l.owner = pi; l.cr = aid; l.gst = 0; l.hpNow = Math.max(1, Math.min(aDef(aid).hp, R.ah + (aF.regen ? 30 : 0))); // 上乗せの体力から先に減る
     log(p.name + 'の 勝利！ 土地を奪った。' + aD.name + 'の体力 ' + aD.hp + ' → ' + l.hpNow + (R.ah < R.A.hp && l.hpNow === aD.hp ? '（ダメージは 装備などが受けた）' : '') + '。'); sfx('win');
   } else if (dDead && aDead) {
     p.disc.push(aid); clearLand(i);
@@ -1271,7 +1292,7 @@ async function battle(pi, i, k) {
   } else {
     if (!dDead) l.hpNow = dF.regen ? Math.max(1, Math.min(DEF[l.cr].hp, R.dh + 30)) : Math.max(1, Math.min(hp0, R.dh)); // 上乗せの体力から先に減る
     if (!dDead) { var took = Math.max(0, R.D.hp - R.dh), ab = Math.min(took, R.D.hp - hp0); log(dD.name + 'の体力 ' + hp0 + ' → ' + l.hpNow + (dF.regen ? '（装備の効果で 体力+30）' : ab > 0 ? '（ダメージ' + took + 'のうち ' + ab + 'は 土地ボーナスや装備が受けた）' : '') + '。'); }
-    if (aDead) { p.disc.push(aid); log(aD.name + 'は 倒れた。'); } else { p.hand.push(aid); log(aD.name + 'は 手札にもどった（手札では 体力は元どおり）。'); }
+    if (aDead) { p.disc.push(aid); log(aD.name + 'は 倒れた。'); } else { p.disc.push(aid); log(aD.name + 'は 土地を 奪えず、墓地へ 行った（攻めて 負けたら 墓地へ）。'); }
     log(o.name + 'が 土地を守った。'); sfx('ng');
     await payToll(pi, i, true);
   }
@@ -1350,7 +1371,7 @@ async function npcPre(pi) {
   p.hand.forEach(function (id, k) {
     var d = DEF[id], f = d.fx || {}, c = costOf(p, d), sc = 0; if (!canUse(pi, d)) return;
     if (d.t === 's' && cursed(p, 'cSeal')) return;
-    if (d.t === 's') { if (f.gold) sc = f.gold - c; if (f.draw) sc = p.gold - c >= 200 ? 30 * f.draw - c / 2 : 0; if (f.steal) sc = G.pl[1 - pi].gold * f.steal / 100 - c; if (f.dmg && npcDmgTarget(pi) >= 0) sc = 60; if (f.heal) sc = lands(pi).some(function (i) { var l = G.land[i]; return l.cr && l.hpNow < DEF[l.cr].hp; }) ? 40 : 0; if (f.disc) sc = 25; if (f.dice || f.dbl || f.two) sc = 10; if (f.mv) sc = p.mv && mvS(p.mv) >= mvS(mvR(f.mv)) ? 0 : 20; if (f.goldLand) sc = f.goldLand * lands(pi).length - c; if (f.dmgAll) sc = 25 * lands(1 - pi).length; if (f.lvDown) sc = lands(1 - pi).some(function (i) { return G.land[i].lv > 1 && !G.land[i].prot; }) ? 70 : 0; if (f.back) sc = 15; if (f.gN) sc = f.gN - c; if (f.kill || f.exile) sc = npcKillTarget(pi) >= 0 ? 90 : 0; if (f.bounce) sc = npcKillTarget(pi) >= 0 ? 55 : 0; if (f.fight) sc = npcFight(pi)[1] >= 0 ? 80 : 0; if (f.hp20 || f.heal1) sc = npcHurt(pi) >= 0 ? 35 : 0; if (f.soulBolt) sc = npcKillTarget(pi) >= 0 ? 60 : 0; if (f.kuyouG) sc = 10 * p.disc.length - c; if (f.drainS) sc = npcKillTarget(pi) >= 0 ? 40 + f.drainS : 0; if (f.sac) sc = npcSac(pi) >= 0 && p.gold < 150 ? 40 : 0; if (f.swapL) sc = npcSwap(pi)[0] >= 0 ? 110 : 0; if (f.raze) sc = npcBestOppLand(pi, 1) >= 0 ? 60 + 30 * G.land[npcBestOppLand(pi, 1)].lv : 0; if (f.tollCut) sc = npcBestOppLand(pi) >= 0 ? 30 : 0; if (f.token) sc = npcEmpty(pi) >= 0 ? 70 : 0; if (f.reanim) sc = npcEmpty(pi) >= 0 && p.disc.some(function (x) { return DEF[x].t === 'c'; }) ? 80 : 0; if (f.scry) sc = 10; if (f.tutorC || f.tutorS || f.tutorL) sc = 30; if (f.discPick) sc = 35; if (f.wheel) sc = p.hand.length <= 3 ? 25 : 0; if (f.swapPos) sc = 10; if (f.freeToll || f.toll2) sc = 25; if (f.restS) sc = 40; if (f.gates) sc = p.gates.A && p.gates.B ? 0 : 45; if (f.lvAll) sc = 50 * lands(pi).filter(function (i) { return G.land[i].lv === 1; }).length - c; if (f.unprot) sc = lands(1 - pi).some(function (i) { return G.land[i].prot; }) ? 30 : 0; if (f.sweep) { var sw = function (q) { return lands(q).filter(function (i) { var L = G.land[i]; return L.cr && !L.prot && DEF[L.cr].st >= f.sweep; }).length; }; sc = 45 * (sw(1 - pi) - sw(pi)); } if (f.regrow) sc = 35; if (f.reclaim) sc = 15; if (f.recycle) sc = p.deck.length < 6 ? 30 : 0; if (f.mill) sc = 8 * f.mill; if (f.exG) sc = G.pl[1 - pi].disc.length ? 8 * f.exG : 0; var ck = curseOf(f); if (ck) { var tp = CURSE[ck][2] ? p : G.pl[1 - pi]; sc = tp.curse && (tp.curse.k === ck || (tp === p && !CURSE[tp.curse.k][2])) ? 0 : ck === 'bToll' ? 20 * lands(pi).length : ck === 'cPoor' ? 15 * lands(1 - pi).length : 50; } }
+    if (d.t === 's') { if (f.gold) sc = f.gold - c; if (f.draw) sc = p.gold - c >= 200 ? 30 * f.draw - c / 2 : 0; if (f.steal) sc = G.pl[1 - pi].gold * f.steal / 100 - c; if (f.dmg && npcDmgTarget(pi) >= 0) sc = 60; if (f.heal) sc = lands(pi).some(function (i) { var l = G.land[i]; return l.cr && l.hpNow < DEF[l.cr].hp; }) ? 40 : 0; if (f.disc) sc = 25; if (f.dice || f.dbl || f.two) sc = 10; if (f.mv) sc = p.mv && mvS(p.mv) >= mvS(mvR(f.mv)) ? 0 : 20; if (f.goldLand) sc = f.goldLand * lands(pi).length - c; if (f.dmgAll) sc = 25 * lands(1 - pi).length; if (f.lvDown) sc = lands(1 - pi).some(function (i) { return G.land[i].lv > 1 && !G.land[i].prot; }) ? 70 : 0; if (f.back) sc = 15; if (f.gN) sc = f.gN - c; if (f.kill || f.exile) sc = npcKillTarget(pi) >= 0 ? 90 : 0; if (f.bounce) sc = npcKillTarget(pi) >= 0 ? 55 : 0; if (f.fight) sc = npcFight(pi)[1] >= 0 ? 80 : 0; if (f.hp20 || f.heal1) sc = npcHurt(pi) >= 0 ? 35 : 0; if (f.fpay) sc = 20; if (f.rsv) sc = npcEmpty(pi) >= 0 ? 25 : 0; if (f.ins) sc = lands(pi).length >= 3 ? 35 : 0; if (f.quake) { var lvs = function (q) { return lands(q).filter(function (i) { return G.land[i].lv > 1; }).length; }; sc = 40 * (lvs(1 - pi) - lvs(pi)); } if (f.plant) sc = 5; if (f.swapH) sc = 15; if (f.soulBolt) sc = npcKillTarget(pi) >= 0 ? 60 : 0; if (f.kuyouG) sc = 10 * p.disc.length - c; if (f.drainS) sc = npcKillTarget(pi) >= 0 ? 40 + f.drainS : 0; if (f.sac) sc = npcSac(pi) >= 0 && p.gold < 150 ? 40 : 0; if (f.swapL) sc = npcSwap(pi)[0] >= 0 ? 110 : 0; if (f.raze) sc = npcBestOppLand(pi, 1) >= 0 ? 60 + 30 * G.land[npcBestOppLand(pi, 1)].lv : 0; if (f.tollCut) sc = npcBestOppLand(pi) >= 0 ? 30 : 0; if (f.token) sc = npcEmpty(pi) >= 0 ? 70 : 0; if (f.reanim) sc = npcEmpty(pi) >= 0 && p.disc.some(function (x) { return DEF[x].t === 'c'; }) ? 80 : 0; if (f.scry) sc = 10; if (f.tutorC || f.tutorS || f.tutorL) sc = 30; if (f.discPick) sc = 35; if (f.wheel) sc = p.hand.length <= 3 ? 25 : 0; if (f.swapPos) sc = 10; if (f.freeToll || f.toll2) sc = 25; if (f.restS) sc = 40; if (f.gates) sc = p.gates.A && p.gates.B ? 0 : 45; if (f.lvAll) sc = 50 * lands(pi).filter(function (i) { return G.land[i].lv === 1; }).length - c; if (f.unprot) sc = lands(1 - pi).some(function (i) { return G.land[i].prot; }) ? 30 : 0; if (f.sweep) { var sw = function (q) { return lands(q).filter(function (i) { var L = G.land[i]; return L.cr && !L.prot && DEF[L.cr].st >= f.sweep; }).length; }; sc = 45 * (sw(1 - pi) - sw(pi)); } if (f.regrow) sc = 35; if (f.reclaim) sc = 15; if (f.recycle) sc = p.deck.length < 6 ? 30 : 0; if (f.mill) sc = 8 * f.mill; if (f.exG) sc = G.pl[1 - pi].disc.length ? 8 * f.exG : 0; var ck = curseOf(f); if (ck) { var tp = CURSE[ck][2] ? p : G.pl[1 - pi]; sc = tp.curse && (tp.curse.k === ck || (tp === p && !CURSE[tp.curse.k][2])) ? 0 : ck === 'bToll' ? 20 * lands(pi).length : ck === 'cPoor' ? 15 * lands(1 - pi).length : 50; } }
     if (d.t === 'l' && npcLandTarget(pi, f) >= 0) sc = (f.lv ? 80 * f.lv : 0) + (f.toll ? 50 : 0) + (f.inc ? 40 : 0) + (f.hb || f.sb ? 35 : 0) + (f.gold || 0) / 2 + (f.draw ? 25 : 0) + 15;
     if (d.t === 't' && npcTrapTarget(pi) >= 0) sc = 45;
     if (p.gold - c < 120) sc -= 40;
@@ -1442,6 +1463,7 @@ var RULE = [
 '【7 終わり】手札が6枚を超えたら 捨てる。ゴールドがマイナスなら 土地を価値の80%で売る。土地もなければ 城から100ゴールドで再出発。',
 '【通行料】価値 × 0.5 × 連鎖倍率（同じ属性の土地 2つ1.5倍・3つ1.8倍・4つ2倍・5つ以上2.2倍）。',
 '【戦闘】攻める側が先（守る側だけ先制なら守る側が先）。守る側は、属性が土地と同じなら 体力+（レベル × 10）。ダメージは のこる（周回でも回復しない。能力「再生」は 周回で全回復）。',
+'【戦闘のあと】攻めて 土地を 奪えなかった クリーチャーは、生きていても 墓地へ 行く。',
 '【墓地と除外】使ったカード・倒れたクリーチャー・捨てたカードは「⚰️墓地」へ。山札が0枚になったら 墓地をシャッフルして 山札にもどす。「🚫除外」されたカードは このゲームでは もどらない。自分と相手の ⚰️・🚫 を押すと 中身が見られる。',
 '【お金のカード】大きなお金は ⏳次の自分のターンの はじめに 入る。',
 '【デッキ】' + DMAX + '枚ちょうど。同じカードは4枚まで（持っている枚数まで）。はじめに40枚のスターターがもらえる。'
