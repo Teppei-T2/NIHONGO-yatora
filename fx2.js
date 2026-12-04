@@ -129,6 +129,8 @@ document.addEventListener('pointerup', function (e) {
   if (LV === 'off') return;
   var el = e.target && e.target.closest ? e.target.closest(TAPSEL) : null;
   if (!el) return;
+  // ボードと デッキ編集では ボタンを ぷにっと 動かさない（画面が 揺れて 見えるため。v5.22）
+  if (el.closest('#bd,#bdo')) return;
   if (el.animate && LV === 'max') { try { el.animate([{ scale: '1 1' }, { scale: '1.08 .92' }, { scale: '.95 1.05' }, { scale: '1.02 .98' }, { scale: '1 1' }], { duration: 420, easing: 'ease-out' }); } catch (err) {} }
   // 答えのボタンなら、正解/まちがいで追加の演出
   if (el.classList.contains('ch') || el.hasAttribute('data-q')) {
