@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.28';
+window.YATRA_VER='v5.29';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -731,6 +731,8 @@ const KJMAP={};KJ.forEach(k=>KJMAP[k[0]]=k);
 const k2h=s=>String(s).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
 const kunShow=r=>r.includes('.')?r.split('.')[0]+'('+r.split('.')[1]+')':r;
 const kjReads=k=>[...new Set([...k[2].map(k2h),...k[3].map(r=>r.split('.')[0])])];
+/* 1もじの よみの 選択肢。訓は 送りがなを （ ）で つける（で(る)）。k[7] は 出題しない マイナーな 読み */
+const kjOpts=k=>{const o=[];k[2].forEach(r=>{const h=k2h(r);o.push({d:h,s:h,say:h})});k[3].forEach(r=>o.push({d:kunShow(r),s:r.split('.')[0],say:r.replace('.','')}));return o.filter((x,i,a)=>a.findIndex(y=>y.d===x.d)===i)};
 const KITEMS=[];
 KJ.forEach(k=>KITEMS.push({id:'kj'+k[0],kind:'j',lv:k[1],k}));
 KW.forEach((w,i)=>KITEMS.push({id:'kw'+w[0],kind:'w',lv:w[3],w}));
@@ -756,8 +758,9 @@ function wrongReads(w){const out=new Set();const sp=w[4];
 function prepK(it,mode){const q={it};
  if(it.kind==='j'){const k=it.k;const reads=kjReads(k);const sub=mode==='kj1'||mode==='kmix'?pick(['read','read','mean']):'read';const ex=KW.filter(w=>w[0].includes(k[0])).slice(0,3);
   q.html=`<div class="qbig" style="font-size:96px;line-height:1.1">${esc(k[0])}</div>`;
-  if(sub==='read'){q.jl='漢字（1もじ）';q.type=T('この かんじの よみかたは どれ？','यो कान्जी कसरी पढिन्छ?','Which is a reading of this kanji?');const ans=pick(reads);
-   const others2=shuffle(KJ.filter(x=>x[0]!==k[0]&&x[1]===k[1]).flatMap(kjReads)).filter(r=>!reads.includes(r));const ch=[ans,...[...new Set(others2)].slice(0,3)];q.ch=shuffle(ch).map(c=>({key:c,html:esc(c)}));q.ans=ans;q.say=ans}
+  if(sub==='read'){q.jl='漢字（1もじ）';q.type=T('この かんじの よみかたは どれ？','यो कान्जी कसरी पढिन्छ?','Which is a reading of this kanji?');const opts=kjOpts(k);const ans=pick(opts);const mine=new Set([...reads,...(k[7]||[])]);
+   const ch=[ans];for(const o of shuffle(KJ.filter(x=>x[0]!==k[0]&&x[1]===k[1]).flatMap(kjOpts))){if(ch.length>=4)break;if(!mine.has(o.s)&&!ch.some(c=>c.d===o.d||c.s===o.s))ch.push(o)}
+   q.ch=shuffle(ch).map(c=>({key:c.d,html:esc(c.d)}));q.ans=ans.d;q.say=ans.say}
   else{q.jl='漢字の いみ';q.type=T('この かんじの いみは？','यो कान्जीको अर्थ?','What does this kanji mean?');const o=shuffle(KJ.filter(x=>x[0]!==k[0]&&x[5]!==k[5])).slice(0,3);q.ch=shuffle([k,...o]).map(x=>({key:x[5],html:`<span class="ne">${esc(x[5])}</span><span class="en">${esc(x[4])}</span>`}));q.ans=k[5];q.say=ex[0]?ex[0][1]:reads[0]}
   q.note=`<div style="display:flex;gap:12px;align-items:center"><b style="font-size:56px;line-height:1">${esc(k[0])}</b><div><div>${NE(esc(k[5]),esc(k[4]))}</div><div><b>音</b> ${esc(k[2].join('・')||'—')}</div><div><b>訓</b> ${esc(k[3].map(kunShow).join('・')||'—')}</div></div></div>${ex.map(w=>`<div style="margin-top:4px"><b>${esc(w[0])}</b>（${esc(w[1])}） <span class="en mut">${esc(w[2])}</span></div>`).join('')}<p class="note">${NE('音 = चिनियाँबाट आएको पढाइ (कातााकानामा), 訓 = जापानी पढाइ (हिरागानामा)','音 = Chinese-origin reading (katakana), 訓 = native Japanese reading')}</p>`;
   return q}
