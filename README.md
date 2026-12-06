@@ -51,7 +51,8 @@ https://teppei-t2.github.io/NIHONGO-yatora/
 
 ## クレジット
 
-- 音声: VOICEVOX:ずんだもん
+- 音声: VOICEVOX:ずんだもん、No.7、四国めたん、玄野武宏、春日部つむぎ
+- N2 語彙の選定: open-anki-jlpt-decks（MIT License）
 - 画像: Microsoft Fluent Emoji（MIT License）
 - フォント: M PLUS Rounded 1c / Mukta（SIL OFL）
 - 漢字の書き順: KanjiVG（© Ulrich Apel, CC BY-SA 3.0）

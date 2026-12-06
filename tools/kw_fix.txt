@@ -89,3 +89,771 @@
 観客 かんきゃく
 音声 おんせい
 重役 じゅうやく
+# v5.33 N2 の 熟語
+名詞 めいし | noun
+大勢 おおぜい | many people; crowd
+寄贈 きぞう | donation; gift
+根本 こんぽん | root; foundation
+治療 ちりょう | medical treatment
+灰色 はいいろ | grey
+石炭 せきたん | coal
+貨物 かもつ | freight; cargo
+輸入 ゆにゅう | import
+輸出 ゆしゅつ | export
+重宝 ちょうほう | handy; useful
+黄色 きいろ | yellow
+翌年 よくねん | following year
+白衣 はくい | white coat
+雇主 -
+表裏 ひょうり | both sides; inside and out
+雨戸 あまど あま:kun/ど:kun
+何卒 -
+大蔵 -
+大蔵省 -
+文部省 -
+通産省 -
+国鉄 -
+真逆 -
+百姓 -
+境内 -
+兵役 -
+憎悪 -
+極楽 -
+立札 -
+腕力 -
+腕白 -
+薄弱 -
+軽薄 -
+黄金 -
+祈願 -
+河川 -
+将軍 -
+水爆 -
+防戦 -
+成算 -
+変移 -
+小量 -
+合板 -
+課目 -
+動乱 -
+混迷 -
+一周 いっしゅう | one lap; going around once
+上昇 じょうしょう | rise; going up
+上陸 じょうりく | landing (from sea); landfall
+不快 ふかい | unpleasant; discomfort
+不毛 ふもう | fruitless; barren
+不況 ふきょう | recession; slump
+不燃物 ふねんぶつ | non-burnable waste
+不純 ふじゅん | impure; impurity
+不順 ふじゅん | irregular; unseasonable
+与党 -
+並列 へいれつ | parallel; side by side
+中毒 ちゅうどく | poisoning; addiction
+乱雑 らんざつ | messy; disorderly
+乳児 にゅうじ | infant; baby
+乾季 かんき | dry season
+仲介 ちゅうかい | mediation; brokerage
+低気圧 ていきあつ | low pressure (weather)
+低温 ていおん | low temperature
+低音 ていおん | low sound; bass
+体温計 たいおんけい | thermometer (for body)
+倍増 ばいぞう | doubling
+停学 ていがく | suspension from school
+偶像 -
+優勢 ゆうせい | superior; leading; dominant
+入場券 にゅうじょうけん | admission ticket
+入札 にゅうさつ | bid; tender
+入浴 にゅうよく | bathing; taking a bath
+入籍 にゅうせき | registering a marriage
+入賞 にゅうしょう | winning a prize; placing
+入門 にゅうもん | introduction; beginner's guide
+全快 ぜんかい | full recovery
+公営 こうえい | publicly run; public
+公団 -
+公布 こうふ | promulgation (of a law)
+内臓 ないぞう | internal organs
+内陸 ないりく | inland
+再会 さいかい | reunion; meeting again
+再度 さいど | again; a second time
+再建 さいけん | rebuilding; reconstruction
+再生 さいせい | playback; regeneration; recycling
+再起 さいき | comeback; recovery
+冬季 とうき | winter; winter season
+出血 しゅっけつ | bleeding
+刊行 かんこう | publication
+到底 とうてい | (not) possibly; (not) at all
+前略 ぜんりゃく | (letter opening) skipping greetings
+勢力 せいりょく | influence; power
+包囲 -
+区間 くかん | section (of a route); interval
+半導体 はんどうたい | semiconductor
+半減 はんげん | halving; reduction by half
+協同 きょうどう | cooperation; working together
+占領 -
+印紙 いんし | revenue stamp
+厚意 こうい | kindness; goodwill
+厚生 こうせい | public welfare; health and welfare
+厚着 あつぎ | wearing thick clothes
+原則 げんそく | principle; general rule
+原油 げんゆ | crude oil
+原爆 -
+参照 さんしょう | reference; referring to
+収拾 しゅうしゅう | getting under control; settling
+取材 しゅざい | news gathering; interview (media)
+史上 しじょう | in history; ever
+各位 かくい | everyone (formal); all concerned
+各国 かくこく | each country
+各種 かくしゅ | all kinds; various types
+同姓 どうせい | same surname
+同封 どうふう | enclosing (with a letter)
+名札 なふだ | name tag
+名著 めいちょ | famous book; masterpiece
+名門 めいもん | prestigious (school, family)
+周期 しゅうき | cycle; period
+品詞 ひんし | part of speech
+喜劇 きげき | comedy
+営利 えいり | profit-making; for profit
+固体 こたい | solid
+固定 こてい | fixing; fixed (in place)
+固有 こゆう | unique; inherent; native
+国営 こくえい | state-run; government-run
+国宝 こくほう | national treasure
+国税 こくぜい | national tax
+国防 -
+圧倒 あっとう | overwhelming; overpowering
+圧力 あつりょく | pressure
+在籍 ざいせき | being enrolled; being registered
+均一 きんいち | uniform; flat (rate)
+均等 きんとう | equal; even
+塩水 しおみず | salt water; brine
+増税 ぞうぜい | tax increase
+変換 へんかん | conversion; converting
+夏季 かき | summer; summer season
+外務省 -
+外貨 がいか | foreign currency
+多湿 たしつ | high humidity
+多角 たかく | diversified; many-sided
+多量 たりょう | large amount
+大仏 だいぶつ | great statue of Buddha
+大河 たいが | large river
+大脳 だいのう | cerebrum
+大量 たいりょう | large quantity; mass
+大麦 おおむぎ | barley
+失敬 -
+奥行 おくゆき | depth
+委任 いにん | entrusting; delegation
+委員会 いいんかい | committee
+季語 -
+実況 じっきょう | live coverage; live report
+害虫 がいちゅう | harmful insect; pest
+家畜 かちく | livestock
+寒波 かんぱ | cold wave
+対比 たいひ | contrast; comparison
+専務 せんむ | managing director
+専念 せんねん | devoting oneself; focusing on
+専用 せんよう | exclusive use; only for
+専門家 せんもんか | expert; specialist
+導入 どうにゅう | introduction (of a system); adoption
+小児科 しょうにか | pediatrics
+小麦粉 こむぎこ | wheat flour
+市販 しはん | sold in stores; on the market
+帰省 きせい | going home (for the holidays)
+年輪 ねんりん | tree rings; annual rings
+府庁 -
+府立 -
+弱気 よわき | timid; pessimistic
+弱虫 よわむし | coward; weakling
+弱音 よわね | complaint; words of weakness
+彼岸 ひがん | equinox week (holiday)
+復帰 ふっき | return; comeback
+復活 ふっかつ | revival; restoration
+心境 しんきょう | state of mind
+快楽 かいらく | pleasure
+感触 かんしょく | feel; touch; impression
+戸籍 こせき | family register
+手軽 てがる | easy; simple
+担任 たんにん | homeroom teacher; being in charge
+拾得 しゅうとく | finding (lost property)
+採取 さいしゅ | collecting; extraction
+採決 さいけつ | vote; voting
+採算 さいさん | profitability
+接触 せっしょく | contact; touch
+換算 かんさん | conversion (of units)
+損失 そんしつ | loss
+改築 かいちく | remodeling; rebuilding
+改良 かいりょう | improvement
+改革 かいかく | reform
+教訓 きょうくん | lesson; moral
+敬具 けいぐ | Sincerely yours (letter)
+敬老 けいろう | respect for the elderly
+敬遠 けいえん | keeping one's distance; avoiding
+文庫 ぶんこ | paperback (book); library
+断片 だんぺん | fragment; piece
+新刊 しんかん | new book; new publication
+新築 しんちく | new building; newly built
+日光浴 にっこうよく | sunbathing
+日刊 にっかん | daily (publication)
+日誌 にっし | journal; log; diary
+旧式 きゅうしき | old-fashioned; old type
+明細 めいさい | itemized statement; details
+星座 せいざ | constellation
+映像 えいぞう | image; video; picture
+時効 じこう | statute of limitations
+暴力 ぼうりょく | violence
+暴動 -
+暴落 ぼうらく | sharp fall (in price); crash
+月刊 げっかん | monthly (publication)
+有毒 ゆうどく | toxic; poisonous
+朝刊 ちょうかん | morning newspaper
+木造 もくぞう | wooden; made of wood
+未練 みれん | lingering attachment; regret
+本線 ほんせん | main line
+東欧 とうおう | Eastern Europe
+林業 りんぎょう | forestry
+枝葉 えだは | branches and leaves; minor details
+栄光 えいこう | glory
+校則 こうそく | school rules
+根性 こんじょう | guts; willpower
+根気 こんき | patience; perseverance
+植物園 しょくぶつえん | botanical garden
+業績 ぎょうせき | results; (business) performance
+極限 きょくげん | limit; extreme
+正装 せいそう | formal dress
+武力 -
+武装 -
+毒薬 どくやく | poison
+比例 ひれい | proportion; proportional
+気軽 きがる | casual; carefree
+氷山 ひょうざん | iceberg
+汚職 おしょく | corruption; bribery
+決算 けっさん | closing accounts; financial results
+油田 ゆでん | oil field
+法令 ほうれい | laws and regulations
+波長 はちょう | wavelength
+浴室 よくしつ | bathroom (with bath)
+海軍 -
+涼風 すずかぜ | cool breeze
+混同 こんどう | confusion; mixing up
+混血 -
+清算 せいさん | settlement (of accounts); paying off
+減点 げんてん | point deduction
+減速 げんそく | slowing down; deceleration
+準急 じゅんきゅう | semi-express train
+漁村 ぎょそん | fishing village
+漁船 ぎょせん | fishing boat
+濃厚 のうこう | rich; thick; very likely
+火星 かせい | Mars
+照会 しょうかい | inquiry
+熱湯 ねっとう | boiling water
+燃料 ねんりょう | fuel
+燃焼 ねんしょう | burning; combustion
+燃費 ねんぴ | fuel efficiency; gas mileage
+片側 かたがわ | one side
+片手 かたて | one hand
+特技 とくぎ | special skill
+特訓 とっくん | intensive training
+現像 げんぞう | developing (photos)
+町角 まちかど | street corner
+画像 がぞう | image; picture
+略語 りゃくご | abbreviation
+病弱 びょうじゃく | sickly; weak (health)
+発掘 はっくつ | excavation; discovery (of talent)
+白線 はくせん | white line
+白菜 はくさい | napa cabbage; Chinese cabbage
+百貨店 ひゃっかてん | department store
+目玉 めだま | eyeball; main attraction
+目録 もくろく | catalog; list; inventory
+県立 けんりつ | prefectural
+着陸 ちゃくりく | landing (of aircraft)
+短大 たんだい | junior college
+短歌 たんか | tanka (31-syllable poem)
+短気 たんき | short temper; impatient
+破損 はそん | damage; breakage
+硬化 こうか | hardening; stiffening
+祝福 しゅくふく | blessing; congratulations
+祝電 しゅくでん | congratulatory telegram
+禁物 きんもつ | something to avoid; taboo
+禁酒 きんしゅ | giving up drinking; no alcohol
+移住 いじゅう | moving (to live); migration
+移民 いみん | immigrant; emigrant
+税務署 ぜいむしょ | tax office
+空軍 -
+立候補 りっこうほ | running for election; candidacy
+筆順 ひつじゅん | stroke order
+簡易 かんい | simple; easy; basic
+粉末 ふんまつ | powder
+紅白 こうはく | red and white
+細工 さいく | craftwork; trick
+終止符 しゅうしふ | period (punctuation); end
+経歴 けいれき | personal history; career
+給油所 きゅうゆしょ | gas station
+総会 そうかい | general meeting
+総数 そうすう | total number
+総論 そうろん | general remarks; overview
+編入 へんにゅう | transfer (to a school); admission
+編成 へんせい | organization; formation
+翌日 よくじつ | next day
+翌朝 よくあさ | next morning
+耳鼻科 じびか | ENT (ear, nose, throat) clinic
+職歴 しょくれき | work history
+脳死 のうし | brain death
+自営 じえい | self-employed; own business
+自営業 じえいぎょう | self-employment
+航空便 こうくうびん | airmail; air service
+航空券 こうくうけん | plane ticket
+航空機 こうくうき | aircraft
+航路 こうろ | route (sea or air)
+芸能人 げいのうじん | entertainer; celebrity
+苦悩 くのう | anguish; distress
+荷札 にふだ | tag; luggage label
+菜食 さいしょく | vegetarian diet
+落札 らくさつ | winning bid
+著名 ちょめい | famous; well-known
+著書 ちょしょ | book (one wrote); written work
+薄着 うすぎ | dressing lightly
+衣類 いるい | clothing; clothes
+被告 ひこく | defendant; the accused
+裏表 うらおもて | both sides; inside out
+裏門 うらもん | back gate
+補強 ほきょう | reinforcement; strengthening
+補正 ほせい | correction; adjustment
+補給 ほきゅう | supply; refilling
+補足 ほそく | supplement; adding to
+複合 ふくごう | composite; combined
+西欧 せいおう | Western Europe
+観賞 かんしょう | viewing; enjoying (plants, fish)
+解雇 かいこ | dismissal; firing
+記述 きじゅつ | description
+設定 せってい | setting; settings
+設立 せつりつ | establishment; founding
+設置 せっち | installation; setting up
+調停 ちょうてい | mediation; arbitration
+調印 ちょういん | signing (of an agreement)
+諸君 しょくん | you all; everyone
+諸国 しょこく | various countries
+講堂 こうどう | auditorium; lecture hall
+豊作 ほうさく | good harvest
+貧弱 ひんじゃく | poor; meager
+貧血 ひんけつ | anemia
+貨車 かしゃ | freight car
+賢明 けんめい | wise; sensible
+質量 しつりょう | mass (physics)
+贈与 ぞうよ | gift; donation
+超特急 ちょうとっきゅう | super express
+超越 -
+軍事 -
+軍人 -
+軍備 -
+軒並 -
+軟化 なんか | softening
+軽快 けいかい | light; nimble; cheerful
+辛口 からくち | spicy; dry (taste); harsh
+農協 のうきょう | agricultural cooperative
+農地 のうち | farmland
+農場 のうじょう | farm
+農林 のうりん | agriculture and forestry
+農耕 のうこう | farming; agriculture
+近郊 きんこう | suburbs; outskirts
+追跡 ついせき | tracking; chase
+逆効果 ぎゃくこうか | opposite effect; backfire
+逆境 ぎゃっきょう | adversity
+連帯 れんたい | solidarity; joint (liability)
+週刊 しゅうかん | weekly (publication)
+週刊誌 しゅうかんし | weekly magazine
+運営 うんえい | management; operation
+運輸 うんゆ | transportation
+達筆 たっぴつ | good handwriting
+適量 てきりょう | right amount
+適齢期 -
+部門 ぶもん | department; division
+都庁 -
+配布 はいふ | distribution; handing out
+重複 じゅうふく | duplication; overlap
+鈍感 どんかん | insensitive; slow to notice
+鉄棒 てつぼう | iron bar; horizontal bar
+鉄骨 てっこつ | steel frame
+鉱山 こうざん | mine
+銀河 ぎんが | galaxy; Milky Way
+銅貨 どうか | copper coin
+開設 かいせつ | opening; establishment
+関税 かんぜい | customs duty; tariff
+関門 かんもん | barrier; hurdle; checkpoint
+防水 ぼうすい | waterproof
+防火 ぼうか | fire prevention
+防音 ぼうおん | soundproofing
+陸上 りくじょう | on land; track and field
+陸橋 りくきょう | overpass; footbridge
+陸軍 -
+難航 なんこう | difficult progress; stalling
+雨季 うき | rainy season
+零下 れいか | below zero
+電圧 でんあつ | voltage
+電線 でんせん | electric wire; power line
+震度 しんど | seismic intensity
+革命 -
+革新 かくしん | innovation; reform
+順位 じゅんい | ranking; position
+順路 じゅんろ | route; suggested route
+領事館 りょうじかん | consulate
+領土 -
+領域 りょういき | area; field; domain
+領海 -
+領空 -
+食中毒 しょくちゅうどく | food poisoning
+高低 こうてい | high and low; ups and downs
+高気圧 こうきあつ | high pressure (weather)
+高温 こうおん | high temperature
+高齢 こうれい | old age; advanced age
+一層 いっそう | much more, still more
+一帯 いったい | a region, the whole place
+一般 いっぱん | general
+万年筆 まんねんひつ | fountain pen
+三角 さんかく | triangle
+不規則 ふきそく | irregular
+中央 ちゅうおう | central, center, middle
+乗車券 じょうしゃけん | ticket
+乾燥 かんそう | dry, arid, dehydrated
+乾電池 かんでんち | dry cell battery
+予算 よさん | budget
+交換 こうかん | exchange
+交替 こうたい | shift change / taking turns
+人造 じんぞう | man-made, artificial
+代名詞 だいめいし | pronoun
+仲間 なかま | companion
+休講 きゅうこう | lecture cancelled
+低下 ていか | fall, decline
+体温 たいおん | body temperature
+依然 いぜん | still, as yet
+依頼 いらい | request
+個人 こじん | individual
+個性 こせい | individuality
+停留所 ていりゅうじょ | bus stop
+停車 ていしゃ | stopping (of a vehicle)
+停電 ていでん | power outage
+傾向 けいこう | tendency
+光線 こうせん | light ray, beam
+児童 じどう | children, juvenile
+入荷 にゅうか | arrival of goods
+全般 ぜんぱん | overall, general
+円周 えんしゅう | circumference
+再三 さいさん | again and again
+再開 さいかい | resumption
+冷凍 れいとう | freezing
+冷蔵 れいぞう | refrigeration
+冷蔵庫 れいぞうこ | refrigerator
+出荷 しゅっか | shipping
+列島 れっとう | chain of islands
+副作用 ふくさよう | side effect
+副詞 ふくし | adverb
+劇場 げきじょう | theater, playhouse
+加減 かげん | adjustment
+助詞 じょし | particle (grammar)
+効力 こうりょく | effect, validity
+効果 こうか | effect
+勇気 ゆうき | courage
+動詞 どうし | verb
+募集 ぼしゅう | recruitment
+包装 ほうそう | packing, wrapping
+北極 ほっきょく | North Pole, Arctic
+区域 くいき | zone, area
+区役所 くやくしょ | ward office
+医療 いりょう | medical care, medical treatment
+半島 はんとう | peninsula
+卒業 そつぎょう | graduation
+協議 きょうぎ | conference, discussion, negotiation
+南極 なんきょく | South Pole, Antarctica
+単純 たんじゅん | simple
+印刷 いんさつ | printing
+印象 いんしょう | impression
+反省 はんせい | reflection, reconsideration, regret
+口紅 くちべに | lipstick
+各地 かくち | various places
+各自 かくじ | each person, individually
+名刺 めいし | business card
+周囲 しゅうい | surroundings, circumference, environs
+周辺 しゅうへん | surroundings, vicinity
+命令 めいれい | order, command, decree
+喫茶店 きっさてん | coffee shop
+営業 えいぎょう | business / sales
+四季 しき | four seasons
+四角 しかく | square
+回数券 かいすうけん | coupon tickets, ticket book
+団体 だんたい | organization, association
+団地 だんち | housing complex
+国籍 こくせき | nationality
+園芸 えんげい | gardening, horticulture
+地下鉄 ちかてつ | subway
+地域 ちいき | region
+地帯 ちたい | zone, area
+地平線 ちへいせん | horizon
+地震 じしん | earthquake
+境界 きょうかい | boundary
+増減 ぞうげん | increase and decrease
+夕刊 ゆうかん | evening paper
+大臣 だいじん | cabinet minister
+大陸 たいりく | continent
+失恋 しつれん | heartbreak
+姓名 せいめい | full name
+委員 いいん | committee member
+子孫 しそん | descendants
+学歴 がくれき | academic background
+完了 かんりょう | completion
+官庁 かんちょう | government office
+定期券 ていきけん | commuter pass
+宝石 ほうせき | jewel
+実績 じっせき | track record, results
+宿泊 しゅくはく | lodging
+寺院 じいん | temple
+対照 たいしょう | contrast, antithesis, comparison
+対象 たいしょう | target
+封筒 ふうとう | envelope
+尊敬 そんけい | respect
+尊重 そんちょう | respect, esteem, regard
+小麦 こむぎ | wheat
+山林 さんりん | mountain forest
+工芸 こうげい | craft, industrial arts
+巨大 きょだい | huge, gigantic, enormous
+帽子 ぼうし | hat
+平均 へいきん | average
+幼児 ようじ | young child, infant
+床屋 とこや | barber
+延期 えんき | postponement
+延長 えんちょう | extension
+建築 けんちく | construction, architecture
+建設 けんせつ | construction, foundation
+弱点 じゃくてん | weak point
+形容詞 けいようし | adjective
+復習 ふくしゅう | review
+心臓 しんぞう | heart (organ)
+快速 かいそく | rapid train
+恋人 こいびと | lover
+恋愛 れんあい | romance
+患者 かんじゃ | patient
+悲劇 ひげき | tragedy
+想像 そうぞう | imagination
+成績 せいせき | grades / results
+手順 てじゅん | procedure
+承知 しょうち | understanding / consent
+承認 しょうにん | recognition, approval
+技師 ぎし | engineer, technician
+技術 ぎじゅつ | technology / skill
+担当 たんとう | in charge of
+指導 しどう | guidance
+捜査 そうさ | search (esp. in criminal investigations, investi
+掃除 そうじ | cleaning
+採点 さいてん | marking, grading
+採用 さいよう | hiring
+採集 さいしゅう | collecting, gathering
+接続 せつぞく | connection, transfer
+接近 せっきん | approach, drawing near
+換気 かんき | ventilation
+損害 そんがい | damage, loss
+損得 そんとく | loss and gain
+改札 かいさつ | ticket gate
+改札口 かいさつぐち | ticket gate
+改正 かいせい | revision, amendment
+改造 かいぞう | remodeling, conversion
+政党 せいとう | political party
+政府 せいふ | government, administration
+敬意 けいい | respect
+敬語 けいご | honorific language
+数量 すうりょう | quantity
+文章 ぶんしょう | sentence / text
+方角 ほうがく | direction
+方針 ほうしん | policy
+旅券 りょけん | passport
+日課 にっか | daily routine
+普段 ふだん | usually
+普通 ふつう | usual
+曲線 きょくせん | curve, curved line
+更衣室 こういしつ | locker room
+最低 さいてい | least, lowest, worst
+有効 ゆうこう | valid / effective
+服装 ふくそう | clothes, attire
+木材 もくざい | lumber, timber
+材料 ざいりょう | material
+材木 ざいもく | timber, lumber
+枚数 まいすう | number of sheets
+柔軟 じゅうなん | flexible
+柔道 じゅうどう | judo
+森林 しんりん | forest
+植物 しょくぶつ | plant, vegetation
+構造 こうぞう | structure
+欧米 おうべい | Europe and America, the West
+正門 せいもん | main gate
+段階 だんかい | stage / step
+毛布 もうふ | blanket
+毛糸 けいと | knitting wool, yarn
+気圧 きあつ | atmospheric pressure
+気温 きおん | temperature
+水平線 すいへいせん | horizon
+水準 すいじゅん | level / standard
+水滴 すいてき | drop of water
+水筒 すいとう | water bottle, flask
+水蒸気 すいじょうき | water vapor
+永遠 えいえん | eternity, perpetuity, immortality
+油断 ゆだん | carelessness
+法律 ほうりつ | law
+海岸 かいがん | coast
+海水浴 かいすいよく | sea bathing
+消毒 しょうどく | disinfection
+消防 しょうぼう | fire fighting, fire department
+消防署 しょうぼうしょ | fire station
+消防車 しょうぼうしゃ | fire engine
+液体 えきたい | liquid, fluid
+混乱 こんらん | confusion
+混雑 こんざつ | congestion
+清掃 せいそう | cleaning
+清書 せいしょ | clean copy
+減少 げんしょう | decrease
+温室 おんしつ | greenhouse
+温帯 おんたい | temperate zone
+温度 おんど | temperature
+温泉 おんせん | hot spring
+測定 そくてい | measurement
+測量 そくりょう | surveying, measurement
+湯気 ゆげ | steam
+湿度 しつど | humidity
+湿気 しっき | humidity / dampness
+準備 じゅんび | preparation
+漁師 りょうし | fisherman
+漁業 ぎょぎょう | fishing industry
+演劇 えんげき | play, drama
+演技 えんぎ | acting / performance
+灯油 とうゆ | kerosene
+灰皿 はいざら | ashtray
+照明 しょうめい | lighting
+熱帯 ねったい | tropics
+爆発 ばくはつ | explosion
+片方 かたほう | one side / one of a pair
+片道 かたみち | one way
+牛乳 ぎゅうにゅう | milk
+現象 げんしょう | phenomenon
+皮肉 ひにく | sarcasm
+直接 ちょくせつ | directly
+直線 ちょくせん | straight line
+直角 ちょっかく | right angle
+省略 しょうりゃく | omission, abbreviation, abridgment
+県庁 けんちょう | prefectural office
+短所 たんしょ | weak point
+短期 たんき | short term
+石油 せきゆ | oil, petroleum, kerosene
+破片 はへん | fragment, broken piece
+硬貨 こうか | coin
+祝日 しゅくじつ | national holiday
+祭日 さいじつ | national holiday, festival day
+禁止 きんし | prohibition
+私鉄 してつ | private railway
+移動 いどう | moving
+移転 いてん | relocation, transfer
+税金 ぜいきん | tax
+税関 ぜいかん | customs
+童話 どうわ | fairy tale, children's story
+競争 きょうそう | competition
+競技 きょうぎ | game, match, contest
+競馬 けいば | horse racing
+符号 ふごう | sign, symbol, code
+筆者 ひっしゃ | writer, author
+筆記 ひっき | writing / written
+算数 さんすう | arithmetic
+管理 かんり | management
+精算 せいさん | exact calculation, adjustment
+紅茶 こうちゃ | black tea
+紅葉 こうよう | autumn leaves
+純情 じゅんじょう | pure-heartedness, innocence
+紹介 しょうかい | introduction
+終了 しゅうりょう | end, finish
+経営 けいえい | management, administration
+線路 せんろ | railway track
+練習 れんしゅう | practice
+署名 しょめい | signature
+肯定 こうてい | affirmation
+育児 いくじ | childcare
+航海 こうかい | sail, voyage
+航空 こうくう | aviation
+芸能 げいのう | entertainment, performing arts
+荷物 にもつ | luggage
+著者 ちょしゃ | author, writer
+蒸発 じょうはつ | evaporation, vanishing
+血圧 けつあつ | blood pressure
+血液 けつえき | blood
+血管 けっかん | blood vessel
+衣料 いりょう | clothing
+衣服 いふく | clothes
+衣食住 いしょくじゅう | food, clothing and shelter
+被害 ひがい | damage
+装置 そうち | equipment, installation, apparatus
+裏口 うらぐち | back door, rear entrance
+複写 ふくしゃ | copy, duplicate
+複雑 ふくざつ | complicated
+要領 ようりょう | gist, knack
+規則 きそく | rule
+規準 きじゅん | standard, criterion
+観測 かんそく | observation
+角度 かくど | angle
+計算 けいさん | calculation
+訓練 くんれん | training / drill
+設備 せつび | equipment / facilities
+設計 せっけい | plan, design
+課程 かてい | course, curriculum
+課税 かぜい | taxation
+課長 かちょう | section chief
+課題 かだい | task / issue
+調査 ちょうさ | investigation / survey
+講師 こうし | lecturer, instructor
+講演 こうえん | lecture, talk
+豊富 ほうふ | abundance, plenty
+負担 ふたん | burden
+財布 さいふ | wallet
+販売 はんばい | sale, selling, marketing
+貯金 ちょきん | savings
+貿易 ぼうえき | trade
+賞品 しょうひん | prize, trophy
+賞金 しょうきん | prize money
+起床 きしょう | getting up, waking up
+超過 ちょうか | excess, exceeding
+車庫 しゃこ | garage
+車輪 しゃりん | wheel
+輸送 ゆそう | transport
+農家 のうか | farmer
+農村 のうそん | farming village
+農業 のうぎょう | agriculture
+農民 のうみん | farmers, peasants
+通貨 つうか | currency
+造船 ぞうせん | shipbuilding
+運河 うんが | canal
+道順 みちじゅん | route, way
+郊外 こうがい | suburbs
+郵便局 ゆうびんきょく | post office
+郵送 ゆうそう | mailing
+重量 じゅうりょう | weight
+野党 やとう | opposition party
+野菜 やさい | vegetables
+金庫 きんこ | safe, vault
+金額 きんがく | amount of money
+針金 はりがね | wire
+鉄橋 てっきょう | iron bridge
+鉄道 てつどう | railway
+鉱物 こうぶつ | mineral
+録画 ろくが | video recording
+間接 かんせつ | indirect
+防止 ぼうし | prevention
+階段 かいだん | stairs
+集団 しゅうだん | group, mass
+雑誌 ざっし | magazine
+電柱 でんちゅう | utility pole
+電池 でんち | battery
+電波 でんぱ | radio wave, signal
+面接 めんせつ | interview
+順番 じゅんばん | turn / order
+順調 じゅんちょう | doing well
+預金 よきん | deposit / savings
+領収 りょうしゅう | receipt (of money)
+領収書 りょうしゅうしょ | receipt
+頭脳 ずのう | brain, intellect
+香水 こうすい | perfume
+駐車 ちゅうしゃ | parking (e.g., car)
+駐車場 ちゅうしゃじょう | parking lot
+骨折 こっせつ | bone fracture
+高層 こうそう | high-rise
+黒板 こくばん | blackboard

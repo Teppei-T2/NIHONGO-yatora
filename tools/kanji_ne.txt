@@ -610,3 +610,370 @@
 馬:घोडा:horse
 髪:कपाल:hair
 鳴:कराउनु / बज्नु:cry / ring
+並:लाइन लगाउनु / सामान्य:line up, row, ordinary
+丸:गोलो:round, circle
+久:लामो समय:long time
+乱:अव्यवस्था:disorder, disturb
+乳:दूध:milk, breast
+乾:सुक्नु / सुकाउनु:dry
+了:समाप्त / बुझ्नु:complete, finish
+介:मध्यस्थता:mediate, introduce
+仏:बुद्ध:Buddha
+令:आदेश:command, order
+仲:सम्बन्ध:relationship
+伸:फैलिनु / तन्काउनु:stretch, extend
+伺:सोध्नु / भेट्नु (नम्र):ask, visit (humble)
+低:होचो / कम:low
+依:भर पर्नु:depend on, request
+個:एउटा / व्यक्तिगत:individual, piece
+倍:गुणा:times, double
+停:रोकिनु:stop, halt
+傾:ढल्किनु:lean, tilt
+像:मूर्ति / छवि:image, statue
+億:दस करोड:hundred million
+兆:दस खर्ब / सङ्केत:trillion, sign
+児:बच्चा:child
+党:राजनीतिक दल:party (political)
+兵:सिपाही:soldier
+冊:पुस्तक गन्ने शब्द:counter for books
+再:फेरि:again
+凍:जम्नु:freeze
+刊:प्रकाशन:publish, edition
+刷:छाप्नु:print
+券:टिकट:ticket
+刺:घोच्नु:pierce, stab
+則:नियम:rule, law
+副:उप / सहायक:vice-, secondary
+劇:नाटक:drama, play
+効:असर:effect, work
+勇:साहस:courage
+募:भर्ना / सङ्कलन गर्नु:recruit, gather
+勢:शक्ति / जोश:force, momentum
+包:बेर्नु / प्याक गर्नु:wrap, pack
+匹:जनावर गन्ने शब्द:counter for small animals
+区:क्षेत्र / वार्ड:ward, district
+卒:स्नातक हुनु:graduate
+協:सहयोग:cooperation
+占:ओगट्नु / भविष्य हेर्नु:occupy, fortune-telling
+印:छाप / चिन्ह:mark, seal, stamp
+卵:अण्डा:egg
+厚:बाक्लो:thick
+双:जोडी:pair, twin
+叫:चिच्याउनु:shout
+召:बोलाउनु / खानु (आदर):summon, eat/wear (honorific)
+史:इतिहास:history
+各:प्रत्येक:each, every
+含:समावेश गर्नु:include, contain
+周:वरिपरि / घेरा:around, circumference
+咲:फुल्नु:bloom
+喫:सेवन गर्नु:consume, smoke
+営:व्यापार चलाउनु:run (business), operate
+団:समूह:group
+囲:घेर्नु:surround, enclose
+固:कडा / ठोस:hard, solid
+圧:दबाब:pressure
+坂:उकालो / ओरालो:slope, hill
+均:बराबर:even, average
+型:ढाँचा / मोडल:type, model, mould
+埋:गाड्नु / पुर्नु:bury, fill in
+城:किल्ला / दरबार:castle
+域:क्षेत्र:area, region
+塔:धरहरा:tower
+塗:रङ लगाउनु:paint, coat
+塩:नुन:salt
+境:सिमाना:border, boundary
+央:बीच:center
+奥:भित्री भाग:interior, inner part
+姓:थर:surname
+委:जिम्मा / समिति:entrust, committee
+季:ऋतु:season
+孫:नाति / नातिनी:grandchild
+宇:ब्रह्माण्ड / अन्तरिक्ष:universe, space
+宝:खजाना:treasure
+寺:बौद्ध मन्दिर:temple
+封:बन्द गर्नु / खाम:seal, envelope
+専:विशेष:exclusive, specialty
+将:सेनापति / भविष्य:commander, future
+尊:आदर:respect, precious
+導:मार्गदर्शन गर्नु:guide, lead
+届:पुग्नु / पुर्याउनु:arrive, deliver, notify
+層:तह:layer, class
+岩:चट्टान:rock
+岸:किनार:shore, bank
+島:टापु:island
+州:प्रान्त / राज्य:state, province
+巨:विशाल:huge, giant
+巻:बेर्नु / खण्ड:roll, wind, volume
+布:कपडा:cloth
+希:आशा / दुर्लभ:hope, rare
+帯:पेटी / क्षेत्र:belt, zone
+帽:टोपी:cap, hat
+幅:चौडाइ:width
+干:सुकाउनु:dry (in the sun)
+幼:सानो बच्चा / बाल्य:young, childhood
+庁:सरकारी कार्यालय:government agency
+床:भुइँ:floor, bed
+底:पिँध:bottom
+府:सरकार / प्रान्त:government, prefecture
+庫:गोदाम:storehouse
+延:लम्बिनु / सार्नु:extend, postpone
+弱:कमजोर:weak
+律:नियम:law, rule
+復:फर्कनु / दोहोर्याउनु:return, restore, review
+快:आनन्द / सुखद:pleasant
+恋:प्रेम:love, romance
+患:बिरामी:illness, patient
+悩:चिन्ता गर्नु:worry, trouble
+憎:घृणा:hate
+戸:ढोका:door, household
+承:स्वीकृति / सुन्नु (नम्र):consent, accept
+技:सीप / प्रविधि:skill, technique
+担:जिम्मेवारी / बोक्नु:carry, be in charge
+拝:पूजा / प्रार्थना:worship, (humble) see
+拾:टिप्नु:pick up
+挟:च्याप्नु:pinch, sandwich
+捜:खोज्नु:search
+捨:फाल्नु:throw away
+掃:बढार्नु:sweep, clean
+掘:खन्नु:dig
+採:छान्नु / लिनु:pick, adopt, hire
+接:जोड्नु / सम्पर्क:contact, connect
+換:साट्नु:exchange, replace
+損:घाटा / नोक्सान:loss, damage
+改:सुधार्नु / परिवर्तन:reform, change
+敬:आदर:respect
+旧:पुरानो:old, former
+昇:माथि चढ्नु:rise
+星:तारा:star
+普:साधारण:ordinary, general
+暴:हिंसा / उपद्रव:violence, rampage
+曇:बादल लाग्नु:cloudy
+替:साट्नु:replace, exchange
+札:नोट / टिकट:paper money, tag
+机:टेबल:desk
+材:सामग्री:material, lumber
+村:गाउँ:village
+板:फल्याक:board, plank
+林:वन / झाडी:grove, woods
+枚:पाना गन्ने शब्द:counter for flat things
+枝:हाँगा:branch
+枯:ओइलाउनु:wither
+柔:नरम:soft
+柱:खम्बा:pillar, post
+査:जाँच:investigate
+栄:समृद्धि:prosper, glory
+根:जरा:root
+械:मेसिन:machine
+棒:लट्ठी:stick, pole
+森:जङ्गल:forest
+植:रोप्नु:plant
+極:अत्यन्त / ध्रुव:extreme, pole
+橋:पुल:bridge
+欧:युरोप:Europe
+武:हतियार / सैन्य:military, martial
+歴:इतिहास / अनुभव:history, career
+殿:दरबार / श्रीमान्:palace, lord, Mr.
+毒:विष:poison
+比:तुलना:compare, ratio
+毛:रौँ:hair, fur
+氷:बरफ:ice
+永:सधैँ / स्थायी:eternal, permanent
+汗:पसिना:sweat
+汚:फोहोर:dirty
+池:पोखरी:pond
+沈:डुब्नु:sink
+河:नदी:river
+沸:उमाल्नु:boil
+油:तेल:oil
+況:अवस्था:situation, condition
+泉:मूल / झरना:spring, fountain
+泊:बास बस्नु:stay overnight
+波:छाल:wave
+泥:हिलो:mud
+浅:कम गहिरो:shallow
+浴:नुहाउनु:bathe
+涙:आँसु:tears
+液:तरल:liquid
+涼:शीतल:cool
+混:मिसाउनु / भीड:mix, crowded
+清:सफा:clean, pure
+減:घट्नु:decrease
+温:न्यानो:warm
+測:नाप्नु:measure
+湖:ताल:lake
+湯:तातो पानी:hot water
+湾:खाडी:bay
+湿:ओसिलो:damp, humid
+準:तयारी / स्तर:standard, prepare
+溶:पग्लनु:melt, dissolve
+滴:थोपा:drop, drip
+漁:माछा मार्ने:fishing
+濃:गाढा:thick, dark
+濯:धुनु:laundry, rinse
+灯:बत्ती:lamp, light
+灰:खरानी:ash
+炭:कोइला:charcoal, coal
+焼:पोल्नु:bake, burn, grill
+照:उज्यालो पार्नु:shine, illuminate
+燃:बल्नु:burn
+燥:सुक्खा:dry
+爆:विस्फोट:explosion
+片:एकपक्षीय / टुक्रा:one side, piece
+版:संस्करण:edition, printing
+玉:बल / गोलो:ball, jewel
+珍:दुर्लभ:rare
+瓶:बोतल:bottle
+甘:गुलियो:sweet
+畜:पशु:livestock
+略:छोटकरी:abbreviation, omit
+畳:टाटामी / पट्याउनु:tatami, fold
+療:उपचार:treatment, cure
+皮:छाला / बोक्रा:skin, peel
+皿:थाल:plate, dish
+省:मन्त्रालय / घटाउनु:ministry, omit
+県:प्रान्त (जापान):prefecture
+短:छोटो:short
+砂:बालुवा:sand
+硬:कडा:hard, stiff
+磨:माझ्नु:polish, brush
+祈:प्रार्थना गर्नु:pray
+祝:बधाई / उत्सव:celebrate
+祭:चाड:festival
+禁:निषेध:prohibit
+秒:सेकेन्ड:second
+移:सार्नु:move, transfer
+税:कर:tax
+章:अध्याय:chapter, badge
+童:बालक:child
+競:प्रतिस्पर्धा:compete
+竹:बाँस:bamboo
+符:चिन्ह / टिकट:sign, mark, ticket
+筆:कलम / ब्रश:brush, writing
+筒:नली / पाइप:tube, pipe
+算:हिसाब:calculate
+管:नली / व्यवस्थापन:pipe, management
+築:निर्माण गर्नु:build, construct
+簡:सजिलो:simple
+籍:दर्ता / नागरिकता:register, nationality
+粉:धुलो / पीठो:powder, flour
+粒:दाना:grain, drop
+糸:धागो:thread
+紅:रातो:crimson, red
+純:शुद्ध:pure
+細:पातलो / मसिनो:thin, detailed
+紹:परिचय:introduce
+絡:सम्पर्क / बेरिनु:contact, entwine
+綿:कपास:cotton
+総:कुल / सबै:total, general
+緑:हरियो:green
+線:रेखा:line
+編:बुन्नु / सम्पादन:edit, knit
+練:अभ्यास:practice, train
+績:उपलब्धि:achievement, results
+缶:क्यान / टिन:can, tin
+署:कार्यालय / हस्ताक्षर:government office, signature
+群:बथान / समूह:group, crowd
+羽:प्वाँख:feather, wing
+翌:अर्को (दिन):next, following
+耕:जोत्नु:cultivate, plow
+肌:छाला:skin
+肩:काँध:shoulder
+肯:स्वीकार:agree, affirm
+胃:पेट:stomach
+胸:छाती:chest
+脂:बोसो:fat, grease
+脳:मस्तिष्क:brain
+腕:पाखुरा / सीप:arm, skill
+腰:कम्मर:waist, lower back
+膚:छाला:skin
+臓:भित्री अङ्ग:internal organs
+臣:मन्त्री / सेवक:minister, retainer
+舟:डुङ्गा:boat
+航:यात्रा (जहाज/विमान):navigate, fly
+般:सामान्य:general
+芸:कला:art, performance
+荒:खस्रो / उजाड:rough, wild
+荷:सामान:luggage, cargo
+菓:मिठाई:sweets, confectionery
+菜:तरकारी:vegetable
+著:लेखक / स्पष्ट:author, remarkable
+蒸:बाफ:steam
+蔵:भण्डार:storehouse
+薄:पातलो / हल्का:thin, weak
+虫:कीरा:insect
+血:रगत:blood
+衣:लुगा:clothes
+袋:झोला:bag
+被:असर पर्नु / ढाक्नु:suffer, cover
+装:पहिरन / उपकरण:dress, equipment
+裏:पछाडि:back, reverse
+補:थप्नु / पूर्ति:supplement, assist
+複:दोहोरो / जटिल:multiple, complex
+角:कुना / सिङ:corner, angle, horn
+触:छुनु:touch
+訓:तालिम / शिक्षा:instruction, training
+設:स्थापना:establish, set up
+詞:शब्द:word, part of speech
+詰:भर्नु / ठुस्नु:pack, stuff
+誌:पत्रिका:magazine
+課:विभाग / पाठ:section, lesson
+諸:विभिन्न:various
+講:व्याख्यान:lecture
+谷:उपत्यका:valley
+豊:प्रशस्त:abundant, rich
+象:हात्ती / घटना:elephant, phenomenon
+貝:सिपी:shellfish
+貨:सामान / मुद्रा:goods, currency
+販:बिक्री:sell
+貯:बचत:save
+貿:व्यापार:trade
+賞:पुरस्कार:prize
+賢:बुद्धिमान्:wise
+贈:उपहार दिनु:give, present
+超:पार गर्नु / अति:exceed, super-
+跡:चिन्ह / निशान:trace, mark, ruins
+踊:नाच्नु:dance
+軍:सेना:army
+軒:घर गन्ने शब्द:counter for houses, eaves
+軟:नरम:soft
+軽:हलुका:light
+輪:पाङ्ग्रा / घेरा:wheel, ring
+輸:ढुवानी:transport
+辛:पिरो / कठिन:spicy, painful
+農:कृषि:agriculture
+辺:वरपर:vicinity, side
+述:भन्नु / वर्णन:state, mention
+逆:उल्टो:reverse, opposite
+造:बनाउनु:make, build
+郊:उपनगर:suburbs
+郵:हुलाक:mail
+量:मात्रा:amount, quantity
+針:सुई:needle
+鈍:मन्द / बोधो:dull, blunt
+鉄:फलाम:iron
+鉱:खनिज:mineral, ore
+銅:तामा:copper
+鋭:धारिलो:sharp
+録:रेकर्ड:record
+門:ढोका / गेट:gate
+防:रोक्नु / बचाउ:prevent, defend
+陸:जमिन / स्थल:land
+隅:कुना:corner
+階:तल्ला:floor, story
+隻:जहाज गन्ने शब्द:counter for ships
+雇:काममा राख्नु:employ, hire
+雲:बादल:cloud
+零:शून्य:zero
+震:काँप्नु:shake, quake
+革:छाला / सुधार:leather, reform
+順:क्रम:order, sequence
+預:जिम्मा दिनु / राख्नु:deposit, entrust
+領:क्षेत्र / अधिकार:territory, receipt
+額:रकम / निधार:amount, forehead, frame
+香:सुगन्ध:fragrance, smell
+駐:पार्किङ / बसोबास:park, stay
+骨:हड्डी:bone
+麦:गहुँ / जौ:wheat, barley
+黄:पहेँलो:yellow
+鼻:नाक:nose
+齢:उमेर:age
