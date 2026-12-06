@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.35';
+window.YATRA_VER='v5.36';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -45,7 +45,7 @@ const weekKey=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-
 function norm(p){const def={start:5,sel:5,xp:0,coins:100,streak:0,lastDay:'',todayXp:0,todayDay:'',stats:{},badges:[],freeze:0,best:0,sessions:0,boss:0,log:{},hist:[],typ:{},coll:{},avatar:'',tickets:1,loginN:0,lastLogin:'',mis:null,week:'',weekXp:0,league:0,boostUntil:0,readDone:{},gdSeen:{},pulls:0,minis:0};
   for(const k in def)if(p[k]===undefined)p[k]=JSON.parse(JSON.stringify(def[k]));if(p.sel>5||p.sel<1)p.sel=5;return p}
 DB.profiles.forEach(norm);
-function newProfile(name,start){return norm({id:'u'+NOW().toString(36)+(Math.random()*1e4|0),name,start,sel:start})}
+function newProfile(name,start){return norm({id:'u'+NOW().toString(36)+(Math.random()*1e4|0),name,start,sel:start,ul2:1})}
 function applyLang(){document.body.classList.toggle('l-ne',DB.lang==='ne');document.body.classList.toggle('l-en',DB.lang==='en')}
 applyLang();
 
@@ -149,7 +149,15 @@ const MASC_LINES=[['きょうも いっしょに がんばるのだ！','आज 
 const INT=[0,.2,1,3,7,16,35].map(d=>d*DAY);
 const mcache={};
 function mastery(p,lv){const its=ITEMS.filter(x=>x.lv===lv);if(!its.length)return 0;return its.filter(x=>(p.stats[x.id]||{}).b>=2).length/its.length}
-function unlocked(p,lv){return lv===5||p.start<=lv||mastery(p,lv+1)>=.5}
+/* レベル解放（v5.36〜）: p.start ＝ いま あそべる いちばん 上の レベル。p.start の もぎしけんに ごうかくすると 1つ 上が ひらく（finish）。
+   前の しくみ（1つ下の 習熟度50%）で ひらいていた レベルと、すでに ごうかくした もぎしけんの 1つ上は、1回だけ p.start に 入れて そのまま のこす */
+function migUL(p){if(p.ul2)return;let s=p.start||5;for(const l of [4,3,2,1])if(mastery(p,l+1)>=.5)s=Math.min(s,l);p.mbest=p.mbest||{};(p.moshi||[]).forEach(m=>{const t=(m.g||0)+(m.r||0)+(m.l||0),b=p.mbest[m.lv];if(!b||t>b.tot)p.mbest[m.lv]={tot:t,pass:!!(m.pass||(b&&b.pass))};else if(m.pass)b.pass=true;if(m.pass&&m.lv>1)s=Math.min(s,m.lv-1)});p.start=s;p.ul2=1;save()}
+function unlocked(p,lv){migUL(p);return lv===5||p.start<=lv}
+const MLINE={5:80,4:90,3:95,2:90,1:100};
+/* ホームの「つぎの レベルを ひらくには」カード */
+function unlockCard(p){const l=p.sel,b=(p.mbest||{})[l];const best=b?`${T('ベスト','उत्तम','Best')} <b>${b.tot}</b>/180${b.pass?' ✅':''}`:T('まだ うけていません','अहिलेसम्म दिनुभएको छैन','Not taken yet');
+ const head=l===1?T('N1 の もぎしけん','N1 नमुना परीक्षा','N1 mock exam'):p.start<l?`✅ ${T(`N${l-1} は ひらいています`,`N${l-1} खुलिसकेको छ`,`N${l-1} is open`)}`:`🔒 ${T(`N${l-1} は N${l} の もぎしけんに ごうかくすると ひらきます`,`N${l} को नमुना परीक्षा पास गरेपछि N${l-1} खुल्छ`,`Pass the N${l} mock exam to unlock N${l-1}`)}`;
+ return`<div class="card" id="ulcard" style="margin-bottom:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;text-align:left"><div><div style="font-weight:900;font-size:16px">${head}</div><div class="mut" style="font-size:14px">${T('ごうかくライン','उत्तीर्ण रेखा','Pass line')} ${MLINE[l]}/180 ・ ${best}</div></div><button class="btn y" id="moshigo2" style="white-space:nowrap">${im('1f4dd','')} N${l} ▶</button></div>`}
 const lvOf=xp=>Math.floor(Math.sqrt(xp/40))+1;const lvXp=l=>40*(l-1)*(l-1);
 function streakNow(p){const t=NOW();return(p.lastDay===dk(t)||p.lastDay===dk(t-DAY))?p.streak:0}
 function addXp(p,x){const t=NOW(),today=dk(t);if(p.todayDay!==today){p.todayDay=today;p.todayXp=0}
@@ -236,6 +244,7 @@ function vHome(){const p=P();if(!p)return go('prof');if(!unlocked(p,p.sel))p.sel
  ${goalHero(p,g)}
  <div class="fig" id="mtn" role="img" aria-label="map"></div>
  <div class="lvtabs" id="lvtabs">${LV.map(l=>{const u=unlocked(p,l),m=Math.round(mastery(p,l)*100);return`<button class="lvt${p.sel===l?' on':''}" data-l="${l}" ${u?'':'disabled'}><b>N${l}</b><small>${u?m+'%':'🔒'}</small></button>`}).join('')}</div>
+ ${unlockCard(p)}
  ${rankHero(p)}
  <div class="modes" id="modes">${M.map(m=>`<button class="mode" data-m="${m[0]}" style="background:linear-gradient(160deg,${m[5]},${m[6]});box-shadow:0 6px 0 ${m[6]}">${im(m[1],'')}${m[7]?`<em>${m[7]}</em>`:''}<b>${m[2]}</b><span class="sub">${NE(m[3],m[4])}</span></button>`).join('')}</div>
  ${kHome(p)}
@@ -250,7 +259,7 @@ function vHome(){const p=P();if(!p)return go('prof');if(!unlocked(p,p.sel))p.sel
  <h2>${im('1f1f3-1f1f5')} ${T('ネパール人のための ポイント','नेपालीका लागि विशेष','Tips for Nepali speakers')}</h2>
  <div class="gl">${TIPS.map(t=>`<div class="card"><b style="font-size:18px">${t[0]}</b><p class="ne">${t[1]}</p><p class="en mut">${t[2]}</p></div>`).join('')}</div>
  <details class="card" style="margin-top:12px"><summary>${T('ひらがな ＋ देवनागरी','हिरागाना तालिका','Hiragana chart')}</summary><div class="kana" id="kana">${D.KANA.map(k=>`<button data-k="${k[0]}"><b>${k[0]}</b><small>${k[1]} · ${k[2]}</small></button>`).join('')}</div></details></div>`;
- bindTop();drawMtn();renderBoard();if(window.YBoard&&!p.bstarter){const wt=()=>{if(route!=='home'||P().bstarter)return;if(document.querySelector('.modal,#bdo'))return setTimeout(wt,800);YBoard.welcome()};setTimeout(wt,700)}const gh=$('#ghgo');if(gh)gh.onclick=()=>{sfx.tap();startQuiz('vocab')};const rk=$('#rankgo');if(rk)rk.onclick=()=>{sfx.tap();startQuiz('ranked')};const mg=$('#moshigo');if(mg)mg.onclick=()=>{sfx.tap();startQuiz('moshi')};const pc=$('#passgo');if(pc)pc.onclick=()=>go('pass');const kh=$('#khome');if(kh)kh.onclick=()=>{sfx.tap();p.kjLv=p.sel;save();go('kanji')};
+ bindTop();drawMtn();renderBoard();if(window.YBoard&&!p.bstarter){const wt=()=>{if(route!=='home'||P().bstarter)return;if(document.querySelector('.modal,#bdo'))return setTimeout(wt,800);YBoard.welcome()};setTimeout(wt,700)}const gh=$('#ghgo');if(gh)gh.onclick=()=>{sfx.tap();startQuiz('vocab')};const rk=$('#rankgo');if(rk)rk.onclick=()=>{sfx.tap();startQuiz('ranked')};const mg=$('#moshigo');if(mg)mg.onclick=()=>{sfx.tap();startQuiz('moshi')};const mg2=$('#moshigo2');if(mg2)mg2.onclick=()=>{sfx.tap();startQuiz('moshi')};const pc=$('#passgo');if(pc)pc.onclick=()=>go('pass');const kh=$('#khome');if(kh)kh.onclick=()=>{sfx.tap();p.kjLv=p.sel;save();go('kanji')};
  $('#lvtabs').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;p.sel=+b.dataset.l;save();sfx.tap();go('home')};
  $('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;sfx.tap();const m=b.dataset.m;if(m==='read')go('read');else if(m==='kanji')go('kanji');else if(m==='ono')go('ono');else startQuiz(m)};
  $('#kana').onclick=e=>{const b=e.target.closest('[data-k]');if(b)say(b.dataset.k)};
@@ -364,12 +373,16 @@ function startQuiz(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.sel;let list=
  $('#qx').onclick=()=>{stopAudio();clearInterval(Q&&Q.tm);const pl=Q&&Q.mode==='place';Q=null;if(pl&&P()&&!P().placed){P().placed=1;save();enterHome()}else go('home')};
  $('#qbox').onclick=qclick;$('#fbn').onclick=next;$('#fbt').onclick=e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say);if(e.target.closest('[data-say-seq]')&&Q)playSeq(Q.qs[Q.i].seq)};
  renderQ()}
-function placeBlock(l){const pk=(k,n,f)=>shuffle(ITEMS.filter(x=>x.lv===l&&x.kind===k&&(!f||f(x)))).slice(0,n);return pk('v',2).concat(pk('k',1),pk('g',2))}
-function placeStep(){if(Q.i+1<Q.qs.length)return false;const blk=Q.qs.slice(Q.pblock);const ok=blk.filter(q=>q.pok).length;Q.lvOk[Q.plv]=ok;
- if(ok>=4&&Q.plv>1){toast(`N${Q.plv} クリア！ → N${Q.plv-1} <span class="sub">${NE('अर्को तह','Next level')}</span>`,'1f525');sfx.win();burst(innerWidth/2,innerHeight/3,80,12);Q.plv--;Q.pblock=Q.qs.length;Q.qs=Q.qs.concat(placeBlock(Q.plv).map(x=>prep(x,'place')));Q.i++;renderQ();return true}
+/* レベルテスト（v5.36〜）: 1レベル 10問（ことば4〔いみ2・にほんごで2〕・かんじの よみ2・ぶんぽう4）、8問 いじょうで 合格して つぎへ。
+   4たくの あてずっぽうで 8/10 は 約0.04%。合格した いちばん 上の レベルまで ひらく（不合格の レベルは ひらかない）。その上は もぎしけん */
+const PLACE_OK=.8;
+function placeBlock(l){const pk=(k,n,f)=>shuffle(ITEMS.filter(x=>x.lv===l&&x.kind===k&&(!f||f(x)))).slice(0,n);return shuffle(pk('v',4).map((x,i)=>Object.assign({},x,{ms:i<2?'j2n':'n2j'})).concat(pk('k',2).map(x=>Object.assign({},x,{ms:'read'})),pk('g',4)))}
+function placePass(ok,n){return n>0&&ok>=Math.ceil(n*PLACE_OK)}
+function placeStep(){if(Q.i+1<Q.qs.length)return false;const blk=Q.qs.slice(Q.pblock);const ok=blk.filter(q=>q.pok).length;Q.lvOk[Q.plv]=ok;Q.lvN=Q.lvN||{};Q.lvN[Q.plv]=blk.length;
+ if(placePass(ok,blk.length)&&Q.plv>1){toast(`N${Q.plv} クリア！ → N${Q.plv-1} <span class="sub">${NE('अर्को तह','Next level')}</span>`,'1f525');sfx.win();burst(innerWidth/2,innerHeight/3,80,12);Q.plv--;Q.pblock=Q.qs.length;Q.qs=Q.qs.concat(placeBlock(Q.plv).map(x=>prep(x,'place')));Q.i++;renderQ();return true}
  finish();return true}
 function mult(){let m=1;if(Q.fever)m*=2;if(Q.mode==='boss')m*=2;if(boosted(P()))m*=2;return m}
-function renderQ(){const q=Q.qs[Q.i];$('#fb').hidden=true;$('#qp').style.width=(Q.mode==='place'?(5-Q.plv+(Q.i-Q.pblock)/5)/5:Q.i/Q.qs.length)*100+'%';
+function renderQ(){const q=Q.qs[Q.i];$('#fb').hidden=true;$('#qp').style.width=(Q.mode==='place'?(5-Q.plv+(Q.i-Q.pblock)/Math.max(1,Q.qs.length-Q.pblock))/5:Q.i/Q.qs.length)*100+'%';
  $('#qh').innerHTML=Q.mode==='place'?`テスト N${Q.plv}`:Q.mode==='boss'?'<span style="color:var(--red)">'+'❤'.repeat(Math.max(0,Q.hearts))+'</span>':`${Q.i+1}/${Q.qs.length}`;
  const m=mult();$('#mult').hidden=m<2;$('#mult').textContent='×'+m;
  let h=`<div class="qcard">${q.jl?`<span class="pill" style="padding:1px 10px;font-size:13px;margin-bottom:6px">JLPT · ${esc(q.jl)}</span>`:''}<div class="qtype">${q.type}</div>${q.html}</div>`;
@@ -413,12 +426,12 @@ const KNM={kj1:['1もじの よみ','एक कान्जीको पढा�
 function nextStep(m){const i=KCH.indexOf(m);if(i<0)return{m,lab:T('つぎの もんだい','अर्को प्रश्नहरू','Next questions')};const n=KCH[i+1];return n?{m:n,lab:T('つぎ','अर्को','Next')+': '+T(...KNM[n])}:{m:'kmenu',lab:T('かんじ メニューへ','कान्जी मेनुमा','To kanji menu')}}
 function goNext(s,lv,ids){if(s.m==='kmenu')go('kanji');else if(s.m==='write')go('write',{chars:pickWrite(P(),P().kjLv||5)});else startQuiz(s.m,{lv,skip:ids})}
 function finish(){clearInterval(Q.tm);const p=P();const n=Q.qs.length,pct=Q.ok/n;const sec=Math.min(900,(NOW()-Q.t0)/1000|0);
- if(Q.mode==='place'){const o=Q.lvOk;const passed=LV.filter(l=>(o[l]||0)>=4);const failed=LV.find(l=>o[l]!==undefined&&o[l]<4);const st=failed||1;const first=!p.placed;p.start=first?st:Math.min(p.start,st);p.sel=p.start;p.placed=1;save();
+ if(Q.mode==='place'){const o=Q.lvOk,on=Q.lvN||{};const ps=l=>o[l]!==undefined&&placePass(o[l],on[l]);const passed=LV.filter(ps);const st=passed.length?Math.min(...passed):5;const first=!p.placed;p.start=first?st:Math.min(p.start,st);p.sel=p.start;p.placed=1;save();
   route='res';$('#quiz').hidden=true;$('#view').hidden=false;$('#nav').hidden=true;
   $('#view').innerHTML=`<div class="wrap res"><div class="rays" style="opacity:.5;z-index:-1;background:repeating-conic-gradient(rgba(255,200,46,.35) 0 10deg,transparent 10deg 20deg)"></div>${masc('h')}<h1>${T('レベル けってい！','तह निर्धारण!','Level decided!')}</h1><div class="rank">N${p.start}</div>
   <p style="font-size:20px;font-weight:900">${p.start===5?T('N5 から スタート','N5 बाट सुरु','Start from N5'):T(`N5〜N${p.start} が あそべます`,`N5–N${p.start} खेल्न सकिन्छ`,`N5–N${p.start} unlocked`)}</p>
-  <div class="card" style="text-align:left">${LV.map(l=>`<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 60px;gap:8px;align-items:center;margin:4px 0"><b>N${l}</b><div class="xpbar"><b style="width:${(o[l]||0)/5*100}%"></b></div><b>${o[l]===undefined?'—':o[l]+'/5'}${(o[l]||0)>=4?' ✅':''}</b></div>`).join('')}</div>
-  <p class="note">${NE('५ मध्ये ४ सही भए अर्को तहमा जान्छ','4 of 5 correct moves you up a level')}</p><button class="btn g full" id="rh">${T('ぼうけんへ！','यात्रा सुरु!','Start the journey!')}</button></div>`;
+  <div class="card" style="text-align:left">${LV.map(l=>`<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 60px;gap:8px;align-items:center;margin:4px 0"><b>N${l}</b><div class="xpbar"><b style="width:${(o[l]||0)/(on[l]||10)*100}%"></b></div><b>${o[l]===undefined?'—':o[l]+'/'+on[l]}${ps(l)?' ✅':''}</b></div>`).join('')}</div>
+  <p class="note">${NE('१० मध्ये ८ सही भए त्यो तह पास। पास भएको तहसम्म खुल्छ। माथिको तह नमुना परीक्षा पास गरेपछि खुल्छ।','8 of 10 correct passes a level. Levels you pass are opened. The next level opens when you pass the mock exam.')}</p><button class="btn g full" id="rh">${T('ぼうけんへ！','यात्रा सुरु!','Start the journey!')}</button></div>`;
   $('#rh').onclick=enterHome;confetti(160);sfx.lvup();voice('lvup');Q=null;return}
  const win=Q.mode==='boss'&&Q.hearts>0&&pct>=.6;if(win){p.boss++;Q.xp+=150}
  const lg=p.log[dk(NOW())]||(p.log[dk(NOW())]={xp:0,ok:0,ng:0,sec:0});lg.sec+=sec;
@@ -426,19 +439,19 @@ function finish(){clearInterval(Q.tm);const p=P();const n=Q.qs.length,pct=Q.ok/n
  p.hist.unshift({t:NOW(),m:Q.mode,lv:Q.lv,ok:Q.ok,n,xp:Q.xp});p.hist=p.hist.slice(0,60);
  mission('sess',1);if(Q.mode==='grammar')mission('g',1);if(Q.mode==='listen'||Q.mode==='chokai')mission('lis',1);if(Q.mode==='boss')mission('boss',1);if(KMODES[Q.mode]&&Q.mode!=='ono')mission('kj',1);
  const newB=checkBadges(p);save();
- const rank=pct>=.9?'S':pct>=.7?'A':pct>=.5?'B':'C';const R={mode:Q.mode,ok:Q.ok,n,xp:Q.xp,best:Q.best,rank,win,lvup,newB,coins,ms:Q.ms,lv:Q.lv,ids:Q.qs.map(q=>q.it&&q.it.id).filter(Boolean),its:Q.qs.map(q=>q.it).filter(Boolean)};if(Q.ms){const g=Q.ms.G,l=Q.ms.L;const rr=Q.ms.R||[0,0];R.three=R.lv<=3;R.sL=Math.round(l[0]/Math.max(1,l[1])*60);R.line={5:80,4:90,3:95,2:90,1:100}[R.lv]||90;if(R.three){R.sG=Math.round(g[0]/Math.max(1,g[1])*60);R.sR=Math.round(rr[0]/Math.max(1,rr[1])*60);R.pass=R.sG+R.sR+R.sL>=R.line&&R.sG>=19&&R.sR>=19&&R.sL>=19}else{R.sG=Math.round(g[0]/Math.max(1,g[1])*120);R.sR=0;R.pass=R.sG+R.sL>=R.line&&R.sG>=38&&R.sL>=19}p.moshi=(p.moshi||[]);p.moshi.unshift({t:NOW(),lv:Q.lv,g:R.sG,r:R.sR,l:R.sL,pass:R.pass});p.moshi=p.moshi.slice(0,20);save()}boardPush();if(R.mode==='ranked'){Object.assign(R,rankedSettle(p,Q));Q=null;go('rankres',R)}else{Q=null;go('res',R)}}
+ const rank=pct>=.9?'S':pct>=.7?'A':pct>=.5?'B':'C';const R={mode:Q.mode,ok:Q.ok,n,xp:Q.xp,best:Q.best,rank,win,lvup,newB,coins,ms:Q.ms,lv:Q.lv,ids:Q.qs.map(q=>q.it&&q.it.id).filter(Boolean),its:Q.qs.map(q=>q.it).filter(Boolean)};if(Q.ms){const g=Q.ms.G,l=Q.ms.L;const rr=Q.ms.R||[0,0];R.three=R.lv<=3;R.sL=Math.round(l[0]/Math.max(1,l[1])*60);R.line={5:80,4:90,3:95,2:90,1:100}[R.lv]||90;if(R.three){R.sG=Math.round(g[0]/Math.max(1,g[1])*60);R.sR=Math.round(rr[0]/Math.max(1,rr[1])*60);R.pass=R.sG+R.sR+R.sL>=R.line&&R.sG>=19&&R.sR>=19&&R.sL>=19}else{R.sG=Math.round(g[0]/Math.max(1,g[1])*120);R.sR=0;R.pass=R.sG+R.sL>=R.line&&R.sG>=38&&R.sL>=19}p.moshi=(p.moshi||[]);p.moshi.unshift({t:NOW(),lv:Q.lv,g:R.sG,r:R.sR,l:R.sL,pass:R.pass});p.moshi=p.moshi.slice(0,20);p.mbest=p.mbest||{};const tt=R.sG+R.sR+R.sL,ob=p.mbest[R.lv];p.mbest[R.lv]={tot:Math.max(tt,ob?ob.tot:0),pass:!!(R.pass||(ob&&ob.pass))};/* ごうかく → 1つ 上の レベルを ひらく */if(R.pass&&R.lv>1&&p.start>=R.lv){p.start=R.lv-1;R.unlock=R.lv-1}save()}boardPush();if(R.mode==='ranked'){Object.assign(R,rankedSettle(p,Q));Q=null;go('rankres',R)}else{Q=null;go('res',R)}}
 function vRes(R){const p=P();const msg={S:['てんさい！','तपाईं जिनियस!','You are a genius!'],A:['すごい！','धेरै राम्रो!','Awesome!'],B:['いいね！','राम्रो! अझै अभ्यास गरौं।','Nice! Keep practicing.'],C:['だいじょうぶ！','गल्तीबाटै सिकिन्छ!','Mistakes help you learn!']}[R.rank];
  $('#nav').hidden=true;
  $('#view').innerHTML=`<div class="wrap res" style="overflow:hidden"><div class="rays" style="opacity:.5;z-index:-1;background:repeating-conic-gradient(rgba(255,200,46,.35) 0 10deg,transparent 10deg 20deg)"></div>
  ${R.mode==='boss'?`<h1>${R.win?'ボス げきは！':'まけた…'}</h1>`:''}<div class="rank">${R.rank}</div><h2 style="margin-top:0">${T(msg[0],msg[1],msg[2])}</h2>
  ${R.ms&&R.three?`<div class="card" style="text-align:left"><h3 style="margin:0 0 6px">${im('1f4dd','')} ${T('もぎしけん','नमुना परीक्षा','Mock exam')} N${R.lv}</h3><div>${T('げんごちしき（もじ・ごい・ぶんぽう）','भाषा ज्ञान (अक्षर·शब्द·व्याकरण)','Language knowledge (vocab·grammar)')}（${R.ms.G[0]}/${R.ms.G[1]}）: <b>${R.sG}</b> / 60</div><div>${T('どっかい','पढाइ','Reading')}（${R.ms.R[0]}/${R.ms.R[1]}）: <b>${R.sR}</b> / 60</div><div>${T('ちょうかい','सुनाइ','Listening')}（${R.ms.L[0]}/${R.ms.L[1]}）: <b>${R.sL}</b> / 60</div><div style="font-size:22px;margin-top:6px"><b>${R.sG+R.sR+R.sL}</b> / 180 → <b style="color:${R.pass?'var(--green,#1fc46b)':'#ff4757'}">${R.pass?T('ごうかく ラインこえ！','उत्तीर्ण रेखा पार!','Above the pass line!'):T('もうすこし！','अलि बाँकी!','Not yet!')}</b></div><p class="note">${NE(`अनुमान मात्र। वास्तविक N${R.lv} जस्तै ३ भाग (प्रत्येक ६० अङ्क)। उत्तीर्ण रेखा: जम्मा ${R.line}+, र प्रत्येक भाग 19+।`,`Estimate only. Three sections like the real N${R.lv} (60 points each). Pass line: total ${R.line}+, and 19+ in every section.`)}</p></div>`:R.ms?`<div class="card" style="text-align:left"><h3 style="margin:0 0 6px">${im('1f4dd','')} ${T('もぎしけん','नमुना परीक्षा','Mock exam')} N${R.lv}</h3><div>${T('げんごちしき・どっかい','भाषा ज्ञान · पढाइ','Language knowledge · Reading')}（${R.ms.G[0]}/${R.ms.G[1]}）: <b>${R.sG}</b> / 120</div><div>${T('ちょうかい','सुनाइ','Listening')}（${R.ms.L[0]}/${R.ms.L[1]}）: <b>${R.sL}</b> / 60</div><div style="font-size:22px;margin-top:6px"><b>${R.sG+R.sL}</b> / 180 → <b style="color:${R.pass?'var(--green,#1fc46b)':'#ff4757'}">${R.pass?T('ごうかく ラインこえ！','उत्तीर्ण रेखा पार!','Above the pass line!'):T('もうすこし！','अलि बाँकी!','Not yet!')}</b></div><p class="note">${NE(`अनुमान मात्र। भाषा ज्ञानमा शब्द, व्याकरण र पढाइ (どっかい) पर्छन्। उत्तीर्ण रेखा: जम्मा ${R.line}+, भाषा 38+, सुनाइ 19+।`,`Estimate only. Language knowledge includes vocabulary, grammar and reading. Pass line: total ${R.line}+, language 38+, listening 19+.`)}</p></div>`:''}
- <div class="stats3"><div><b>${R.ok}/${R.n}</b>${NE('सही','Correct')}</div><div><b>+${R.xp}</b>XP</div><div><b>${R.best}</b>${NE('कम्बो','Combo')}</div></div>
+ ${R.unlock?`<div class="card" style="background:linear-gradient(135deg,#fff3c4,#ffe0f0);border-color:#ffc82e"><div style="font-size:30px;font-weight:900">🎉 ${T(`N${R.unlock} が ひらきました！`,`N${R.unlock} खुल्यो!`,`N${R.unlock} unlocked!`)}</div><p style="margin:6px 0">${NE(`N${R.lv} नमुना परीक्षा पास! अब N${R.unlock} खेल्न सकिन्छ।`,`You passed the N${R.lv} mock exam! Now you can play N${R.unlock}.`)}</p><button class="btn g full" id="rgoul">N${R.unlock} ${T('へ いく','मा जाने','Go')} ▶</button></div>`:''}<div class="stats3"><div><b>${R.ok}/${R.n}</b>${NE('सही','Correct')}</div><div><b>+${R.xp}</b>XP</div><div><b>${R.best}</b>${NE('कम्बो','Combo')}</div></div>
  <p class="pill" style="font-size:20px">${im('1fa99','')}+${R.coins}</p>
  ${R.newB.map(b=>`<p class="card" style="display:flex;gap:8px;align-items:center;justify-content:center">${im(b[1])} <b>${b[2]}</b> <span class="sub">${NE(b[3],b[4])}</span></p>`).join('')}
  <p>${T('たからばこを タップ！','सन्दुक थिच्नुहोस्!','Tap the treasure box!')}</p>
  <button class="chest shk" id="chest" aria-label="chest">${im('1f381','')}</button><p id="chestm" style="font-size:26px;font-weight:900;min-height:40px"></p>
  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn p" id="rnext" style="flex-basis:100%">${nextStep(R.mode).lab} ▶</button><button class="btn g" id="ragain">${T('もういちど','फेरि','Again')}</button><button class="btn w" id="rhome">${T('ホーム','होम','Home')}</button></div></div>`;
- if(R.rank==='S'||R.rank==='A'||R.win){sfx.win();confetti(160);voice('win')}
+ if(R.unlock){setTimeout(()=>{if(route!=='res')return;sfx.lvup();confetti(220);bigText(`N${R.unlock} OPEN!`,'#ffc82e');voice('lvup')},300);$('#rgoul').onclick=()=>{p.sel=R.unlock;save();sfx.tap();go('home')}}else if(R.rank==='S'||R.rank==='A'||R.win){sfx.win();confetti(160);voice('win')}
  if(R.lvup)setTimeout(()=>{if(route==='res'&&!Q)lvUp(lvOf(p.xp))},500);
  $('#ragain').onclick=()=>startQuiz(R.mode,{lv:R.lv,same:R.its});$('#rnext').onclick=()=>goNext(nextStep(R.mode),R.lv,R.ids);$('#rhome').onclick=()=>go('home');
  let opened=false;$('#chest').onclick=e=>{if(opened)return;opened=true;const r=Math.random();const jp=r<.04,rare=r<.16;const c=jp?500:rare?150:15+(Math.random()*45|0)+(R.rank==='S'?30:0);p.coins+=c;let tk='';if(Math.random()<.08){p.tickets++;tk=` + ${im('1f39f')}`}save();
