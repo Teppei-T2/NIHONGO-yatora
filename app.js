@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.34';
+window.YATRA_VER='v5.35';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -163,7 +163,7 @@ function checkBadges(p){const nw=[];BADGES.forEach(b=>{if(!p.badges.includes(b[0
 function boosted(p){return p.boostUntil>NOW()}
 
 /* ---------- missions ---------- */
-const MPOOL=[['ok',15,'15もん せいかい','१५ प्रश्न सही','15 correct answers',60,'2705'],['ok',40,'40もん せいかい','४० प्रश्न सही','40 correct answers',120,'2705'],['combo',5,'5コンボ','लगातार ५ सही','5 combo',60,'1f525'],['combo',12,'12コンボ','लगातार १२ सही','12 combo',120,'1f525'],['sess',2,'クイズを 2かい クリア','२ पटक क्विज','Clear 2 quizzes',60,'1f3af'],['g',1,'ぶんぽうクイズ 1かい','व्याकरण क्विज १ पटक','1 grammar quiz',50,'1f9e9'],['read',1,'ちょうぶんを 1つ よむ','१ लामो पाठ पढ्ने','Read 1 passage',80,'1f4d6'],['lis',1,'きくクイズ 1かい','सुन्ने क्विज १ पटक','1 listening quiz',50,'1f442'],['boss',1,'ボスせんに ちょうせん','बोससँग लड्ने','Challenge the boss',80,'1f479'],['mini',1,'ミニゲームで あそぶ','मिनी गेम खेल्ने','Play a mini game',40,'1f3ae'],['gd',3,'ぶんぽうかいせつを 3つ よむ','व्याकरण व्याख्या ३ वटा','Read 3 grammar notes',50,'1f4da']];
+const MPOOL=[['ok',15,'15もん せいかい','१५ प्रश्न सही','15 correct answers',60,'2705'],['ok',40,'40もん せいかい','४० प्रश्न सही','40 correct answers',120,'2705'],['combo',5,'5コンボ','लगातार ५ सही','5 combo',60,'1f525'],['combo',12,'12コンボ','लगातार १२ सही','12 combo',120,'1f525'],['sess',2,'クイズを 2かい クリア','२ पटक क्विज','Clear 2 quizzes',60,'1f3af'],['g',1,'ぶんぽうクイズ 1かい','व्याकरण क्विज १ पटक','1 grammar quiz',50,'1f9e9'],['read',1,'ちょうぶんを 1つ よむ','१ लामो पाठ पढ्ने','Read 1 passage',80,'1f4d6'],['lis',1,'きくクイズ 1かい','सुन्ने क्विज १ पटक','1 listening quiz',50,'1f442'],['boss',1,'ボスせんに ちょうせん','बोससँग लड्ने','Challenge the boss',80,'1f479'],['mini',1,'ミニゲームで あそぶ','मिनी गेम खेल्ने','Play a mini game',40,'1f3ae'],['gd',3,'ぶんぽうかいせつを 3つ よむ','व्याकरण व्याख्या ३ वटा','Read 3 grammar notes',50,'1f4da'],['kj',1,'かんじの れんしゅう 1かい','कान्जी अभ्यास १ पटक','1 kanji practice',50,'1f4dd']];
 function missions(p){const t=dk(NOW());if(!p.mis||p.mis.day!==t){let s=[...t].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0;const types=new Set(),list=[];const pool=MPOOL.map((m,i)=>i);while(list.length<3){s=(s*16807)%2147483647;const i=pool[s%pool.length];if(types.has(MPOOL[i][0]))continue;types.add(MPOOL[i][0]);list.push({i,prog:0,done:false,claimed:false})}p.mis={day:t,list}}return p.mis}
 function mission(type,n,mode){const p=P();if(!p)return;const ms=missions(p);ms.list.forEach(m=>{const d=MPOOL[m.i];if(d[0]!==type||m.done)return;m.prog=mode==='max'?Math.max(m.prog,n):m.prog+n;if(m.prog>=d[1]){m.prog=d[1];m.done=true;toast(`ミッション クリア！<span class="sub">${NE(d[3],d[4])}</span>`,'1f3af');voice('mission');sfx.win()}});save()}
 
@@ -225,7 +225,7 @@ function leagueMsg(lw){const p=P();const t=TIERS[p.league];toast(lw[0]==='up'?`$
 /* ---------- home ---------- */
 function vHome(){const p=P();if(!p)return go('prof');if(!unlocked(p,p.sel))p.sel=5;const ms=missions(p);
  const due=ITEMS.filter(x=>x.lv===p.sel&&p.stats[x.id]&&p.stats[x.id].d<=NOW()).length;
- const weak=ITEMS.filter(x=>p.stats[x.id]&&p.stats[x.id].w>0&&p.stats[x.id].b<3).length;
+ const weak=ITEMS.concat(KITEMS).filter(x=>p.stats[x.id]&&p.stats[x.id].w>0&&p.stats[x.id].b<3).length;
  const L=pick(MASC_LINES);const g=Math.min(1,(p.todayDay===dk(NOW())?p.todayXp:0)/GOAL);
  const M=[['vocab','1f9e0','ことば','शब्द','Vocabulary','#2f6bff','#1b45c4',due],['kanji','1f4dd','かんじ','कान्जी','Kanji','#ff4757','#c22a37'],['ono','1f4a5','オノマトペ','अनुकरणात्मक शब्द','Onomatopoeia','#ff5fa8','#c8337c'],['grammar','1f9e9','ぶんぽう','व्याकरण','Grammar','#1fc46b','#0f8a48'],['order','1f3af','ならべる','वाक्य क्रम','Word order','#8f5bff','#5f33c9'],['chokai','1f3a7','ちょうかい','सुनाइ (JLPT)','Listening (JLPT)','#ff8a1f','#c45f00'],['listen','1f442','ききわけ','उच्चारण भेद','Sound drills','#00a6b8','#007a88'],['review','1f4aa','にがて','कमजोर ठाउँ','Weak points','#ff5fa8','#c8337c',weak],['boss','1f479','ボスせん','बोस ×2 XP','Boss ×2 XP','#22184a','#000'],['read','1f4d6','どっかい','लामो पाठ','Reading','#3d4fd6','#2a37a0']];
  const riv=rivals(p,p.week||weekKey(NOW())).concat([{n:'me',xp:p.weekXp}]).sort((a,b)=>b.xp-a.xp);const myR=riv.findIndex(x=>x.n==='me');const tier=TIERS[p.league];
@@ -238,6 +238,7 @@ function vHome(){const p=P();if(!p)return go('prof');if(!unlocked(p,p.sel))p.sel
  <div class="lvtabs" id="lvtabs">${LV.map(l=>{const u=unlocked(p,l),m=Math.round(mastery(p,l)*100);return`<button class="lvt${p.sel===l?' on':''}" data-l="${l}" ${u?'':'disabled'}><b>N${l}</b><small>${u?m+'%':'🔒'}</small></button>`}).join('')}</div>
  ${rankHero(p)}
  <div class="modes" id="modes">${M.map(m=>`<button class="mode" data-m="${m[0]}" style="background:linear-gradient(160deg,${m[5]},${m[6]});box-shadow:0 6px 0 ${m[6]}">${im(m[1],'')}${m[7]?`<em>${m[7]}</em>`:''}<b>${m[2]}</b><span class="sub">${NE(m[3],m[4])}</span></button>`).join('')}</div>
+ ${kHome(p)}
  ${passCard(p)}
  <div class="card" id="realboard" hidden style="margin-top:14px"></div>
  <div class="row2"><div class="card"><h2 style="margin:0 0 6px">${im('1f3af')} ${T('きょうの ミッション','आजको मिसन','Daily missions')}</h2>
@@ -249,7 +250,7 @@ function vHome(){const p=P();if(!p)return go('prof');if(!unlocked(p,p.sel))p.sel
  <h2>${im('1f1f3-1f1f5')} ${T('ネパール人のための ポイント','नेपालीका लागि विशेष','Tips for Nepali speakers')}</h2>
  <div class="gl">${TIPS.map(t=>`<div class="card"><b style="font-size:18px">${t[0]}</b><p class="ne">${t[1]}</p><p class="en mut">${t[2]}</p></div>`).join('')}</div>
  <details class="card" style="margin-top:12px"><summary>${T('ひらがな ＋ देवनागरी','हिरागाना तालिका','Hiragana chart')}</summary><div class="kana" id="kana">${D.KANA.map(k=>`<button data-k="${k[0]}"><b>${k[0]}</b><small>${k[1]} · ${k[2]}</small></button>`).join('')}</div></details></div>`;
- bindTop();drawMtn();renderBoard();if(window.YBoard&&!p.bstarter){const wt=()=>{if(route!=='home'||P().bstarter)return;if(document.querySelector('.modal,#bdo'))return setTimeout(wt,800);YBoard.welcome()};setTimeout(wt,700)}const gh=$('#ghgo');if(gh)gh.onclick=()=>{sfx.tap();startQuiz('vocab')};const rk=$('#rankgo');if(rk)rk.onclick=()=>{sfx.tap();startQuiz('ranked')};const mg=$('#moshigo');if(mg)mg.onclick=()=>{sfx.tap();startQuiz('moshi')};const pc=$('#passgo');if(pc)pc.onclick=()=>go('pass');
+ bindTop();drawMtn();renderBoard();if(window.YBoard&&!p.bstarter){const wt=()=>{if(route!=='home'||P().bstarter)return;if(document.querySelector('.modal,#bdo'))return setTimeout(wt,800);YBoard.welcome()};setTimeout(wt,700)}const gh=$('#ghgo');if(gh)gh.onclick=()=>{sfx.tap();startQuiz('vocab')};const rk=$('#rankgo');if(rk)rk.onclick=()=>{sfx.tap();startQuiz('ranked')};const mg=$('#moshigo');if(mg)mg.onclick=()=>{sfx.tap();startQuiz('moshi')};const pc=$('#passgo');if(pc)pc.onclick=()=>go('pass');const kh=$('#khome');if(kh)kh.onclick=()=>{sfx.tap();p.kjLv=p.sel;save();go('kanji')};
  $('#lvtabs').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;p.sel=+b.dataset.l;save();sfx.tap();go('home')};
  $('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;sfx.tap();const m=b.dataset.m;if(m==='read')go('read');else if(m==='kanji')go('kanji');else if(m==='ono')go('ono');else startQuiz(m)};
  $('#kana').onclick=e=>{const b=e.target.closest('[data-k]');if(b)say(b.dataset.k)};
@@ -267,7 +268,7 @@ const TIPS=[['ごじゅん（語順）は おなじ！','नेपाली र 
 /* ---------- mountain map ---------- */
 const PATH=[[.06,.94],[.3,.86],[.16,.76],[.44,.68],[.3,.58],[.54,.5],[.4,.41],[.6,.33],[.48,.25],[.64,.18],[.7,.09]];
 function drawMtn(){const s=$('#mtn');if(!s||!s.clientWidth)return;const p=P();if(!p)return;const W=s.clientWidth,H=s.clientHeight;const pt=PATH.map(a=>[a[0]*W,a[1]*H]);
- const t=LV.reduce((a,l)=>a+mastery(p,l),0)/5;const seg=[];let tot=0;for(let i=1;i<pt.length;i++){const d=Math.hypot(pt[i][0]-pt[i-1][0],pt[i][1]-pt[i-1][1]);seg.push(d);tot+=d}
+ const t=LV.reduce((a,l)=>a+mastAll(p,l),0)/5;const seg=[];let tot=0;for(let i=1;i<pt.length;i++){const d=Math.hypot(pt[i][0]-pt[i-1][0],pt[i][1]-pt[i-1][1]);seg.push(d);tot+=d}
  let r=t*tot,cx0=pt[0][0],cy0=pt[0][1];for(let i=0;i<seg.length;i++){if(r<=seg[i]){const k=r/seg[i];cx0=pt[i][0]+(pt[i+1][0]-pt[i][0])*k;cy0=pt[i][1]+(pt[i+1][1]-pt[i][1])*k;break}r-=seg[i];cx0=pt[i+1][0];cy0=pt[i+1][1]}
  const fc=['#2f6bff','#ffffff','#ff4757','#1fc46b','#ffc82e'];let flags='';const n=Math.max(9,Math.round(W/30));for(let i=0;i<n;i++){const x=i/(n-1)*W,y=H*.04+Math.sin(i/(n-1)*Math.PI)*H*.08;flags+=`<path d="M${x-9},${y} L${x+9},${y+1} L${x},${y+24}Z" fill="${fc[i%5]}" stroke="rgba(0,0,0,.12)"/>`}
  let clouds='';for(let i=0;i<4;i++){const x=(i*.27+.05)*W,y=H*(.2+(i%2)*.12);clouds+=`<g opacity=".9" class="cl"><ellipse cx="${x}" cy="${y}" rx="${W*.07}" ry="${H*.035}" fill="#fff"/><ellipse cx="${x+W*.04}" cy="${y-H*.02}" rx="${W*.05}" ry="${H*.035}" fill="#fff"/></g>`}
@@ -345,7 +346,7 @@ function pickItems(pool,n){const p=P(),t=NOW();return pool.map(x=>{const s=p.sta
 function startQuiz(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.sel;let list=[];SKIP=opt&&opt.skip?new Set(opt.skip):null;const byK=k=>ITEMS.filter(x=>x.kind===k&&x.lv===lv);
  if(mode==='vocab')list=pickItems(byK('v').concat(byK('x')),10);else if(mode==='chokai'){list=pickItems(byK('l'),5);if(list.length<5)list=list.concat(pickItems(ITEMS.filter(x=>x.kind==='l'&&x.lv>lv),5-list.length))}else if(mode==='kanji')list=pickItems(byK('k'),10);else if(mode==='grammar')list=pickItems(byK('g'),8);
  else if(mode==='order')list=pickItems(byK('o'),5);else if(mode==='listen')list=pickItems(ITEMS.filter(x=>x.kind==='p'||(x.kind==='v'&&x.lv===lv)),10);
- else if(mode==='review'){list=shuffle(ITEMS.filter(x=>p.stats[x.id]&&p.stats[x.id].w>0&&p.stats[x.id].b<3)).slice(0,10);if(!list.length)list=pickItems(ITEMS.filter(x=>x.lv===lv),10)}
+ else if(mode==='review'){list=shuffle(ITEMS.concat(KITEMS).filter(x=>p.stats[x.id]&&p.stats[x.id].w>0&&p.stats[x.id].b<3)).slice(0,10);if(!list.length)list=pickItems(ITEMS.filter(x=>x.lv===lv),10)}
  else if(mode==='ranked')list=pickItems(ITEMS.filter(x=>x.lv===lv&&'vkgx'.includes(x.kind)),10);
  else if(mode==='boss')list=pickItems(ITEMS.filter(x=>x.lv===lv&&x.kind!=='p'),12);
  else if(mode==='moshi'){const sub=(k,f)=>ITEMS.filter(x=>x.kind===k&&x.lv===lv&&(!f||f(x)));const r=(a,n)=>shuffle(a).slice(0,n);/* N3〜N1 は 本番と おなじ 3つの 区分（げんごちしき・どっかい・ちょうかい 各60点）で、問題を すこし 多く */const N3=lv<=3;if(lv===2){/* N2（v5.33）: 本番と おなじ 問題の 形と 数（日本語能力試験 公式ガイドブックの 構成）。ms で 問題の 形を きめる */const mk=(a,n,ms)=>r(a,n).map(x=>Object.assign({},x,{ms}));const RR=(D.R||[]).map((x,i)=>[x,i]).filter(([x])=>x[0]===2);const pR=([x,i],bun)=>x[5].forEach((qq,j)=>list.push({id:'r'+i+'_'+j,kind:'r',bun:bun?1:0,lv:x[0],title:x[1],text:x[2],ne:x[3],en:x[4],q:qq[0],c:qq[1]}));list=[...mk(sub('k'),5,'read'),...mk(sub('v',x=>x.jp!==x.ka),5,'hyoki'),...r(sub('x',x=>x.sub==='gokei'),5),...r(sub('x',x=>x.sub==='ctx'),7),...r(sub('x',x=>x.sub==='para'),5),...r(sub('x',x=>x.sub==='yoho'),5),...r(sub('g'),12),...r(sub('o',x=>x.t==='s'),5)];r(RR.filter(([x])=>x[6]==='bun'),1).forEach(p=>pR(p,1));[['tan',5],['chu',3],['togo',1],['shucho',1],['joho',1]].forEach(([t,n])=>r(RR.filter(([x])=>x[6]===t),n).forEach(p=>pR(p)));[['kadai',5],['point',6],['gaiyo',5],['sokuji',12],['togo',4]].forEach(([t,n])=>{list=list.concat(r(sub('l',x=>x.t===t),n))})}else{list=[...r(sub('k'),N3?8:6),...r(sub('v'),6),...r(sub('x',x=>x.sub==='para'),N3?4:3),...r(sub('x',x=>x.sub==='ctx'),N3?6:3),...r(sub('g'),N3?12:10),...r(sub('x',x=>x.sub==='yoho'),N3?4:0),...r(sub('o',x=>x.t==='s'),N3?4:2)];if(N3)r((D.R||[]).map((x,i)=>[x,i]).filter(([x])=>x[0]===lv&&x[6]==='bun'),1).forEach(([x,i])=>x[5].forEach((qq,j)=>list.push({id:'r'+i+'_'+j,kind:'r',bun:1,lv:x[0],title:x[1],text:x[2],ne:x[3],en:x[4],q:qq[0],c:qq[1]})));const rdOf=l=>(D.R||[]).map((x,i)=>[x,i]).filter(([x])=>x[0]===l&&x[6]!=='bun');const nR=N3?4:2;let rp=r(rdOf(lv),nR);if(rp.length<nR)rp=rp.concat(r(rdOf(lv+1),nR-rp.length));rp.forEach(([x,i])=>x[5].forEach((qq,j)=>list.push({id:'r'+i+'_'+j,kind:'r',lv:x[0],title:x[1],text:x[2],ne:x[3],en:x[4],q:qq[0],c:qq[1]})));
@@ -423,7 +424,7 @@ function finish(){clearInterval(Q.tm);const p=P();const n=Q.qs.length,pct=Q.ok/n
  const lg=p.log[dk(NOW())]||(p.log[dk(NOW())]={xp:0,ok:0,ng:0,sec:0});lg.sec+=sec;
  const lvup=addXp(p,Q.xp);p.sessions++;p.best=Math.max(p.best,Q.best);const coins=Math.round(Q.xp/4);p.coins+=coins;
  p.hist.unshift({t:NOW(),m:Q.mode,lv:Q.lv,ok:Q.ok,n,xp:Q.xp});p.hist=p.hist.slice(0,60);
- mission('sess',1);if(Q.mode==='grammar')mission('g',1);if(Q.mode==='listen'||Q.mode==='chokai')mission('lis',1);if(Q.mode==='boss')mission('boss',1);
+ mission('sess',1);if(Q.mode==='grammar')mission('g',1);if(Q.mode==='listen'||Q.mode==='chokai')mission('lis',1);if(Q.mode==='boss')mission('boss',1);if(KMODES[Q.mode]&&Q.mode!=='ono')mission('kj',1);
  const newB=checkBadges(p);save();
  const rank=pct>=.9?'S':pct>=.7?'A':pct>=.5?'B':'C';const R={mode:Q.mode,ok:Q.ok,n,xp:Q.xp,best:Q.best,rank,win,lvup,newB,coins,ms:Q.ms,lv:Q.lv,ids:Q.qs.map(q=>q.it&&q.it.id).filter(Boolean),its:Q.qs.map(q=>q.it).filter(Boolean)};if(Q.ms){const g=Q.ms.G,l=Q.ms.L;const rr=Q.ms.R||[0,0];R.three=R.lv<=3;R.sL=Math.round(l[0]/Math.max(1,l[1])*60);R.line={5:80,4:90,3:95,2:90,1:100}[R.lv]||90;if(R.three){R.sG=Math.round(g[0]/Math.max(1,g[1])*60);R.sR=Math.round(rr[0]/Math.max(1,rr[1])*60);R.pass=R.sG+R.sR+R.sL>=R.line&&R.sG>=19&&R.sR>=19&&R.sL>=19}else{R.sG=Math.round(g[0]/Math.max(1,g[1])*120);R.sR=0;R.pass=R.sG+R.sL>=R.line&&R.sG>=38&&R.sL>=19}p.moshi=(p.moshi||[]);p.moshi.unshift({t:NOW(),lv:Q.lv,g:R.sG,r:R.sR,l:R.sL,pass:R.pass});p.moshi=p.moshi.slice(0,20);save()}boardPush();if(R.mode==='ranked'){Object.assign(R,rankedSettle(p,Q));Q=null;go('rankres',R)}else{Q=null;go('res',R)}}
 function vRes(R){const p=P();const msg={S:['てんさい！','तपाईं जिनियस!','You are a genius!'],A:['すごい！','धेरै राम्रो!','Awesome!'],B:['いいね！','राम्रो! अझै अभ्यास गरौं।','Nice! Keep practicing.'],C:['だいじょうぶ！','गल्तीबाटै सिकिन्छ!','Mistakes help you learn!']}[R.rank];
@@ -630,12 +631,13 @@ function vRec(){const p=P();const days=Object.keys(p.log).sort();const tot=days.
  const heat=[];const today=new Date();today.setHours(12,0,0,0);const st0=new Date(today);st0.setDate(st0.getDate()-34);const pad=(st0.getDay()+6)%7;for(let i=0;i<pad;i++)heat.push(null);for(let i=0;i<35;i++){const d=new Date(st0);d.setDate(st0.getDate()+i);heat.push(d)}
  const mx=Math.max(50,...days.map(d=>p.log[d].xp));const col=x=>x<=0?'#f3ecd9':`color-mix(in srgb,#ff8a1f ${Math.round(25+x/mx*75)}%,#fff3c4)`;
  const last14=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);const k=dk(d);return[d,(p.log[k]||{}).xp||0]});const m14=Math.max(10,...last14.map(a=>a[1]));
- const MN={kj1:'かんじ1もじ',kjw:'じゅくご',kjc:'くみあわせ',homo:'どうおんいぎご',kmix:'かんじミックス',ono:'オノマトペ',ranked:'ランク',moshi:'もし',chokai:'ちょうかい',vocab:'ことば',kanji:'かんじ',grammar:'ぶんぽう',order:'ならべる',listen:'きく',review:'にがて',boss:'ボス'};
+ const MN={write:'かく',kj1:'かんじ1もじ',kjw:'じゅくご',kjc:'くみあわせ',homo:'どうおんいぎご',kmix:'かんじミックス',ono:'オノマトペ',ranked:'ランク',moshi:'もし',chokai:'ちょうかい',vocab:'ことば',kanji:'かんじ',grammar:'ぶんぽう',order:'ならべる',listen:'きく',review:'にがて',boss:'ボス'};
  $('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f4c8','')} ${T('がくしゅう きろく','अध्ययन रेकर्ड','Study records')}</h1>
  <div class="kv" style="margin-top:12px"><div>${NE('जम्मा XP','Total XP')}<b>${p.xp}</b></div><div>${NE('पढेका दिन','Study days')}<b>${days.length}</b></div><div>${NE('उत्तर','Answers')}<b>${tot.ok+tot.ng}</b></div><div>${NE('शुद्धता','Accuracy')}<b>${acc}%</b></div><div>${NE('समय','Time')}<b>${Math.round(tot.sec/60)}<small>ふん</small></b></div><div>${NE('लगातार','Streak')}<b>${streakNow(p)}</b></div></div>
  <h2>${T('カレンダー','क्यालेन्डर','Calendar')}</h2><div class="card"><div class="heat">${['月','火','水','木','金','土','日'].map(w=>`<div style="background:none;font-size:12px;font-weight:900">${w}</div>`).join('')}${heat.map(d=>{if(!d)return'<div style="background:none"></div>';const x=(p.log[dk(d)]||{}).xp||0;return`<div title="${dk(d)}: ${x}XP" style="background:${col(x)};${dk(d)===dk(new Date())?'outline:3px solid var(--pink)':''}">${d.getDate()}</div>`}).join('')}</div></div>
  <h2>${T('さいきん 14にち','पछिल्लो १४ दिन','Last 14 days')} (XP)</h2><div class="card" style="padding-bottom:30px"><div class="bars">${last14.map(([d,x])=>`<div style="height:${x/m14*100}%" title="${x}"><span>${d.getDate()}</span></div>`).join('')}</div></div>
- <h2>${T('レベルべつ マスター','तहअनुसार','Mastery by level')}</h2><div class="card">${LV.map(l=>{const m=Math.round(mastery(p,l)*100);return`<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 48px;gap:8px;align-items:center;margin:6px 0"><b>N${l}</b><div class="xpbar"><b style="width:${m}%"></b></div><b style="text-align:right">${m}%</b></div>`}).join('')}</div>
+ <h2>${T('レベルべつ マスター','तहअनुसार','Mastery by level')}</h2><div class="card">${LV.map(l=>{const m=Math.round(mastery(p,l)*100);return`<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 48px;gap:8px;align-items:center;margin:6px 0"><b>N${l}</b><div class="xpbar"><b style="width:${m}%"></b></div><b style="text-align:right">${m}%</b></div>`}).join('')}<p class="note" style="margin:4px 0 0">${NE('शब्द, व्याकरण, सुनाइ आदि (कान्जी खण्ड तल छुट्टै)','Vocabulary, grammar, listening, etc. (kanji section is shown below)')}</p></div>
+ <h2>${T('かんじの きろく','कान्जीको प्रगति','Kanji progress')}</h2>${LV.filter(l=>KITEMS.some(x=>x.lv===l&&KK.includes(x.kind))).map(l=>`<div class="card" style="margin-bottom:8px"><b>N${l}</b>${KBARS(p,l)}</div>`).join('')}${KLEG()}
  <h2>${T('ぶんや べつ せいかいりつ','विषयअनुसार शुद्धता','Accuracy by type')}</h2><div class="card">${Object.keys(KIND_NAME).map(k=>{const t=p.typ[k]||[0,0];const a=t[0]+t[1]?Math.round(t[0]/(t[0]+t[1])*100):0;return`<div style="display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr) 90px;gap:8px;align-items:center;margin:6px 0"><span><b>${KIND_NAME[k][0]}</b><span class="sub">${NE(KIND_NAME[k][1],KIND_NAME[k][2])}</span></span><div class="minibar" style="height:14px"><b style="width:${a}%"></b></div><span style="text-align:right;font-variant-numeric:tabular-nums">${a}% <small class="mut">(${t[0]+t[1]})</small></span></div>`}).join('')}</div>
  <h2>${T('さいきんの きろく','हालका सत्र','Recent sessions')}</h2><div class="card">${p.hist.slice(0,15).map(h=>{const d=new Date(h.t);return`<div class="hr"><span>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · N${h.lv} ${MN[h.m]||h.m}</span><b>${h.ok}/${h.n} · +${h.xp}XP</b></div>`}).join('')||'<p class="mut">—</p>'}</div>
  <h2>${T('せってい・データ','सेटिङ / डाटा','Settings / data')}</h2><div class="card">
@@ -649,7 +651,7 @@ function vRec(){const p=P();const days=Object.keys(p.log).sort();const tot=days.
  $('#snd').onclick=()=>{DB.snd=!DB.snd;save();vRec()};$('#vce').onclick=()=>{DB.voice=!DB.voice;save();vRec()};$('#swb').onclick=()=>go('prof');$('#retest').onclick=()=>startQuiz('place');
  const cp=(s,msg)=>{$('#expt').value=s;$('#expt').select();try{navigator.clipboard.writeText(s).then(()=>$('#expm').textContent=msg,()=>$('#expm').textContent='↑ コピーしてね / कपि गर्नुहोस्')}catch(e){$('#expm').textContent='↑ コピーしてね'}};
  $('#expb').onclick=()=>cp(btoa(unescape(encodeURIComponent(JSON.stringify(p)))),'コピーしました / कपि भयो / Copied');
- $('#rept').onclick=()=>cp(`【にほんごヤトラ】${p.name}\nLv.${lvOf(p.xp)} / ${p.xp}XP / ${days.length}日 / せいかいりつ ${acc}% / ${Math.round(tot.sec/60)}分\n`+LV.map(l=>`N${l}: ${Math.round(mastery(p,l)*100)}%`).join(' / ')+'\n'+days.slice(-14).map(d=>`${d} ${p.log[d].xp}XP ${p.log[d].ok}/${p.log[d].ok+p.log[d].ng}`).join('\n'),'コピーしました / Copied');
+ $('#rept').onclick=()=>cp(`【にほんごヤトラ】${p.name}\nLv.${lvOf(p.xp)} / ${p.xp}XP / ${days.length}日 / せいかいりつ ${acc}% / ${Math.round(tot.sec/60)}分\n`+LV.map(l=>`N${l}: ${Math.round(mastery(p,l)*100)}%`).join(' / ')+'\n'+'かんじ '+LV.filter(l=>KITEMS.some(x=>x.lv===l&&KK.includes(x.kind))).map(l=>`N${l}: ${Math.round(kmastery(p,l,KK)*100)}%`).join(' / ')+'\n'+days.slice(-14).map(d=>`${d} ${p.log[d].xp}XP ${p.log[d].ok}/${p.log[d].ok+p.log[d].ng}`).join('\n'),'コピーしました / Copied');
  let arm=false;$('#delb').onclick=()=>{if(!arm){arm=true;$('#delb').innerHTML=T('ほんとうに？','पक्का? फेरि थिच्नुहोस्','Sure? Tap again');setTimeout(()=>{arm=false},4000);return}DB.profiles=DB.profiles.filter(x=>x.id!==DB.cur);DB.cur=null;save();go('prof')}}
 
 /* ---------- RANKED / SEASON / PASS / SNIPER / CLASS BOARD ---------- */
@@ -743,13 +745,26 @@ KW.forEach((w,i)=>KITEMS.push({id:'kw'+w[0],kind:'w',lv:w[3],w}));
 ITEMS.filter(x=>(x.kind==='v'||x.kind==='k')&&x.jp.length>=2&&x.jp.length<=3&&[...x.jp].every(c=>KJMAP[c])).forEach(x=>KITEMS.push({id:'kc'+x.id,kind:'c',lv:x.lv,v:x}));
 HOMO.forEach((h,i)=>h[2].forEach((s,j)=>KITEMS.push({id:'kh'+i+'_'+j,kind:'h',lv:h[3],h,s:s[0],ans:s[1]})));
 ONO.forEach((o,i)=>KITEMS.push({id:'on'+i,kind:'n',lv:o[9],o}));
-Object.assign(KIND_NAME,{j:['かんじ 1もじ','एक कान्जी','Single kanji'],w:['じゅくご','कान्जी शब्द','Compounds'],c:['くみあわせ','जोडेर अर्थ','Kanji combos'],h:['どうおんいぎご','उस्तै उच्चारण','Homophones'],n:['オノマトペ','अनुकरणात्मक शब्द','Onomatopoeia']});
+Object.assign(KIND_NAME,{wr:['かく（なぞる）','औंलाले लेख्ने','Writing'],j:['かんじ 1もじ','एक कान्जी','Single kanji'],w:['じゅくご','कान्जी शब्द','Compounds'],c:['くみあわせ','जोडेर अर्थ','Kanji combos'],h:['どうおんいぎご','उस्तै उच्चारण','Homophones'],n:['オノマトペ','अनुकरणात्मक शब्द','Onomatopoeia']});
 const KMODES={kj1:'j',kjw:'w',kjc:'c',homo:'h',kmix:'jwch',ono:'n'};
 function kList(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.kjLv||5;const kinds=KMODES[mode];
  let pool=KITEMS.filter(x=>kinds.includes(x.kind)&&(mode==='ono'?true:x.lv===lv));if(!pool.length)pool=KITEMS.filter(x=>kinds.includes(x.kind));
  if(opt&&opt.chars)pool=pool.filter(x=>x.kind==='j'?opt.chars.includes(x.k[0]):x.kind==='w'?[...x.w[0]].some(c=>opt.chars.includes(c)):true);
  return pickItems(pool,10)}
 function kmastery(p,lv,kinds){const its=KITEMS.filter(x=>x.lv===lv&&kinds.includes(x.kind));if(!its.length)return 0;return its.filter(x=>(p.stats[x.id]||{}).b>=2).length/its.length}
+/* かんじの きろく（v5.35）: 1かい でも せいかいした数（うすい色）と おぼえた数＝2かい いじょう つづけて せいかい（こい色）を 出す。
+   1回 クリアした だけでも 数字が うごくように する。レベル解放の 計算には 入れない */
+const KK='jwch';
+const kDone=s=>!!s&&((s.b||0)>=1||(s.n||0)-(s.w||0)>0);
+function kprog(p,lv,kinds){const its=KITEMS.filter(x=>x.lv===lv&&kinds.includes(x.kind));let a=0,m=0;its.forEach(x=>{const s=p.stats[x.id];if(kDone(s))a++;if(s&&s.b>=2)m++});return{n:its.length,a,m}}
+function kbar(p,lv,kinds,lab){const r=kprog(p,lv,kinds);if(!r.n)return'';const pa=r.a/r.n*100,pm=Math.round(r.m/r.n*100);
+ return`<div style="display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr) 62px;gap:8px;align-items:center;margin:5px 0"><span style="font-size:14px">${lab}</span><div class="xpbar" style="position:relative"><i style="position:absolute;left:0;top:0;bottom:0;width:${pa}%;background:#ffd3a8;border-radius:9px"></i><b style="position:relative;width:${pm}%"></b></div><b style="text-align:right;line-height:1.1">${pm}%<small style="display:block;font-size:11px;font-weight:700;color:var(--mut)">${r.a}/${r.n}</small></b></div>`}
+const KLEG=()=>`<p class="note" style="margin:6px 0 0">${NE('गाढा रङ = सम्झेको (२ पटक लगातार सही), हल्का रङ = १ पटक सही। अंक = सही गरेका / जम्मा','Dark = learned (2 correct in a row), light = answered correctly once. Numbers = done / total')}</p>`;
+const KBARS=(p,lv)=>kbar(p,lv,'j',T('1もじ','एक कान्जी','Single'))+kbar(p,lv,'w',T('じゅくご','शब्द','Compounds'))+kbar(p,lv,'c',T('くみあわせ','जोडेर अर्थ','Combos'))+kbar(p,lv,'h',T('どうおんいぎご','उस्तै आवाज','Homophones'));
+function kHome(p){const lv=p.sel;if(!KITEMS.some(x=>x.lv===lv&&KK.includes(x.kind)))return'';
+ return`<div class="card" id="khome" style="margin-top:14px;cursor:pointer"><h2 style="margin:0 0 6px">${im('1f4dd')} N${lv} ${T('かんじの きろく','कान्जीको प्रगति','Kanji progress')} <small class="mut">▶</small></h2>${KBARS(p,lv)}${KLEG()}</div>`}
+/* ホームの 山・記録の 表示用：ふつうの 問題＋かんじセクションを あわせた 習熟度（レベル解放には つかわない） */
+function mastAll(p,lv){const its=ITEMS.filter(x=>x.lv===lv).concat(KITEMS.filter(x=>x.lv===lv&&KK.includes(x.kind)));if(!its.length)return 0;return its.filter(x=>(p.stats[x.id]||{}).b>=2).length/its.length}
 const RULE={rendaku:['にごる（連濁）','ध्वनि भारी हुन्छ (か→が)','voiced (rendaku)'],handaku:['半濁音（ぱ行）','ह→प ध्वनि','h→p sound'],sokuon:['小さい「っ」','सानो っ (रोकिने ध्वनि)','small っ'],'handaku+sokuon':['ぱ行＋っ','प ध्वनि + सानो っ','p + small っ']};
 function splitHtml(w){return w[4].map((s,i)=>`<span style="display:inline-block;text-align:center;margin:0 3px"><b style="font-size:30px">${esc(w[0][i])}</b><br><span style="font-size:15px;color:${s[2]?'var(--pink)':'var(--mut)'}">${esc(s[0])}</span><br><small class="ne" style="font-size:12px">${esc((KJMAP[w[0][i]]||[])[5]||'')}</small></span>`).join('<b style="font-size:22px;color:var(--mut)">+</b>')}
 function ruleNote(w){const rs=w[4].filter(s=>s[2]);if(!rs.length)return'';return rs.map(s=>{const r=RULE[s[2]];return`<div class="tip" style="margin-top:6px">${im('1f4a1','')}<b>${r[0]}</b> ${NE(r[1],r[2])}</div>`}).join('')}
@@ -791,12 +806,11 @@ function prepK(it,mode){const q={it};
 
 /* kanji screen */
 function vKanji(){const p=P();const lv=p.kjLv||5;const kjs=KJ.filter(k=>k[1]===lv);
- const bar=(kinds,lab)=>{const m=Math.round(kmastery(p,lv,kinds)*100);return`<div style="display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 44px;gap:8px;align-items:center;margin:4px 0"><span style="font-size:14px">${lab}</span><div class="xpbar"><b style="width:${m}%"></b></div><b style="text-align:right">${m}%</b></div>`};
  const MK=[['kj1','1f9e0','1もじの よみ','एक कान्जीको पढाइ','Single-kanji readings','#2f6bff','#1b45c4'],['kjw','1f4dd','じゅくごの よみ','कान्जी शब्दको पढाइ','Compound readings','#ff4757','#c22a37'],['kjc','1f9e9','くみあわせ','जोडेर अर्थ बुझ्ने','Kanji combos','#1fc46b','#0f8a48'],['homo','1f50a','どうおんいぎご','उस्तै आवाज, फरक कान्जी','Homophones','#8f5bff','#5f33c9'],['write','270d','かく（なぞる）','औंलाले लेख्ने','Trace & write','#ff8a1f','#c45f00'],['kmix','1f3af','ミックス','सबै मिसाएर','Mixed','#22184a','#000']];
  $('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f4dd','')} ${T('かんじ','कान्जी','Kanji')}</h1>
  <p class="mut">${NE('कान्जी नपढी जापानी परीक्षा पास हुँदैन। एक-एक कान्जी, जोडिएका शब्द र उस्तै आवाजका शब्द यहाँ अभ्यास गर्नुहोस्।','Kanji is the key to the exam: practice single kanji, compounds and homophones here.')}</p>
  <div class="chips" id="kjlv">${[5,4,3,2].map(l=>`<button class="chipb${lv===l?' on':''}" data-l="${l}">N${l}</button>`).join('')}</div>
- <div class="card" style="margin:12px 0">${bar('j',T('1もじ','एक कान्जी','Single'))}${bar('w',T('じゅくご','शब्द','Compounds'))}${bar('h',T('どうおんいぎご','उस्तै आवाज','Homophones'))}</div>
+ <div class="card" style="margin:12px 0">${KBARS(p,lv)}${KLEG()}</div>
  <div class="modes" id="kmodes">${MK.map(m=>`<button class="mode" data-m="${m[0]}" style="background:linear-gradient(160deg,${m[5]},${m[6]});box-shadow:0 6px 0 ${m[6]}">${im(m[1],'')}<b>${m[2]}</b><span class="sub">${NE(m[3],m[4])}</span></button>`).join('')}</div>
  <h2>N${lv} ${T('の かんじ','का कान्जी','kanji')} <small class="mut">${kjs.length}</small></h2>
  ${kjs.length?`<div id="kgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px">${kjs.map(k=>{const s=p.stats['kj'+k[0]]||{};const b=s.b||0;return`<button data-k="${esc(k[0])}" style="font:inherit;font-size:30px;font-weight:800;aspect-ratio:1;border-radius:14px;cursor:pointer;color:var(--ink);border:3px solid ${b>=3?'var(--green)':b>=1?'var(--yel)':'var(--line)'};background:${b>=3?'#d8ffe6':b>=1?'#fff3c4':'#fff'}">${esc(k[0])}</button>`}).join('')}</div>`:`<p class="mut">${NE('N3 का एकल कान्जी तयार हुँदैछन्। अहिले उस्तै आवाजका शब्द अभ्यास गर्नुहोस्।','N3 single-kanji drills are coming soon. Practice homophones for now.')}</p>`}
@@ -832,7 +846,7 @@ async function vKcard(ch){const p=P();const k=KJMAP[ch];if(!k)return go('kanji')
 
 /* tracing */
 async function vWrite(arg){const p=P();await loadStrokes();if(route!=='write')return;p.wr=p.wr||{};const list=(arg&&arg.chars&&arg.chars.length?arg.chars:pickWrite(p,p.kjLv||5)).filter(c=>STK[c]);
- let idx=0,stars=0,xp=0;$('#nav').hidden=true;
+ let idx=0,stars=0,xp=0,okN=0;const t0=NOW();$('#nav').hidden=true;
  const run=()=>{if(idx>=list.length)return done();const ch=list[idx],k=KJMAP[ch]||[ch,0,[],[],'',''];const paths=STK[ch];let si=0,miss=0,missAll=0;
   $('#view').innerHTML=`<div class="wrap"><div class="topbar"><button class="x" id="wx">✕</button><div class="prog" style="flex:1"><b style="width:${idx/list.length*100}%"></b></div><span class="pill">${idx+1}/${list.length}</span></div>
   <div style="text-align:center"><b style="font-size:20px">${NE(esc(k[5]||''),esc(k[4]||''))}</b> <span class="mut">${esc((k[2]||[]).slice(0,2).join('・'))} ${esc((k[3]||[]).slice(0,2).map(kunShow).join('・'))}</span></div>
@@ -859,12 +873,15 @@ async function vWrite(arg){const p=P();await loadStrokes();if(route!=='write')re
    const ok=d(u[0],s[0])<20&&d(u[u.length-1],s[s.length-1])<22&&s.reduce((a,c)=>a+near(c,u),0)/s.length<14&&u.reduce((a,c)=>a+near(c,s),0)/u.length<14&&len>slen*.4;
    if(ok){addDone(si);si++;miss=0;sfx.ok(si);const r=box.getBoundingClientRect();burst(r.left+s[s.length-1][0]/109*r.width,r.top+s[s.length-1][1]/109*r.height,18,6);setStart();if(si>=S.length)finishChar()}
    else{miss++;missAll++;sfx.ng();buzz(60);hint();if(miss>=3){addDone(si);si++;miss=0;setStart();if(si>=S.length)finishChar()}}};
-  const finishChar=()=>{const st=missAll===0?3:missAll<=2?2:1;stars+=st;xp+=st*5;p.wr[ch]=(p.wr[ch]||0)+1;const id='kj'+ch;const s=p.stats[id]||{b:0,d:0,w:0,n:0};s.n++;if(st>=2){s.b=Math.min(6,s.b+1);s.d=NOW()+INT[s.b]}p.stats[id]=s;save();
+  const finishChar=()=>{const st=missAll===0?3:missAll<=2?2:1;stars+=st;xp+=st*5;p.wr[ch]=(p.wr[ch]||0)+1;const id='kj'+ch;const s=p.stats[id]||{b:0,d:0,w:0,n:0};s.n++;if(st>=2){s.b=Math.min(6,s.b+1);s.d=NOW()+INT[s.b];okN++}p.stats[id]=s;logAns(p,'wr',st>=2);save();
    $('#wguide').setAttribute('stroke','#d8ffe6');bigText('★'.repeat(st),'#ffc82e');if(st===3){confetti(80);voice('ok')}setTimeout(()=>sayNext(kjReads(k)[0]||ch),150);setTimeout(()=>{idx++;run()},1300)};
   $('#wguideb').onclick=()=>{const gd=$('#wguide');gd.style.opacity=gd.style.opacity==='0'?'1':'0'};
   $('#wshow').onclick=()=>{const h=$('#whint');h.innerHTML=paths.map(d=>`<path d="${esc(d)}"/>`).join('');animateStrokes(h,140);setTimeout(()=>{if(h.isConnected)h.innerHTML=''},paths.length*900+600)};
   $('#wskip').onclick=()=>{idx++;run()}};
- const done=()=>{const lvup=addXp(p,xp);p.coins+=Math.round(xp/3);mission('ok',list.length);save();
+ const done=()=>{const lvup=addXp(p,xp);p.coins+=Math.round(xp/3);mission('ok',list.length);
+  /* v5.35: かいた 回も きろく（さいきんの きろく・べんきょう時間・ミッション）に 入れる */
+  const lg=p.log[dk(NOW())]||(p.log[dk(NOW())]={xp:0,ok:0,ng:0,sec:0});lg.sec+=Math.min(900,(NOW()-t0)/1000|0);p.sessions++;
+  p.hist.unshift({t:NOW(),m:'write',lv:p.kjLv||5,ok:okN,n:list.length,xp});p.hist=p.hist.slice(0,60);mission('sess',1);mission('kj',1);checkBadges(p);save();
   $('#view').innerHTML=`<div class="wrap res">${masc('h')}<h1>${T('かけた！','लेख्यौं!','Well written!')}</h1><p class="rank" style="font-size:70px">${'★'.repeat(Math.round(stars/Math.max(1,list.length)))}</p><p style="font-size:22px;font-weight:900">+${xp} XP · ${im('1fa99')} +${Math.round(xp/3)}</p><div style="display:grid;gap:12px;max-width:340px;margin:0 auto"><button class="btn p" id="wnext">${nextStep('write').lab} ▶</button><button class="btn y" id="wagain">${T('もっと かく','अझै लेख्ने','Write more')}</button><button class="btn w" id="wback">${T('もどる','फर्कने','Back')}</button></div></div>`;
   confetti(120);sfx.win();$('#wnext').onclick=()=>goNext(nextStep('write'),p.kjLv||5);$('#wagain').onclick=()=>go('write',{chars:pickWrite(p,p.kjLv||5)});$('#wback').onclick=()=>go('kanji');if(lvup)lvUp(lvOf(p.xp))};
  if(!list.length)return go('kanji');run()}
