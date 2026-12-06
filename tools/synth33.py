@@ -1,9 +1,10 @@
 # 足りない音声だけを作る（dump33.js の clips33.json から）。単語→w<番号>_*.mp3、文→s<番号>_*.mp3、聴解→l_*.mp3、長文→r_R*.mp3。VOICEVOX を 127.0.0.1:50021 で起動しておく
+from flow import flow_query
 import json, urllib.request, urllib.parse, wave, io, subprocess
 H='http://127.0.0.1:50021'; VO={'N':30,'F':2,'M':11,'W':8}
 op=urllib.request.build_opener(urllib.request.ProxyHandler({}))
 def tts(text,spk,speed=1.0):
-    q=json.loads(op.open(urllib.request.Request(H+'/audio_query?'+urllib.parse.urlencode({'text':text,'speaker':spk}),method='POST')).read())
+    q,_=flow_query(H,text,spk)  # v5.34: 分かち書きの スペースで 音声が 切れないように（flow.py）
     q['speedScale']=speed;q['outputSamplingRate']=24000;q['prePhonemeLength']=0.05;q['postPhonemeLength']=0.1
     w=op.open(urllib.request.Request(H+'/synthesis?speaker=%d'%spk,data=json.dumps(q).encode(),headers={'Content-Type':'application/json'})).read()
     with wave.open(io.BytesIO(w)) as f: return f.readframes(f.getnframes())
