@@ -977,3 +977,1235 @@
 黄:पहेँलो:yellow
 鼻:नाक:nose
 齢:उमेर:age
+氏:परिवारको नाम:surname, Mr.
+統:एकीकरण / शासन:unify, govern
+保:जोगाउनु / राख्नु:keep, protect
+第:क्रमसंख्या:ordinal prefix
+結:बाँध्नु / जोड्नु:tie, bind
+派:गुट / समूह:faction, group
+案:योजना / प्रस्ताव:plan, proposal
+策:नीति / उपाय:policy, measure
+基:आधार:base, foundation
+価:मूल्य:value, price
+提:प्रस्तुत गर्नु:propose, present
+挙:उठाउनु / उल्लेख:raise, cite
+応:जवाफ / अनुरूप:respond, apply
+企:योजना बनाउनु:plan, undertake
+検:जाँच:inspect, examine
+藤:विस्टेरिया फूल:wisteria
+沢:दलदल / प्रशस्त:marsh, abundance
+裁:न्याय गर्नु / काट्नु:judge, cut cloth
+証:प्रमाण:proof, certificate
+援:सहायता:aid, support
+施:लागू गर्नु / दिनु:carry out, give
+井:इनार:well
+護:रक्षा:protect
+展:फैलाउनु / प्रदर्शनी:expand, exhibit
+態:अवस्था / मनोवृत्ति:condition, attitude
+鮮:ताजा / स्पष्ट:fresh, vivid
+視:हेर्नु / दृष्टि:view, regard
+条:धारा / शर्त:article, clause
+幹:मूल काण्ड / मुख्य:trunk, main part
+独:एक्लो / स्वतन्त्र:alone, independent
+宮:दरबार / मन्दिर:palace, shrine
+率:दर / नेतृत्व:rate, lead
+衛:रक्षा:defense, guard
+張:तन्काउनु / टाँस्नु:stretch, put up
+監:निगरानी:oversee, supervise
+環:घेरा / वातावरण:ring, surround
+審:जाँच / न्याय:judge, examine
+義:न्याय / कर्तव्य:righteousness, duty
+訴:मुद्दा / गुनासो:sue, appeal
+株:शेयर / ठुटो:stock, share
+姿:आकृति / रूप:figure, appearance
+閣:मन्त्रिपरिषद् / महल:cabinet, tower
+衆:जनसमूह:masses, crowd
+評:मूल्याङ्कन:evaluate, review
+影:छाया / प्रभाव:shadow, influence
+松:सल्लाको रुख:pine tree
+撃:प्रहार:attack, shoot
+佐:सहायक:assistant, aide
+核:केन्द्र / आणविक:nucleus, core
+整:मिलाउनु:arrange, adjust
+融:पगाल्नु / घुलमिल:melt, blend
+製:निर्माण:manufacture
+票:मतपत्र / टिकट:ballot, vote
+渉:पार गर्नु / वार्ता:cross, negotiate
+響:प्रतिध्वनि:echo, resound
+推:अनुमान / सिफारिस:infer, recommend
+請:अनुरोध:request, undertake
+器:भाँडो / उपकरण:vessel, device
+士:व्यक्ति / योद्धा:gentleman, specialist
+討:छलफल / आक्रमण:discuss, attack
+攻:आक्रमण:attack
+崎:अन्तरीप:cape, promontory
+督:निर्देशन / निगरानी:supervise, direct
+授:प्रदान गर्नु / सिकाउनु:grant, teach
+催:आयोजना:hold (event), sponsor
+及:पुग्नु / प्रभाव:reach, extend
+憲:संविधान:constitution
+離:छुट्टिनु:separate, leave
+激:तीव्र / उत्तेजित:violent, intense
+摘:टिप्नु / औंल्याउनु:pick, point out
+系:प्रणाली / वंश:system, lineage
+批:आलोचना:criticism
+郎:छोरा / पुरुष:son, man
+健:स्वस्थ:healthy
+盟:गठबन्धन / शपथ:alliance, oath
+従:पालना / अनुसरण:obey, follow
+修:अध्ययन / मर्मत:study, repair
+隊:दल / टोली:troop, squad
+織:बुन्नु:weave
+拡:विस्तार:expand
+故:कारण / स्वर्गीय:reason, late (deceased)
+振:हल्लाउनु:shake, wave
+弁:बोली / भल्भ:speech, valve
+就:पदमा लाग्नु:take up (job)
+異:फरक / असामान्य:different
+献:अर्पण / दान:offer, donate
+厳:कडा:strict, solemn
+維:कायम राख्नु / रेसा:maintain, fiber
+浜:समुद्री किनार:beach
+遺:छाडेर जानु:leave behind, legacy
+塁:किल्ला / बेस:base (baseball), fort
+邦:देश / जापानी:country, Japanese
+素:तत्त्व / सादा:element, plain
+遣:पठाउनु / प्रयोग:dispatch, use
+抗:प्रतिरोध:resist
+模:नक्कल / नमुना:model, imitate
+雄:भाले / वीर:male, hero
+益:फाइदा:benefit, profit
+緊:तनाव / कडा:tense, urgent
+標:चिन्ह / लक्ष्य:mark, target
+宣:घोषणा:proclaim
+昭:उज्यालो / शोवा युग:bright, Showa era
+廃:खारेज / फोहोर:abolish, waste
+伊:इटाली / त्यो:Italy, that
+江:खाडी:inlet, bay
+僚:सहकर्मी:colleague
+吉:शुभ:good luck
+盛:समृद्ध / भर्नु:prosper, heap
+皇:सम्राट:emperor
+臨:सामना गर्नु / अस्थायी:face, temporary
+踏:कुल्चनु:step on
+壊:भत्काउनु:break, destroy
+債:ऋण:debt, bond
+興:रुचि / पुनर्जीवन:interest, revive
+源:स्रोत:source, origin
+儀:समारोह / शिष्टाचार:ceremony, rite
+創:सृजना:create, found
+障:बाधा:hinder, obstacle
+継:उत्तराधिकार / जारी राख्नु:inherit, continue
+筋:मांसपेशी / रेखा:muscle, line
+闘:लडाइँ:fight
+葬:अन्त्येष्टि:bury, funeral
+避:टार्नु:avoid
+司:अधिकारी / सञ्चालन:official, administer
+康:स्वास्थ्य / शान्ति:health, peace
+善:असल:good, virtue
+逮:पक्राउ:arrest
+迫:नजिकिनु / दबाब:press, approach
+惑:अलमल:confuse, perplex
+崩:भत्किनु:collapse
+紀:इतिहास / युग:chronicle, era
+聴:सुन्नु:listen
+脱:फुकाल्नु / उम्कनु:take off, escape
+級:कक्षा / स्तर:class, grade
+博:विद्वान / व्यापक:doctor, broad
+締:कस्नु / बन्द गर्नु:tighten, close
+救:बचाउनु:rescue, save
+執:समात्नु / अडिग:grasp, persist
+房:कोठा / झुप्पा:room, tuft
+撤:हटाउनु / फिर्ता:withdraw, remove
+削:घटाउनु / काट्नु:cut down, shave
+密:गोप्य / घना:secret, dense
+措:उपाय / राख्नु:measure, set aside
+志:इच्छा / लक्ष्य:aim, will
+載:छाप्नु / लाद्नु:publish, load
+陣:शिविर / मोर्चा:camp, position
+我:म / आफू:I, self
+為:गर्नु / को लागि:do, sake
+抑:दबाउनु:suppress
+幕:पर्दा:curtain, shogunate
+染:रङ्ग्याउनु / संक्रमण:dye, infect
+奈:नारा (ठाउँ):Nara, what
+傷:घाउ:wound, injury
+択:छनोट:choose
+秀:उत्कृष्ट:excel
+徴:चिन्ह / असुली:sign, collect
+弾:गोली / बजाउनु:bullet, play (instrument)
+償:क्षतिपूर्ति:compensate
+功:उपलब्धि / योगदान:achievement, merit
+拠:आधार:basis, based on
+秘:गोप्य:secret
+拒:अस्वीकार:refuse
+刑:सजाय:punishment
+塚:ढिस्को:mound
+致:गर्नु (विनम्र) / मिल्नु:do (humble), match
+繰:दोहोर्‍याउनु:reel, repeat
+尾:पुच्छर:tail
+描:चित्र कोर्नु:draw, depict
+鈴:घण्टी:bell
+盤:थाल / बोर्ड / आधार:board, base
+項:बुँदा / धारा:item, clause
+喪:शोक:mourning
+伴:साथ जानु:accompany
+養:पालनपोषण:raise, nourish
+懸:झुण्ड्याउनु / चिन्ता:hang, stake
+街:सडक / सहर:street, town
+契:सम्झौता:pledge, contract
+掲:टाँस्नु / फहराउनु:put up, post
+躍:उफ्रनु:leap
+棄:फ्याँक्नु:abandon, discard
+邸:हवेली:mansion
+縮:खुम्चिनु:shrink
+還:फिर्ता:return
+属:सम्बन्धित हुनु:belong, genus
+慮:विचार / ध्यान:consideration
+枠:ढाँचा / सीमा:frame, limit
+恵:आशीर्वाद:blessing, favor
+露:शीत / खुलासा:dew, expose
+沖:खुला समुद्र:open sea, offshore
+緩:खुकुलो:loose, relax
+節:ऋतु / जोर्नी / बचत:season, joint, save
+需:माग:demand
+射:हान्नु:shoot
+購:किन्नु:buy, purchase
+揮:हल्लाउनु / निर्देशन:wield, direct
+充:भर्नु:fill, allot
+貢:योगदान / कर:contribute, tribute
+鹿:मृग:deer
+却:फिर्ता / उल्टै:reject, rather
+端:छेउ / टुप्पो:edge, end
+賃:भाडा / ज्याला:fare, wage
+獲:प्राप्त गर्नु:acquire, catch
+郡:जिल्ला:district, county
+併:मिलाउनु:combine, merge
+徹:पूरै / छेड्नु:thorough, penetrate
+貴:बहुमूल्य / आदरणीय:precious, noble
+衝:ठोक्किनु:collide, impulse
+焦:जल्नु / हतार:scorch, rush
+奪:खोस्नु:seize, rob
+災:विपत्ति:disaster
+浦:खाडी किनार:bay, inlet
+析:विश्लेषण:analyze, divide
+譲:दिनु / छोड्नु:yield, hand over
+称:नाम / प्रशंसा:name, praise
+納:बुझाउनु / सन्तुष्ट:pay, store, accept
+樹:रुख:tree
+挑:चुनौती:challenge
+誘:निम्त्याउनु / लोभ्याउनु:invite, tempt
+紛:अलमल / विवाद:confuse, dispute
+至:पुग्नु:reach, arrive
+宗:धर्म / सम्प्रदाय:religion, sect
+促:प्रोत्साहन / आग्रह:urge, prompt
+慎:सावधानी:discreet, careful
+控:रोक्नु / टिपोट:refrain, note down
+智:बुद्धि:wisdom
+握:समात्नु:grip, hold
+宙:आकाश:space, mid-air
+俊:प्रतिभाशाली:gifted, excellent
+銭:पैसा / सिक्का:coin, money
+渋:टर्रो / अनिच्छा:astringent, reluctant
+銃:बन्दुक:gun
+操:सञ्चालन:operate, manipulate
+携:बोक्नु / संलग्न:carry, engage in
+診:स्वास्थ्य जाँच:diagnose, examine
+託:जिम्मा दिनु:entrust
+撮:फोटो खिच्नु:take photo
+誕:जन्म:birth
+侵:अतिक्रमण:invade
+括:बाँध्नु / समेट्नु:bundle, sum up
+謝:माफी / धन्यवाद:apologize, thank
+駆:दौडनु:run, drive
+透:पारदर्शी:transparent
+津:बन्दरगाह:harbor
+壁:भित्ता:wall
+稲:धान:rice plant
+仮:अस्थायी:temporary
+裂:च्यातिनु:tear, split
+敏:फुर्तिलो / संवेदनशील:agile, sensitive
+是:सही:right, correct
+排:निकाल्नु:exclude, expel
+裕:समृद्ध:abundant, rich
+堅:कडा / दृढ:hard, firm
+訳:अनुवाद / कारण:translate, reason
+芝:घाँसे मैदान:lawn, turf
+綱:डोरी:rope, main point
+典:नियम / समारोह / ग्रन्थ:code, ceremony
+賀:बधाई:congratulate
+扱:व्यवहार गर्नु:handle, treat
+顧:फर्केर हेर्नु:look back, consider
+弘:फराकिलो:wide, spread
+看:हेरचाह / हेर्नु:watch over, nurse
+訟:मुद्दा:lawsuit
+戒:चेतावनी:warn, precept
+祉:कल्याण:welfare
+誉:सम्मान / प्रशंसा:honor, praise
+歓:हर्ष / स्वागत:joy, welcome
+奏:बाजा बजाउनु:play music
+勧:सिफारिस गर्नु:recommend
+騒:हल्ला:noise, uproar
+閥:गुट:clique
+甲:कवच / पहिलो:armor, first
+縄:डोरी:rope
+郷:जन्मभूमि:hometown
+揺:हल्लिनु:shake, sway
+免:छुट:exempt, excuse
+既:पहिले नै:already
+薦:सिफारिस:recommend
+隣:छिमेकी:neighbor, next
+華:भव्य / फूल:splendid, flower
+範:नमुना / दायरा:model, scope
+隠:लुकाउनु:hide
+徳:सद्गुण:virtue
+哲:दर्शन:philosophy
+杉:देवदार (सुगी):Japanese cedar
+釈:व्याख्या:explain
+己:आफू:self
+妥:सम्झौता / उचित:compromise, proper
+威:अधिकार / धम्की:dignity, threat
+豪:भव्य / शक्तिशाली:grand, powerful
+熊:भालु:bear
+滞:रोकिनु / बसोबास:stagnate, stay
+微:सूक्ष्म:slight, minute
+隆:उन्नति:prosper, rise
+症:लक्षण / रोग:symptom, illness
+暫:केही समय:for a while
+忠:वफादारी:loyalty
+倉:गोदाम:warehouse
+彦:केटा (नाम):boy, lad
+肝:कलेजो / मुख्य:liver, vital
+喚:चिच्याउनु / बोलाउनु:call out, summon
+沿:किनारै किनार:along
+妙:अनौठो / उत्कृष्ट:strange, exquisite
+唱:उच्चारण / गाउनु:chant, advocate
+阿:चाकडी / अफ्रिका:flatter, Africa
+索:खोज / डोरी:search, rope
+誠:इमानदारी:sincerity
+襲:आक्रमण:attack
+懇:आत्मीय:cordial, intimate
+俳:हाइकु / अभिनेता:haiku, actor
+柄:ढाँचा / बनावट:pattern, handle
+驚:अचम्म:surprise
+麻:सन / लाटो:hemp, numb
+李:आरुबखडा:plum
+浩:विशाल:vast
+剤:औषधि:medicine, agent
+瀬:छिछरो खोला:rapids, shallows
+趣:रुचि / भाव:taste, gist
+陥:फस्नु:fall into
+斎:शुद्धि / अध्ययन कोठा:purification, study room
+貫:छेड्नु / निरन्तर:pierce, carry through
+仙:सन्त / साधु:hermit, sage
+慰:सान्त्वना:console
+序:क्रम / भूमिका:order, preface
+旬:मौसम / दश दिन:season (food), ten days
+兼:साथसाथै:concurrently, combine
+聖:पवित्र:holy, sacred
+旨:सार / मीठो:gist, delicious
+即:तुरुन्त:instant, namely
+柳:बेंत रुख:willow
+舎:भवन / छात्रावास:building, lodging
+偽:नक्कली:fake, false
+較:तुलना:compare
+覇:प्रभुत्व:supremacy
+詳:विस्तृत:detailed
+抵:प्रतिरोध:resist
+脅:धम्की:threaten
+茂:झ्याङ्गिनु:grow thick
+犠:बलिदान:sacrifice
+旗:झण्डा:flag
+距:दूरी:distance
+雅:सुरुचिपूर्ण:elegant
+飾:सजाउनु:decorate
+網:जाल:net, network
+竜:ड्रागन:dragon
+詩:कविता:poem
+繁:समृद्धि / घना:prosper, thick
+翼:पखेटा:wing
+潟:लगुन:lagoon
+敵:शत्रु:enemy
+魅:आकर्षण:charm
+嫌:मन नपर्नु:dislike
+斉:एकसाथ:simultaneous, equal
+敷:ओछ्याउनु:spread, lay
+擁:अँगालो / समर्थन:embrace, support
+圏:क्षेत्र:sphere, zone
+酸:अम्ल:acid, sour
+罰:सजाय:punishment
+滅:विनाश:destroy, perish
+礎:जग:foundation
+腐:कुहिनु:rot
+脚:खुट्टा:leg
+潮:ज्वारभाटा:tide
+梅:आरु (उमे):plum
+尽:सकाउनु:exhaust, use up
+僕:म (केटा):I (male)
+桜:चेरी फूल:cherry blossom
+滑:चिप्लिनु:slide, smooth
+孤:एक्लो / टुहुरो:alone, orphan
+炎:ज्वाला / सुन्निनु:flame, inflammation
+賠:क्षतिपूर्ति:compensation
+句:वाक्यांश:phrase
+鋼:स्टिल:steel
+頑:जिद्दी:stubborn
+鎖:साङ्लो:chain
+彩:रङ:color
+摩:घर्षण:rub
+励:प्रोत्साहन:encourage
+縦:ठाडो:vertical
+輝:चम्कनु:shine
+蓄:सञ्चय:store, save
+軸:अक्ष:axis
+巡:घुम्नु / गस्ती:go around, patrol
+稼:कमाउनु:earn
+瞬:क्षण:instant, blink
+砲:तोप:cannon
+噴:उछिट्टिनु:erupt, spout
+誇:गर्व:pride, boast
+祥:शुभ:auspicious
+牲:बलि:sacrifice
+秩:व्यवस्था:order
+帝:सम्राट:emperor
+宏:विशाल:vast
+唆:उक्साउनु:instigate
+阻:रोक्नु:obstruct
+泰:शान्त:calm, peaceful
+賄:घूस / व्यवस्था:bribe, provide
+撲:प्रहार:strike
+堀:खाडल:moat, ditch
+菊:गुलदाउदी:chrysanthemum
+絞:निचोर्नु:wring, squeeze
+縁:सम्बन्ध / किनारा:connection, edge
+唯:मात्र:only
+膨:फुल्नु:swell
+矢:वाण:arrow
+耐:सहनु:endure
+塾:ट्युसन सेन्टर:cram school
+漏:चुहिनु:leak
+慶:खुसियाली:celebrate
+猛:भयंकर:fierce
+芳:सुगन्धित:fragrant
+懲:सजाय:punish, chastise
+剣:तरवार:sword
+彰:प्रशंसा / स्पष्ट:commend, clear
+棋:शतरंज:shogi, chess
+丁:टोल / गन्ती:block, counter
+恒:स्थायी:constant
+揚:उठाउनु / तार्नु:raise, fry
+冒:जोखिम:risk, brave
+之:यो / को:this, of
+倫:नैतिकता:ethics
+陳:प्रदर्शन / बयान:exhibit, state
+憶:सम्झना:memory
+潜:लुक्नु / डुब्नु:dive, lurk
+梨:नासपाती:pear
+仁:दया / मानवता:benevolence
+克:जित्नु:overcome
+岳:पर्वत:peak, mountain
+概:सामान्य / रूपरेखा:outline, general
+拘:रोक्नु / अड्नु:detain, adhere
+墓:चिहान:grave
+黙:चुप:silence
+須:आवश्यक:necessary
+偏:पक्षपात / झुकाव:biased, lopsided
+雰:वातावरण:atmosphere
+遇:व्यवहार / भेट:treat, encounter
+諮:परामर्श:consult
+狭:साँघुरो:narrow
+卓:टेबल / उत्कृष्ट:table, eminent
+亀:कछुवा:turtle
+糧:खाद्यान्न:provisions
+簿:रजिस्टर:register, ledger
+炉:भट्टी:furnace
+牧:चरन:pasture, herd
+殊:विशेष:special
+殖:वृद्धि:increase, breed
+艦:युद्धपोत:warship
+輩:साथी / पुस्ता:fellow, peer
+穴:प्वाल:hole
+奇:अनौठो:strange
+慢:घमण्ड / सुस्त:pride, lazy
+鶴:सारस:crane
+謀:षड्यन्त्र:plot, scheme
+暖:न्यानो:warm
+昌:समृद्ध:prosperous
+拍:ताली / ताल:clap, beat
+朗:प्रसन्न / स्पष्ट:cheerful, clear
+寛:उदार:tolerant
+覆:ढाक्नु / पल्टाउनु:cover, overturn
+胞:कोष:cell
+泣:रुनु:cry
+隔:छुट्याउनु:separate
+浄:शुद्ध:pure, clean
+没:डुब्नु / मृत्यु:sink, die
+暇:फुर्सद:free time
+肺:फोक्सो:lung
+貞:सच्चा / पतिव्रता:upright, chaste
+靖:शान्त:peaceful
+鑑:नमुना / जाँच:model, appraise
+飼:पाल्नु:keep (animals)
+陰:छाया:shade
+銘:अभिलेख / ब्रान्ड:inscription, brand
+随:पछ्याउनु:follow
+烈:प्रचण्ड:fierce
+尋:सोध्नु:inquire
+稿:मस्यौदा:manuscript, draft
+丹:रातो:red
+啓:ज्ञान / खोल्नु:enlighten
+也:हो:to be
+丘:डाँडा:hill
+棟:भवन / धुरी:building, ridge
+壌:माटो:soil
+漫:कार्टुन / अव्यवस्थित:cartoon, random
+玄:रहस्यमय / कालो:mysterious, dark
+粘:टाँसिने:sticky
+悟:बोध:realize
+舗:पसल / पक्की सडक:shop, pave
+妊:गर्भ:pregnancy
+熟:पाक्नु:ripen, mature
+旭:उदाउँदो सूर्य:rising sun
+恩:गुन:kindness, favor
+騰:बढ्नु:rise sharply
+往:जानु:go
+豆:केराउ / दाल:bean
+遂:पूरा गर्नु:accomplish, finally
+狂:पागल:crazy
+岐:शाखा:branch off
+陛:महामहिम:majesty
+緯:अक्षांश:latitude, weft
+培:खेती / पालनपोषण:cultivate
+衰:कमजोर हुनु:decline
+艇:डुङ्गा:boat
+屈:झुक्नु:bend, yield
+径:व्यास / बाटो:diameter, path
+淡:फिक्का:pale, faint
+抽:निकाल्नु:extract
+披:खोल्नु / देखाउनु:reveal
+廷:अदालत / दरबार:court
+錦:जरीको कपडा:brocade
+准:सह / अर्ध:associate, semi-
+暑:गर्मी:hot
+磯:चट्टानी किनार:rocky shore
+奨:प्रोत्साहन:encourage
+浸:भिजाउनु:soak
+剰:अतिरिक्त:surplus
+胆:पित्त / साहस:gallbladder, courage
+繊:रेशा:fiber, fine
+駒:गोटी / बछेडा:game piece, pony
+虚:खाली:empty, false
+霊:आत्मा:spirit
+帳:कापी:notebook
+悔:पछुतो:regret
+諭:सम्झाउनु:admonish
+惨:दयनीय:miserable
+虐:अत्याचार:abuse
+翻:उल्टाउनु / अनुवाद:translate, flip
+墜:खस्नु:fall, crash
+沼:दलदल:swamp
+据:राख्नु / जडान:set, install
+肥:मल / मोटो:fertilize, fat
+徐:बिस्तारै:gradually
+糖:चिनी:sugar
+搭:चढाउनु:board, load
+盾:ढाल:shield
+脈:नाडी / नसा:pulse, vein
+滝:झरना:waterfall
+軌:रेल / मार्ग:track
+俵:बोरा:straw bag
+妨:बाधा:obstruct
+擦:रगड्नु:rub
+鯨:ह्वेल:whale
+荘:विला / गम्भीर:villa, solemn
+諾:सहमति:consent
+雷:चट्याङ:thunder
+漂:तैरिनु:drift
+懐:सम्झना / खल्ती:nostalgia, bosom
+勘:अनुमान / अन्तर्ज्ञान:intuition, check
+栽:रोप्नु:planting
+拐:अपहरण:kidnap
+駄:बेकार:useless
+添:थप्नु / साथ दिनु:add, accompany
+冠:मुकुट:crown
+斜:छड्के:diagonal
+鏡:ऐना:mirror
+聡:चलाख:wise
+浪:छाल / भौंतारिनु:wave, wander
+亜:उप / एसिया:sub-, Asia
+覧:हेर्नु:view
+詐:ठगी:fraud
+壇:मञ्च:platform
+勲:पदक / योगदान:merit
+魔:भूत / राक्षस:demon
+酬:पारिश्रमिक:reward
+紫:बैजनी:purple
+曙:बिहानीपख:dawn
+紋:चिन्ह / बुट्टा:crest, pattern
+卸:थोक:wholesale
+奮:जोश:rouse
+欄:स्तम्भ / खाली ठाउँ:column, field
+逸:विचलित / उत्कृष्ट:deviate, excel
+涯:सीमा / जीवन:limit
+拓:आबाद गर्नु:clear land
+眼:आँखा:eye
+獄:जेल:prison
+尚:अझै / उच्च:further, esteem
+彫:कुँद्नु:carve
+穏:शान्त:calm
+顕:प्रकट:manifest
+巧:सिपालु:skillful
+矛:भाला:spear
+垣:बार:fence
+欺:छल:deceive
+釣:माछा मार्नु:fish, angle
+萩:हागी फूल:bush clover
+粛:गम्भीर / अनुशासन:solemn
+栗:कटुस:chestnut
+愚:मूर्ख:foolish
+嘉:प्रशंसा / शुभ:praise, auspicious
+遭:भेट्नु (दुर्घटना):encounter
+架:झुन्ड्याउनु / पुल:erect, span
+鬼:राक्षस:demon, ogre
+庶:आम जनता:common people
+稚:बालक:childish
+滋:पोषण:nourishing
+幻:भ्रम:illusion
+煮:उमाल्नु:boil
+姫:राजकुमारी:princess
+誓:कसम:vow
+把:समात्नु / मुठा:grasp, bundle
+践:अभ्यास:practice
+呈:प्रस्तुत:present
+疎:टाढिनु / पातलो:estranged, sparse
+仰:माथि हेर्नु:look up
+剛:बलियो:sturdy
+疾:रोग / छिटो:disease, fast
+征:विजय अभियान:conquer
+砕:चुर्नु:smash
+謡:लोकगीत:song, chant
+嫁:बुहारी:bride
+謙:नम्र:humble
+后:महारानी:empress
+嘆:विलाप:lament
+菌:जीवाणु:germ
+鎌:हँसिया:sickle
+巣:गुँड:nest
+頻:बारम्बार:frequent
+琴:कोतो बाजा:koto harp
+班:समूह:group, squad
+棚:दराज / ताक:shelf
+潔:शुद्ध:pure, clean
+酷:क्रूर:cruel
+宰:प्रशासन:administer
+廊:बरन्डा:corridor
+寂:एक्लो:lonely
+辰:ड्रागन राशि:dragon (zodiac)
+霞:कुहिरो:haze
+伏:घोप्टिनु:lie face down
+碁:गो खेल:go (game)
+俗:लौकिक / चलन:vulgar, custom
+漠:अस्पष्ट / मरुभूमि:vague, desert
+邪:दुष्ट:wicked
+晶:क्रिस्टल:crystal
+墨:मसी:ink
+鎮:शान्त पार्नु:calm, suppress
+洞:गुफा:cave
+履:लगाउनु (जुत्ता):wear (shoes), carry out
+劣:कमजोर / कम:inferior
+那:के / त्यो:what, that
+殴:पिट्नु:hit
+娠:गर्भ:pregnancy
+奉:अर्पण / सेवा:offer, serve
+憂:चिन्ता / उदासी:worry, gloom
+朴:सरल:simple
+亭:मण्डप / भोजनालय:pavilion, inn
+淳:शुद्ध / सरल:pure
+怪:शंकास्पद / रहस्य:suspicious, mystery
+鳩:परेवा:pigeon
+酔:मात्तिनु:drunk
+惜:अफसोस:regrettable
+穫:फसल:harvest
+佳:उत्तम / सुन्दर:excellent
+潤:ओसिलो:moisten
+悼:शोक:mourn
+乏:अभाव:scarce
+該:सम्बन्धित:relevant, said
+赴:जानु:proceed to
+桑:किम्बु:mulberry
+桂:दालचिनी रूख:katsura tree
+髄:मज्जा / सार:marrow, essence
+虎:बाघ:tiger
+盆:थाल / ओबोन चाड:tray, Obon
+晋:अगाडि बढ्नु:advance
+穂:बाला:ear of grain
+壮:बलियो / भव्य:robust, grand
+堤:बाँध:embankment
+飢:भोक:starve
+傍:छेउ:side, beside
+疫:महामारी:epidemic
+累:सञ्चित:accumulate
+痴:मूर्ख:foolish
+搬:ढुवानी:carry
+晃:चम्किलो:bright
+癒:निको:heal
+桐:पाउलोनिया रूख:paulownia
+寸:सानो नाप:measure, a little
+郭:घेरा / पर्खाल:enclosure, outline
+尿:पिसाब:urine
+凶:अशुभ / दुष्ट:evil, bad luck
+吐:बान्ता / ओकल्नु:vomit, spit
+宴:भोज:banquet
+鷹:बाज:hawk
+賓:पाहुना:guest
+虜:बन्दी:captive
+陶:माटोका भाँडा:pottery
+鐘:घण्टी:bell
+憾:खेद:regret
+猪:बँदेल:wild boar
+紘:विशाल:vast
+磁:चुम्बक / चिनियाँ माटो:magnet, porcelain
+弥:अझ बढी:more and more
+昆:कीरा:insect
+粗:खस्रो:coarse
+訂:सच्याउनु:correct, revise
+芽:टुसा:bud, sprout
+庄:जागिर / गाउँ:manor, village
+傘:छाता:umbrella
+敦:दयालु:sincere, kind
+騎:घोडसवार:horse rider
+寧:शान्त / बरु:polite, rather
+循:चक्र / पछ्याउनु:circulate
+忍:सहनु / लुक्नु:endure, stealth
+怠:अल्छी:neglect, lazy
+如:जस्तै:like, as
+寮:छात्रावास:dormitory
+祐:मद्दत:help
+鵬:विशाल चरा:giant bird
+鉛:सिसा:lead (metal)
+珠:मोती:pearl, gem
+凝:जम्नु / ध्यान:congeal, be absorbed
+苗:बिरुवा:seedling
+獣:जनावर:beast
+哀:दुःख:sorrow, pity
+跳:उफ्रनु:jump
+匠:कारीगर:artisan
+垂:झुन्डिनु:hang down
+蛇:सर्प:snake
+澄:स्वच्छ:clear
+縫:सिलाउनु:sew
+僧:भिक्षु:monk
+眺:हेर्नु / दृश्य:gaze, view
+亘:फैलिनु:span
+呉:दिनु:give, Wu
+凡:साधारण:ordinary
+憩:विश्राम:rest
+媛:राजकुमारी:princess
+溝:नाली:ditch
+恭:आदरपूर्ण:respectful
+刈:काट्नु:cut, mow
+睡:निद्रा:sleep
+錯:भ्रम:confused, mixed
+伯:काका / गणपति:uncle, count
+笹:बाँसको पात:bamboo grass
+穀:अन्न:grain
+陵:शाही चिहान / टीला:mausoleum, hill
+霧:कुहिरो:fog
+魂:आत्मा:soul
+弊:खराबी / हाम्रो (नम्र):evil, our (humble)
+妃:रानी:queen, princess
+舶:जहाज:ship
+餓:भोकमरी:starve
+窮:गरिबी / सीमा:destitute, extreme
+掌:हत्केला:palm
+麗:सुन्दर:beautiful
+綾:बुट्टा:twill, design
+臭:दुर्गन्ध:smelly, odor
+悦:आनन्द:joy
+刃:धार:blade
+縛:बाँध्नु:bind
+暦:पात्रो:calendar
+宜:उचित:good, suitable
+盲:अन्धो:blind
+粋:सार / सुरुचि:essence, stylish
+辱:अपमान:humiliate
+毅:दृढ:resolute
+轄:नियन्त्रण:control
+猿:बाँदर:monkey
+弦:तार / डोरी:string, bowstring
+稔:पाक्नु / फसल:ripen
+窒:निसास्सिनु:suffocate
+炊:भात पकाउनु:cook rice
+洪:बाढी:flood
+摂:ग्रहण:take in
+飽:दिक्क / अघाउनु:bored, satiate
+冗:फालतु:superfluous
+桃:आरु:peach
+狩:सिकार:hunt
+朱:सिन्दूरे रातो:vermilion
+渦:भुमरी:whirlpool
+紳:भद्र:gentleman
+枢:केन्द्र / धुरी:pivot, center
+碑:स्मारक:monument
+鍛:तालिम / पिट्नु:forge, train
+刀:तरवार:sword
+鼓:ढोल:drum
+裸:नाङ्गो:naked
+猶:अझै / ढिलाइ:still, delay
+塊:डल्लो:lump
+旋:घुम्नु:rotate
+弓:धनु:bow
+幣:मुद्रा:currency
+膜:झिल्ली:membrane
+扇:पंखा:folding fan
+腸:आन्द्रा:intestines
+槽:ट्यांकी / टब:tank, tub
+慈:करुणा:mercy
+楊:बैंस रूख:willow
+伐:काट्नु / आक्रमण:fell, attack
+駿:तेज घोडा:swift horse
+漬:अचार हाल्नु:pickle, soak
+糾:छानबिन:investigate
+亮:स्पष्ट:clear
+墳:चिहान ढिस्को:burial mound
+坪:क्षेत्रफल एकाइ:tsubo (area unit)
+紺:गाढा निलो:navy blue
+娯:मनोरञ्जन:entertainment
+椿:कमेलिया फूल:camellia
+舌:जिब्रो:tongue
+羅:जाल / पङ्क्ति:net, arrange
+峡:खोंच:gorge, strait
+俸:तलब:salary
+厘:सानो एकाइ:rin (small unit)
+峰:चुचुरो:peak
+圭:रत्न / कुना:jewel, corner
+醸:किण्वन:brew
+蓮:कमल:lotus
+弔:शोक:mourn
+乙:दोस्रो:second (B)
+汁:झोल / रस:soup, juice
+尼:भिक्षुणी:nun
+遍:सर्वत्र / पटक:everywhere, times
+衡:सन्तुलन:balance
+薫:सुगन्ध:fragrance
+猟:सिकार:hunting
+羊:भेडा:sheep
+款:धारा / खण्ड:clause, article
+閲:अवलोकन:review
+偵:जासुसी:spy
+喝:हप्काउनु:scold, shout
+敢:साहसी:daring
+胎:गर्भ:womb
+酵:किण्वन:fermentation
+憤:रिस:indignation
+豚:सुँगुर:pig, pork
+遮:रोक्नु:block, intercept
+扉:ढोका:door
+硫:गन्धक:sulfur
+赦:माफी:pardon
+窃:चोरी:steal
+泡:फिँज, बुलबुला:bubble, foam
+瑞:शुभ:auspicious
+又:फेरि, पनि:again, also
+慨:दुःख:lament
+紡:कात्नु:spin (thread)
+恨:रिस, द्वेष:grudge, resent
+肪:बोसो:fat
+扶:सहायता:aid, support
+戯:खेल:play, frolic
+伍:पङ्क्ति, पाँच:rank, five
+忌:शोक, घृणा:mourning, abhor
+濁:धमिलो:muddy, turbid
+奔:दौडनु:run, rush
+斗:नाप पात्र:dipper, measure
+蘭:सुनाखरी:orchid, Holland
+迅:छिटो:swift
+肖:मिल्दोजुल्दो:resemblance
+鉢:कचौरा, गमला:bowl, pot
+朽:सड्नु:rot, decay
+殻:बोक्रा:shell, husk
+享:उपभोग:enjoy, receive
+秦:छिन वंश:Qin dynasty
+茅:खर:thatch grass
+藩:सामन्ती क्षेत्र:feudal domain
+沙:बालुवा:sand
+輔:सहायता:help
+媒:माध्यम:medium, mediator
+鶏:कुखुरा:chicken
+禅:ध्यान (जेन):Zen
+嘱:जिम्मा दिनु:entrust
+胴:धड:torso, trunk
+迭:हेरफेर:replace, alternate
+挿:घुसाउनु:insert
+嵐:आँधी:storm
+椎:मेरुदण्ड:vertebra
+絹:रेसम:silk
+陪:साथ दिनु:accompany
+剖:चिरफार:dissect
+譜:स्वरलिपि:musical score
+郁:सुगन्धित:fragrant
+悠:फुर्सद, लामो:leisurely, eternal
+淑:सुशील:graceful
+帆:पाल:sail
+暁:बिहानी:dawn
+傑:उत्कृष्ट:excellence
+楠:कपूर रूख:camphor tree
+笛:बाँसुरी:flute, whistle
+玲:रत्नको झङ्कार:jingling jewels
+奴:केटो, दास:guy, slave
+錠:ताल्चा, चक्की:lock, tablet
+拳:मुट्ठी:fist
+翔:उड्नु:soar
+遷:सर्नु:transition, move
+拙:अनाडी:clumsy
+侍:सामुराई:samurai
+尺:नाप:measure, foot
+峠:भञ्ज्याङ:mountain pass
+篤:हार्दिक, गम्भीर:cordial, serious
+肇:सुरुवात:beginning
+渇:तिर्खा:thirst
+叔:काका:uncle
+雌:पोथी:female
+亨:सहज पार:go smoothly
+堪:सहनु:endure
+叙:वर्णन:narrate, confer
+酢:सिर्का:vinegar
+吟:गाउनु:recite, sing
+逓:क्रमशः:relay, in turn
+嶺:शिखर:peak
+甚:अत्यन्त:extremely
+喬:अग्लो:tall
+崇:पूजा, सम्मान:revere
+漆:लाह:lacquer
+岬:अन्तरीप:cape
+癖:बानी:habit
+愉:आनन्द:pleasure
+寅:बाघ (राशि):tiger (zodiac)
+礁:समुद्री चट्टान:reef
+乃:को (सम्बन्ध):of, from
+洲:महाद्वीप, टापु:continent, sandbar
+屯:छाउनी:camp, barracks
+樺:भोजपत्र:birch
+槙:माकी रूख:podocarpus tree
+姻:विवाह:marriage
+巌:ठूलो चट्टान:crag, boulder
+擬:नक्कल:imitate
+塀:पर्खाल:fence, wall
+唇:ओठ:lips
+睦:मिलनसार:harmonious
+閑:फुर्सद, शान्त:leisure, quiet
+胡:विदेशी:foreign
+幽:गहिरो, धमिलो:faint, secluded
+峻:ठाडो:steep
+曹:अधिकारी:official
+詠:कविता गाउनु:recite (poem)
+卑:नीच:lowly, base
+侮:हेला:scorn
+鋳:ढलाइ:cast (metal)
+抹:मेटाउनु:erase, rub
+尉:अफिसर:officer
+槻:जेल्कोभा रूख:zelkova tree
+隷:दास:slave
+禍:विपत्ति:calamity
+蝶:पुतली:butterfly
+酪:दुग्ध पदार्थ:dairy
+茎:डाँठ:stem
+帥:सेनापति:commander
+逝:मर्नु:pass away
+汽:वाफ:steam
+琢:टल्काउनु:polish
+匿:लुकाउनु:hide
+襟:कलर:collar
+蛍:जुनकीरी:firefly
+蕉:केरा बोट:banana plant
+寡:थोरै, विधवा:few, widow
+琉:रत्न:gem (Ryukyu)
+痢:पखाला:diarrhea
+庸:साधारण:ordinary
+朋:साथी:friend
+坑:खानी:pit, mine shaft
+藍:नील:indigo
+賊:डाँकु:bandit
+搾:निचोर्नु:squeeze
+畔:किनार:bank, ridge
+遼:टाढा:distant
+唄:गीत:song
+孔:प्वाल:hole
+橘:जापानी सुन्तला:mandarin orange
+漱:कुल्ला:gargle
+呂:मेरुदण्ड:spine, tone
+拷:यातना:torture
+嬢:युवती:young lady
+苑:बगैंचा:garden
+巽:दक्षिणपूर्व:southeast
+杜:वन:grove
+渓:खोला, उपत्यका:valley stream
+翁:बूढा मान्छे:old man
+廉:सस्तो, इमानदार:cheap, honest
+謹:विनम्र:respectfully
+瞳:आँखाको नानी:pupil (eye)
+湧:उम्लिनु, निस्कनु:well up
+欣:रमाइलो:rejoice
+窯:भट्टी:kiln
+褒:प्रशंसा:praise
+醜:कुरूप:ugly
+升:नाप पात्र:measuring box
+殉:बलिदान:martyrdom
+煩:झन्झट:trouble, annoy
+巴:भुमरी ढाँचा:swirl pattern
+禎:सौभाग्य:good fortune
+劾:अभियोग:impeach
+堕:पतन:fall, degenerate
+租:कर:tax
+稜:धार, कुना:edge, ridge
+桟:मचान, घाट:scaffold, jetty
+倭:प्राचीन जापान:ancient Japan
+婿:ज्वाइँ, बेहुला:son-in-law, groom
+慕:माया गर्नु:yearn for
+斐:सुन्दर:beautiful
+罷:छोड्नु:quit, dismiss
+矯:सुधार्नु:correct
+某:कुनै:a certain
+囚:कैदी:prisoner
+魁:अगुवा:pioneer, leader
+虹:इन्द्रेणी:rainbow
+鴻:ठूलो हाँस:wild goose
+泌:स्राव:secrete
+於:मा:at, in
+赳:बहादुर:brave
+漸:बिस्तारै:gradually
+蚊:लामखुट्टे:mosquito
+葵:होलीहक:hollyhock
+厄:दुर्भाग्य:misfortune
+藻:लेउ:seaweed, algae
+禄:भत्ता:stipend
+孟:प्रमुख:chief, eldest
+嫡:वैध सन्तान:legitimate heir
+尭:अग्लो:lofty
+嚇:धम्की:threaten
+巳:सर्प (राशि):snake (zodiac)
+凸:उठेको:convex
+暢:फैलिनु:stretch, carefree
+韻:लय:rhyme
+霜:तुसारो:frost
+硝:नाइट्रेट:nitrate
+勅:राजाज्ञा:imperial order
+芹:जलधनिया:Japanese parsley
+杏:खुर्पानी:apricot
+棺:शव बाकस:coffin
+儒:कन्फ्युसियस मत:Confucian
+鳳:फिनिक्स:phoenix
+馨:सुगन्ध:fragrance
+慧:बुद्धि:wise
+愁:शोक:sorrow
+楼:धरहरा:tower
+彬:परिष्कृत:refined
+匡:सुधार्नु:correct
+眉:आँखीभौं:eyebrow
+欽:सम्मान:revere
+薪:दाउरा:firewood
+褐:खैरो:brown
+賜:उपहार:bestow
+嵯:ठाडो:rugged
+綜:समेट्नु:synthesize
+繕:मर्मत:mend
+栓:बिर्को:plug, cork
+翠:हरियो:green
+鮎:आयु माछा:sweetfish
+榛:हेजलनट:hazel
+凹:खाल्डो:concave
+艶:चमक:gloss, charm
+惣:सबै:all
+蔦:लहरा:ivy
+錬:परिष्कार:refine, train
+隼:बाज:falcon
+渚:समुद्र किनार:shore
+衷:हृदय:inmost heart
+逐:पछ्याउनु:pursue
+斥:अस्वीकार:reject
+稀:दुर्लभ:rare
+芙:कमल:lotus
+詔:राजाज्ञा:imperial edict
+皐:दलदल:marsh, shore
+雛:चल्ला:chick
+惟:विचार:consider
+佑:सहायता:help
+耀:चम्किनु:shine
+黛:आँखीभौं रङ:eyebrow ink
+渥:दयालु:kindness, moist
+憧:लालसा:yearn
+宵:साँझ:evening
+妄:भ्रम:delusion
+惇:इमानदार:sincere
+脩:सुकेको मासु:dried meat
+甫:पहिलो पटक:for the first time
+酌:रक्सी खन्याउनु:pour sake
+蚕:रेसम कीरा:silkworm
+嬉:खुसी:glad
+蒼:फिक्का नीलो:pale blue
+暉:प्रकाश:shine
+頒:वितरण:distribute
+只:मात्र:only, free
+肢:हातखुट्टा:limb
+檀:चन्दन:sandalwood
+凱:विजय गीत:victory
+彗:धूमकेतु:comet
+謄:प्रतिलिपि:copy
+梓:कटाल्पा रूख:catalpa
+丑:गोरु (राशि):ox (zodiac)
+嗣:उत्तराधिकारी:heir
+叶:पूरा हुनु:fulfill
+汐:ज्वार:tide
+絢:चम्किलो कपडा:brilliant
+朔:महिनाको पहिलो दिन:first of month
+伽:साथ दिनु:attend, nursing
+畝:ड्याङ:furrow, ridge
+抄:अंश:excerpt
+爽:ताजगी:refreshing
+黎:कालो, बिहानी:dawn, dark
+惰:अल्छी:lazy
+蛮:असभ्य:barbarian
+冴:स्पष्ट:clear, sharp
+旺:फस्टाउँदो:flourishing
+萌:पलाउनु:sprout
+偲:सम्झनु:recollect
+壱:एक:one (formal)
+瑠:नीलमणि:lapis lazuli
+允:अनुमति:permit
+侯:सामन्त:marquis
+蒔:बिउ छर्नु:sow
+鯉:कार्प माछा:carp
+弧:चाप:arc
+遥:टाढा:far off
+舜:प्राचीन सम्राट:Emperor Shun
+瑛:क्रिस्टल:crystal
+附:जोड्नु:attach
+彪:धर्सा:striped
+卯:खरायो (राशि):rabbit (zodiac)
+但:तर:however
+綺:सुन्दर:beautiful
+芋:आलु, पिँडालु:potato, taro
+茜:रातो रङ:madder red
+凌:सहनु, उछिन्नु:endure, surpass
+皓:सेतो:white
+洸:चम्किलो पानी:sparkling water
+毬:बल:ball
+婆:बूढी आमा:old woman
+緋:गाढा रातो:scarlet
+鯛:सी ब्रिम माछा:sea bream
+怜:बुद्धिमान:wise
+邑:गाउँ:village
+倣:नक्कल गर्नु:imitate
+碧:नीलो-हरियो:blue-green
+啄:ठुँग्नु:peck
+穣:अन्नबाली:abundant harvest
+酉:कुखुरा (राशि):rooster (zodiac)
+悌:दाजुप्रति सम्मान:brotherly respect
+倹:मितव्ययी:frugal
+柚:युजु कागती:yuzu citron
+繭:रेसम कोया:cocoon
+伎:सीप:skill
+瞭:स्पष्ट:clear
+颯:फुर्तिलो:brisk
+諒:बुझ्नु:understand
+莉:चमेली:jasmine
+且:साथै:moreover
+栞:बुकमार्क:bookmark
+旦:बिहान:dawn
+楓:मेपल:maple
+哉:अहो:alas
+璃:नीलमणि:lapis lazuli
+汰:छान्नु:sift
+亥:बँदेल (राशि):boar (zodiac)
+胤:सन्तान:descendant
+叡:बुद्धि:wisdom
+謁:भेटघाट:audience
+箇:गन्ती:counter, item
+茄:भन्टा:eggplant
+侃:दृढ:upright
+莞:मुस्कान:smile
+誼:मित्रता:friendship
+鞠:बल:ball
+斤:तौल:catty, loaf
+衿:कलर:collar
+玖:नौ:nine (formal)
+虞:डर, जोखिम:fear, risk
+袈:भिक्षु वस्त्र:Buddhist robe
+絃:तार:string
+梧:परासोल रूख:parasol tree
+瑚:मुगा:coral
+倖:भाग्य:luck
+昂:उठ्नु:rise, excite
+墾:जोतभूमि बनाउनु:cultivate
+瑳:टल्काउनु:polish
+裟:भिक्षु वस्त्र:Buddhist robe
+采:पासा, रूप:dice, form
+燦:चम्किलो:brilliant
+爾:तिमी:you, thou
+紗:पातलो कपडा:gauze
+勺:नाप:ladle (unit)
+爵:उपाधि:peerage
+竣:सम्पन्न:completion
+遵:पालना:obey
+恕:क्षमा:forgive
+捷:छिटो:swift, victory
+梢:टुप्पो:treetop
+菖:आइरिस:iris
+丞:सहायक:aide, help
+錘:गह्रौं:weight, sinker
+嵩:आयतन:bulk
+碩:ठूलो:eminent
+銑:कच्चा फलाम:pig iron
+塑:मूर्ति:model, mold
+脹:फुल्नु:swell
+朕:हामी (सम्राट):imperial we
+紬:रेसमी कपडा:pongee silk
+痘:बिफर:smallpox
+凪:शान्त समुद्र:calm sea
+捺:छाप लगाउनु:press, seal
+弐:दुई:two (formal)
+柊:होली रूख:holly
+賦:कर, कविता:levy, ode
+蕗:फुकी साग:butterbur
+丙:तेस्रो:third (class)
+柾:सीधा दाना:straight grain
+亦:पनि:also
+麿:म (पुरानो):I (archaic)
+椋:मुकु रूख:muku tree
+耗:क्षय:wear down
+匁:मोम्मे (तौल):monme
+冶:धातु पगाल्नु:smelting
+耶:प्रश्नवाचक:question particle
+宥:शान्त पार्नु:soothe
+蓉:कमल:lotus
+濫:अति:excessive
+吏:सरकारी कर्मचारी:official
+琳:रत्न:jewel
+麟:किरिन (पौराणिक):kirin, unicorn
+伶:कलाकार:actor
+侑:प्रोत्साहन:urge
+勁:बलियो:strong
+奎:तारा:star (literature)
+崚:पर्वत शृङ्खला:towering mountains
+昴:कृत्तिका:Pleiades
+晏:शान्त:calm, late
+晨:बिहान:morning
+晟:उज्यालो:clear, bright
+椰:नरिवल:coconut palm
+洵:साँच्चै:truly
+滉:फराकिलो पानी:deep and broad
+澪:जलमार्ग:waterway
+燎:घूर:bonfire
+燿:चम्किनु:shine
+瑶:रत्न:jewel
+眸:आँखाको नानी:pupil (eye)
+笙:शो बाजा:reed instrument
+綸:धागो:thread
+茉:चमेली:jasmine
+菫:बैजनी फूल:violet
+詢:सल्लाह:consult
+諄:झर्को लाग्दो:tedious
+迪:बाटो:way, guide
+頌:प्रशंसा:eulogy
+凜:कडा, गम्भीर:dignified, cold
+熙:उज्यालो:bright, prosperous
