@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.39';
+window.YATRA_VER='v5.40';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -18,6 +18,12 @@ const im=(c,cls)=>`<img src="${IMG(c)}" alt="" class="${cls||'em'}">`;
 const NE=(ne,en)=>`<span class="ne">${ne}</span><span class="sep"> · </span><span class="en">${en}</span>`;
 const T=(ja,ne,en)=>`${ja}<span class="sub">${NE(ne,en)}</span>`;
 const LV=[5,4,3,2,1];
+/* 端末の 見分け（v5.40）: iPhone/iPad と、古い・遅い Android（メモリ 2GB 以下 か CPU 4コア以下、
+   または 前に 動きが 遅いと 分かった 端末）。fx2.js も window.Y_LOWEND を 読む */
+const UA=navigator.userAgent||'';
+const IOS=/iP(hone|ad|od)/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let LOWEND=false;try{LOWEND=/Android/i.test(UA)&&((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=4||localStorage.getItem('yatra_fx_auto')==='low')}catch(e){}
+window.Y_LOWEND=LOWEND;window.Y_IOS=IOS;
 
 /* ---------- items ---------- */
 const ITEMS=[];
@@ -57,7 +63,10 @@ let AC=null,AIDX=null,AIDXp=null;const BUF={},BUFp={};let curSrc=null;
    - タッチのたびに無音を1回鳴らして音の機能を有効にし直す */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 let AC_UNLOCKED=false,AC_STALE=false;
-function ac(){if(!AC){try{const c=new (window.AudioContext||window.webkitAudioContext)();AC=c;c.onstatechange=()=>{if(c!==AC)return;if(c.state!=='running')AC_UNLOCKED=false;if(c.state==='interrupted')AC_STALE=true}}catch(e){}}if(AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}return AC}
+/* 音声ファイルは すべて 24kHz・モノラル。Android では 音の出口も 24kHz に すると、
+   展開した 音の メモリが 半分（48kHz の時の 1/2）になり、変換の 計算も いらない（v5.40。iPhone は 今まで どおり） */
+function newAC(){const A=window.AudioContext||window.webkitAudioContext;if(!IOS){try{return new A({sampleRate:24000})}catch(e){}}return new A()}
+function ac(){if(!AC){try{const c=newAC();AC=c;c.onstatechange=()=>{if(c!==AC)return;if(c.state!=='running')AC_UNLOCKED=false;if(c.state==='interrupted')AC_STALE=true}}catch(e){}}if(AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}return AC}
 /* 別のアプリに切り替えて戻ると、iPhone では音の出口（AudioContext）が止まったまま／「動いているのに無音」になることがある。
    戻ってきたら古い出口を捨て、次にタップした瞬間に新しく作り直す（タップの中で作らないと iPhone は音を出させない）。 */
 function freshAC(){AC_STALE=false;AC_UNLOCKED=false;GEN++;SEQ++;BUSY=0;try{if(curSrc)curSrc.stop()}catch(e){}curSrc=null;const old=AC;AC=null;try{if(old)old.close().catch(()=>{})}catch(e){}for(const k in BUF)delete BUF[k];for(const k in BUFp)delete BUFp[k];BUFUSE.length=0}
@@ -68,7 +77,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)AC_STALE=true});
 ['touchstart','pointerdown'].forEach(ev=>document.addEventListener(ev,()=>{if(AC_STALE&&!document.hidden){freshAC();unlockAudio()}},{passive:true,capture:true}));
 /* 失敗は覚えない（次に呼ばれたらもう一度読み込む）。展開済みの音は最大 BUFMAX 個まで（iPhone のメモリ対策） */
 function loadIdx(){if(!AIDXp)AIDXp=fetch('audio/index.json').then(r=>r.json()).then(j=>AIDX=j).catch(()=>{AIDXp=null;AIDX=null});return AIDXp}
-const BUFMAX=8,BUFUSE=[],PIN=new Set();
+const BUFMAX=LOWEND?4:8,BUFUSE=[],PIN=new Set();/* 古い Android は 4個まで（メモリ対策 v5.40） */
 function touchBuf(f){const i=BUFUSE.indexOf(f);if(i>=0)BUFUSE.splice(i,1);BUFUSE.push(f);while(BUFUSE.length>BUFMAX){const j=BUFUSE.findIndex(x=>!PIN.has(x));if(j<0)break;const old=BUFUSE.splice(j,1)[0];delete BUF[old];delete BUFp[old]}}
 /* 先読み: 次に使う音声ファイルを、鳴らす前にダウンロードだけしておく（展開はしないのでメモリを食わない）。最大 RAWMAX 個 */
 const RAW={},RAWU=[],RAWMAX=24;
@@ -924,7 +933,18 @@ function vOno(page){const p=P();if(page===undefined)page=p.onoSeen?-1:0;
 
 /* ---------- boot ---------- */
 function boot(){if(P())enterHome();else go('prof');boardInit()}
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+/* サービスワーカー（v5.40 から 保存済み優先で すぐ 起動）。新しい版が 届いたら:
+   開いてすぐ（30秒以内・まだ さわっていない・ホーム画面）なら その場で 1回 読み直す。
+   それ以外は、アプリに もどって きた時に ホーム画面なら 読み直す（勉強や ゲームの 途中では 読み直さない）。 */
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){
+  const sw=navigator.serviceWorker,hadCtl=!!sw.controller,t0=NOW();let touched=false,upd=false,gone=false;
+  ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{touched=true},{passive:true,capture:true}));
+  const idle=()=>route==='home'&&!Q&&$('#quiz').hidden&&!document.getElementById('bd')&&!document.getElementById('bdo')&&!$('#ovs').children.length;
+  const reload=()=>{if(gone)return;gone=true;try{save()}catch(e){}location.reload()};
+  sw.addEventListener('controllerchange',()=>{if(!hadCtl)return;upd=true;if(!touched&&NOW()-t0<30000&&idle())reload()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&upd&&idle())reload()});
+  sw.register('sw.js').catch(()=>{});
+}}catch(e){}
 document.addEventListener('pointerdown',()=>ac(),{passive:true});
 /* fx2.js（演出）が読むための窓口。読み取りだけ。 */
 window.YT={get Q(){return Q},get route(){return route},masc:(m)=>masc(m),P:()=>P(),save:()=>save(),sfx:sfx,go:(r)=>go(r),voice:(c)=>voice(c),confetti:(n)=>confetti(n)};
@@ -941,7 +961,7 @@ setTimeout(()=>loadIdx(),1200);
 var sx=0,sy=0,locked=false,saveY=0,fx0=null,vp=document.querySelector('meta[name=viewport]'),vp0=vp?vp.getAttribute('content'):'';
 function boardOpen(){return !!(document.getElementById('bd')||document.getElementById('bdo'))}
 function lock(on){
-  if(on===locked)return;locked=on;var h=document.documentElement;
+  if(on===locked)return;locked=on;var h=document.documentElement;if(!window.Y_IOS)moveHook(on);
   if(on){saveY=window.scrollY||0;fx0=h.getAttribute('data-fx');h.setAttribute('data-fx','off');h.classList.add('bdlock');if(vp)vp.setAttribute('content',vp0.replace(/,?\s*(maximum-scale|user-scalable)=[^,]*/g,'')+',maximum-scale=1,user-scalable=no');}
   else{h.classList.remove('bdlock');if(fx0!=null)h.setAttribute('data-fx',fx0);else h.removeAttribute('data-fx');if(vp)vp.setAttribute('content',vp0);try{window.scrollTo(0,saveY)}catch(e){}}
 }
@@ -966,7 +986,7 @@ document.addEventListener('touchstart',function(e){
   if(!locked)return;stopInertia();
   st={el:e.target,axis:null,sc:null,lx:sx,ly:sy,lt:performance.now(),v:0};
 },{passive:true});
-document.addEventListener('touchmove',function(e){
+function onMove(e){
   if(locked){
     if(isField(e.target))return;
     if(e.cancelable)e.preventDefault();
@@ -992,7 +1012,12 @@ document.addEventListener('touchmove',function(e){
   if(!boardOpen()){var se=document.scrollingElement||document.documentElement;
     if(Math.abs(dx)<=Math.abs(dy)&&(dy>0?se.scrollTop>0:se.scrollTop+innerHeight<se.scrollHeight-1))return;}
   e.preventDefault();
-},{passive:false});
+}
+/* 指の動きを 止める 仕組みは iPhone の はね 対策。Android は CSS（overscroll-behavior）で はねないので、
+   ボードを 開いている 時だけ つける。ふだんは ブラウザが 待たずに すぐ スクロール できる（v5.40） */
+var onMoveOn=false;
+function moveHook(on){if(on===onMoveOn)return;onMoveOn=on;if(on)document.addEventListener('touchmove',onMove,{passive:false});else document.removeEventListener('touchmove',onMove,{passive:false})}
+if(window.Y_IOS)moveHook(true);
 document.addEventListener('touchend',function(){
   if(!locked||!st||!st.sc)return;
   var sc=st.sc,ax=st.axis,v=st.v,last=performance.now();

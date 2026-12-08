@@ -8,12 +8,17 @@
 'use strict';
 var KEY = 'yatra_fx';
 function rm() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+var AKEY = 'yatra_fx_auto'; // 自分で 選んでいない人の「おまかせ」の結果（v5.40）
 var LV = null; try { LV = localStorage.getItem(KEY); } catch (e) {}
-if (LV !== 'max' && LV !== 'low' && LV !== 'off') LV = rm() ? 'low' : 'max';
+var PICKED = LV === 'max' || LV === 'low' || LV === 'off';
+/* 自分で 選んでいなければ おまかせ: 古い・遅い スマホ（app.js の Y_LOWEND）や 前に 遅いと 分かった スマホは「ふつう（軽い）」 */
+if (!PICKED) { var AUTO = null; try { AUTO = localStorage.getItem(AKEY); } catch (e) {} LV = (rm() || AUTO === 'low' || window.Y_LOWEND) ? 'low' : 'max'; }
 // ボードを 開いているあいだは 演出なし（v5.23）
 function bdOn() { return document.documentElement.classList.contains('bdlock'); }
-function setLv(v) { LV = v; try { localStorage.setItem(KEY, v); } catch (e) {} document.documentElement.dataset.fx = v; bgReset(); }
-document.documentElement.dataset.fx = LV;
+function setLv(v) { LV = v; PICKED = true; try { localStorage.setItem(KEY, v); } catch (e) {} applyLv(); }
+/* html.lowfx: 「ふつう」「OFF」のしるし（ボード中に data-fx が off に なっても 残る） */
+function applyLv() { var h = document.documentElement; h.dataset.fx = LV; h.classList.toggle('lowfx', LV !== 'max'); if (typeof bc !== 'undefined' && bc) { bsize(); tsize(); bgReset(); } }
+document.documentElement.dataset.fx = LV; document.documentElement.classList.toggle('lowfx', LV !== 'max');
 var PAL = ['#ff5fa8', '#ffc82e', '#2f6bff', '#1fc46b', '#8f5bff', '#ff8a1f', '#00d2ff', '#ff4757'];
 function pk(a) { return a[Math.floor(Math.random() * a.length)]; }
 
@@ -84,14 +89,27 @@ var css = [
 /* 弾むアニメ用 */
 '.fxj{animation:fxjelly .5s cubic-bezier(.3,1.6,.5,1)!important}',
 '@keyframes fxjelly{0%{scale:1 1}30%{scale:1.1 .9}55%{scale:.94 1.06}75%{scale:1.03 .97}100%{scale:1 1}}',
-'@media (max-height:640px){.qscene{height:120px}.qscene .runner{width:56px;height:56px;margin-left:-28px}.qscene svg.far{height:80px}}'
+'@media (max-height:640px){.qscene{height:120px}.qscene .runner{width:56px;height:56px;margin-left:-28px}.qscene svg.far{height:80px}}',
+/* ===== 軽いモード（ふつう・OFF / v5.40）: 広い面を 毎コマ 描き直す 動き（背景の 色流れ・虹のふち・光るかげ・SVG の 動き）を 止めて 静止画に する。
+   形が 動く だけの 軽い 動き（ぴょんぴょん・ふわふわ）は 残す。 */
+'html.lowfx body[data-r=home]{animation:none!important}',
+'html.lowfx body[data-r=home]::before{animation:none!important;will-change:auto!important}',
+'html.lowfx body[data-r=home] #view .card,html.lowfx body[data-r=home] .bubble,html.lowfx body[data-r=home] .fig{animation:none!important}',
+'html.lowfx #mtn::before,html.lowfx #mtn::after,html.lowfx #mtn svg *{animation:none!important}',
+'html.lowfx #quiz,html.lowfx #quiz .qscene .ground{animation:none!important}',
+'html.lowfx #quiz.fever .qcard,html.lowfx #quiz.fever .ch:not(.ok):not(.ng),html.lowfx #quiz.fever .chs,html.lowfx #f3edge{animation:none!important}',
+'html.lowfx .yc[class*="yR-"],html.lowfx .dexbar div{animation:none!important}',
+'html.lowfx #bd .sq.pk{animation:none!important;box-shadow:0 0 12px 3px #ffd23f}',
+'html.lowfx #bd .pl .crs,html.lowfx #bdo .pl .crs{animation:none!important;box-shadow:0 0 6px #d6249f}'
 ].join('\n');
 var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
 /* ---------- タップのキラキラ（いちばん上の canvas） ---------- */
 var tc = document.createElement('canvas'); tc.id = 'fxtap'; document.body.appendChild(tc);
 var tx = tc.getContext('2d'), TP = [], traf = 0, DPR = Math.min(2, window.devicePixelRatio || 1);
-function tsize() { tc.width = innerWidth * DPR; tc.height = innerHeight * DPR; tx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+/* 軽いモードでは キャンバスを 細かさ 1倍で 描く（描く 点の数が 1/4 になる。見た目は ほぼ 同じ） */
+function dpr() { return LV === 'max' ? DPR : 1; }
+function tsize() { var d = dpr(); tc.width = innerWidth * d; tc.height = innerHeight * d; tx.setTransform(d, 0, 0, d, 0, 0); }
 tsize(); addEventListener('resize', tsize);
 function star4(c, x, y, r) { c.beginPath(); c.moveTo(x, y - r); c.quadraticCurveTo(x, y, x + r, y); c.quadraticCurveTo(x, y, x, y + r); c.quadraticCurveTo(x, y, x - r, y); c.quadraticCurveTo(x, y, x, y - r); c.fill(); }
 function tapAt(x, y, big, col) {
@@ -147,7 +165,7 @@ document.addEventListener('pointerup', function (e) {
 /* ---------- 背景（花びら・旗・星・しゃぼん玉） ---------- */
 var bc = document.createElement('canvas'); bc.id = 'fxbg'; document.body.insertBefore(bc, document.body.firstChild);
 var bx = bc.getContext('2d'), BG = [], bLast = 0;
-function bsize() { bc.width = innerWidth * DPR; bc.height = innerHeight * DPR; bx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+function bsize() { var d = dpr(); bc.width = innerWidth * d; bc.height = innerHeight * d; bx.setTransform(d, 0, 0, d, 0, 0); }
 bsize(); addEventListener('resize', bsize);
 var FLAG = ['#2f6bff', '#ffffff', '#ff4757', '#1fc46b', '#ffc82e'];
 function bnew(top) {
@@ -157,7 +175,7 @@ function bnew(top) {
   if (t < .8) return { k: 'spark', x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, r: 4 + Math.random() * 6, ph: Math.random() * 6, c: pk(['#ffffff', '#ffe14d', '#ffd1e3', '#bfe3ff']) };
   return { k: 'bub', x: Math.random() * W, y: top ? H + 20 : Math.random() * H, vx: 0, vy: -(.3 + Math.random() * .5), r: 6 + Math.random() * 12, ph: Math.random() * 6, c: pk(['#ffffff', '#cfe9ff', '#ffe3f1']) };
 }
-function bcount() { return LV === 'max' ? Math.min(40, Math.round(innerWidth * innerHeight / 16000)) : LV === 'low' ? 12 : 0; }
+function bcount() { return LV === 'max' ? Math.min(40, Math.round(innerWidth * innerHeight / 16000)) : LV === 'low' ? 8 : 0; }
 function bgReset() { BG = []; var n = bcount(); for (var i = 0; i < n; i++) BG.push(bnew(false)); if (!n) bx.clearRect(0, 0, innerWidth, innerHeight); }
 bgReset();
 var bHid = 0;
@@ -165,7 +183,7 @@ function bloop(ts) {
   requestAnimationFrame(bloop);
   if (document.hidden || !BG.length) return;
   if (document.querySelector('#quiz:not([hidden])')) { if (!bHid) { bx.clearRect(0, 0, innerWidth, innerHeight); bHid = 1; } return; } bHid = 0; // 出題中は背景に隠れて見えないので描かない
-  if (ts - bLast < 33) return; // 30fps で十分（電池にやさしく）
+  if (ts - bLast < (LV === 'max' ? 33 : 50)) return; // 30fps で十分（電池にやさしく）。軽いモードは 20fps
   bLast = ts;
   var W = innerWidth, H = innerHeight, fever = !!document.querySelector('#quiz.fever:not([hidden])');
   bx.clearRect(0, 0, W, H);
@@ -187,6 +205,22 @@ function bloop(ts) {
   bx.globalAlpha = 1;
 }
 requestAnimationFrame(bloop);
+
+/* ---------- おまかせ: 動きが カクカクする スマホは 自動で「ふつう（軽い）」へ（v5.40） ----------
+   自分で 選んでいない Android だけ。起動の 4秒後から 90コマの 間隔を はかり、
+   まんなかの値が 22ミリ秒より 長い（1秒に 45コマ 出ない）なら 軽くして、次からも そうする。 */
+if (!PICKED && LV === 'max' && /Android/i.test(navigator.userAgent || '')) setTimeout(function probe() {
+  if (PICKED || LV !== 'max') return;
+  if (document.hidden || bdOn()) { setTimeout(probe, 3000); return; }
+  var ds = [], last = 0;
+  function f(t) { if (last) ds.push(t - last); last = t; if (ds.length < 90 && !document.hidden) requestAnimationFrame(f); else done(); }
+  function done() {
+    if (ds.length < 60 || PICKED) return;
+    ds.sort(function (a, b) { return a - b; });
+    if (ds[ds.length >> 1] > 22) { LV = 'low'; try { localStorage.setItem(AKEY, 'low'); } catch (e) {} applyLv(); }
+  }
+  requestAnimationFrame(f);
+}, 4000);
 
 /* ---------- 画面を開いたとき、カードが順にポンと出る ---------- */
 var lastRoute = null, view = document.getElementById('view');
@@ -257,8 +291,10 @@ function sceneTick() {
   if (!scene || !quiz.contains(scene)) { scene = null; sceneMake(); sLast = { i: -1, ok: -1, combo: 0 }; }
   var tot = Q.qs.length || 1, done = Q.i + (Q.qs[Q.i] && Q.qs[Q.i].done ? 1 : 0), pr = Math.min(1, done / tot);
   var run = scene.querySelector('.runner'), tr = scene.querySelector('.trail');
-  run.style.left = (6 + pr * 80) + '%'; tr.style.width = (pr * 82) + '%';
-  scene.querySelector('.meter').textContent = 'ゴールまで あと ' + Math.max(0, tot - done) + 'もん';
+  /* 変わった時だけ 書きかえる（0.15秒ごとの むだな 描き直しを なくす v5.40） */
+  var lf = (6 + pr * 80) + '%', mt = 'ゴールまで あと ' + Math.max(0, tot - done) + 'もん';
+  if (run.style.left !== lf) { run.style.left = lf; tr.style.width = (pr * 82) + '%'; }
+  var me = scene.querySelector('.meter'); if (me.textContent !== mt) me.textContent = mt;
   var cm = scene.querySelector('.cmb');
   if (Q.combo !== sLast.combo) {
     cm.innerHTML = Q.combo >= 2 ? '<img src="img/1f525.webp" alt="">×' + Q.combo : '';

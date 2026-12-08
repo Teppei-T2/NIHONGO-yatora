@@ -89,7 +89,7 @@ var mtxt = 'FEVER ×2 ★ フィーバー ★ ज्वरो! ★ PARTY TIME �
 mq.innerHTML = '<span>' + mtxt + mtxt + mtxt + mtxt + '</span>';
 document.body.appendChild(cv); document.body.appendChild(edge); document.body.appendChild(mq);
 var cx = cv.getContext('2d'), W = 0, H = 0, DPR = Math.min(devicePixelRatio || 1, 1.5);
-function size() { DPR = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+function size() { DPR = Math.min(devicePixelRatio || 1, lv() === 'max' ? 1.5 : 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
 addEventListener('resize', size); size();
 
 var lastDraw = 0, conf = [], dots = [], on = false, t0 = 0, lastBeat = -1, raf = 0;
@@ -160,7 +160,7 @@ function check() {
   var f = lv() !== 'off' && !!document.querySelector('#quiz.fever:not([hidden])');
   if (f === on) return;
   on = f; document.body.classList.toggle('f3on', f);
-  if (f) { t0 = performance.now(); lastBeat = -1; conf.length = 0; burst(lv() === 'max' ? 120 : 30); raf = requestAnimationFrame(frame); }
+  if (f) { size(); t0 = performance.now(); lastBeat = -1; conf.length = 0; burst(lv() === 'max' ? 120 : 30); raf = requestAnimationFrame(frame); }
   else { cancelAnimationFrame(raf); cx.clearRect(0, 0, W, H); }
 }
 setInterval(check, 200);
