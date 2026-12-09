@@ -1893,7 +1893,7 @@ D.CTX.push(
 [2,"機械が急に止まったので、＿＿班長を呼んだ。",["慌てて","のんびり","ぼんやり","うっかり"],"मेसिन अचानक रोकिएकाले हतारिँदै टोली प्रमुखलाई बोलाएँ।","The machine stopped suddenly, so I hurriedly called the leader."],
 [2,"給料の一部を、毎月国の家族に＿＿している。",["仕送り","値引き","返品","両替"],"तलबको केही भाग हरेक महिना देशमा परिवारलाई पठाउँछु।","Every month I send part of my pay to my family back home."],
 [2,"この部品は熱で＿＿しやすいので、扱いに注意すること。",["変形","成長","発展","回復"],"यो पार्ट तातोले आकार बिग्रन सक्छ, ध्यान दिएर चलाउनू।","This part deforms easily with heat, so handle it with care."],
-[2,"説明が早すぎて、＿＿ついていけなかった。",["とても","ぜひ","きっと","まるで"],"व्याख्या धेरै छिटो भएकाले पटक्कै पछ्याउन सकिनँ।","The explanation was too fast; I just couldn't keep up."],
+[2,"説明が早すぎて、＿＿ついていけなかった。",["とても","ぜひ","きっと","やっと"],"व्याख्या धेरै छिटो भएकाले पटक्कै पछ्याउन सकिनँ।","The explanation was too fast; I just couldn't keep up."],
 [2,"作業着が小さいので、大きい＿＿に替えてもらった。",["サイズ","カロリー","スピード","ボリューム"],"काम गर्ने लुगा सानो भएकाले ठूलो साइजमा साटिदिनुभयो।","My work clothes were small, so they changed them to a bigger size."],
 [2,"次の会議の＿＿を、メールで送ります。",["資料","現場","景色","合図"],"अर्को बैठकको सामग्री इमेलबाट पठाउँछु।","I will send the materials for the next meeting by email."],
 [2,"地震に＿＿、水や食料を準備しておく。",["備えて","頼って","比べて","任せて"],"भूकम्पको तयारीस्वरूप पानी र खाना राखिराख्छु।","To prepare for earthquakes, I keep water and food ready."],
