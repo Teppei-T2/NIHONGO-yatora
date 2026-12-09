@@ -5,7 +5,7 @@
      ネットを 待たないので、電波が 弱くても すぐ 起動する。保存済みの スクリプトは
      ブラウザが 「解析ずみの形（コードキャッシュ）」も 持てるので、起動の 計算も へる。
    - 音声・画像: 保存済みを優先（量が多いため）。新しいファイルは一度読んだ時に保存する */
-const C='yatra-v92';
+const C='yatra-v93';
 const CORE=['./','index.html','app.js','fx2.js','fx3.js','fx4.js','board.js','data_objs.js','data_epic.js','data_ban.js','data_bal.js','brand.js','img/logo.png','data.js','data_n4.js','data_n3.js','data_n5.js','data_n4b.js','data_kanji.js','data_kanji2.js','data_more.js','data_n4c.js','data_n4d.js','data_n5b.js','data_q2.js','data_n4e.js','data_n4f.js','data_n4g.js','data_n5c.js','data_n4h.js','data_n5d.js','data_gacha.js','data_n3b.js','data_n3c.js','data_n3d.js','data_n3e.js','data_n3f.js','data_n3g.js','data_n3h.js','data_n3i.js','data_gx.js','data_n3j.js','data_n3k.js','data_n3l.js','data_n3m.js','data_n2a.js','data_n2b.js','data_n2c.js','data_n2d.js','data_n1a.js','data_n1b.js','img/mtn_photo.webp','manifest.json','audio/index.json'];
 /* まとめて 取れなかった時は 1つずつ 取る（どれか 1つが 無くても 更新が 止まらないように） */
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'}))).catch(()=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{}))))))});
