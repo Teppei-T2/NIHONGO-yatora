@@ -27,7 +27,8 @@ https://teppei-t2.github.io/NIHONGO-yatora/
 
 ### Android のホーム画面に追加する
 1. Chrome で上のアドレスを開く
-2. 右上の「︙」→「ホーム画面に追加」（または「アプリをインストール」）
+2. アプリの ホームに「📲 ホームに 入れる」ボタンが 出たら、それを 押して「インストール」。出ない ときは 右上の「︙」→「アプリをインストール」/「ホーム画面に追加」（英語の Chrome では「Install and create shortcut」→「Install」、古い Chrome では「Install app」/「Add to Home screen」）
+   - LINE などで リンクを 開くと アプリの 中の ブラウザに なり、追加できない。ホームの「Chrome で ひらく」ボタンで Chrome に 移ってから 追加する
 3. ホーム画面のアイコンから、アプリのように全画面で使える。一度開いたあとはオフラインでも動く
 
 ### iPhone のホーム画面に追加する

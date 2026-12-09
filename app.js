@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.41';
+window.YATRA_VER='v5.42';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -24,6 +24,48 @@ const UA=navigator.userAgent||'';
 const IOS=/iP(hone|ad|od)/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let LOWEND=false;try{LOWEND=/Android/i.test(UA)&&((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=4||localStorage.getItem('yatra_fx_auto')==='low')}catch(e){}
 window.Y_LOWEND=LOWEND;window.Y_IOS=IOS;
+
+/* Android で ホーム画面に 入れる 手助け（v5.42）
+   ・新しい Chrome では ︙メニューの 名前が「Install and create shortcut」に 変わり、端末に よっては メニューに 出ない。
+     そこで Chrome が「入れられる」と 知らせて きたら（beforeinstallprompt）、ホームに ボタンを 出して そこから 入れられるように する。
+   ・LINE などの アプリの 中の ブラウザでは 入れられないので、Chrome で 開き直す ボタンを 出す。
+   ・ホーム画面の アイコンから 開いている 時、iPhone、パソコンでは 何も 出さない。✕ で 消せる（キー yatra_inst_hide。学習記録には さわらない） */
+const ANDROID=/Android/i.test(UA);
+const INAPP=/\bLine\/|FBAN|FBAV|FB_IAB|Instagram|; wv\)|\bwv\b/i.test(UA);
+const ISLINE=/\bLine\//i.test(UA);
+let instEvt=null,instDone=false;
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||/^android-app:/.test(document.referrer)}catch(e){return false}};
+const instHidden=()=>{try{return localStorage.getItem('yatra_inst_hide')==='1'}catch(e){return false}};
+function instCard(){
+  if(!ANDROID||instDone||isStandalone()||instHidden())return '';
+  const x=`<button id="instx" aria-label="close" style="position:absolute;top:6px;right:8px;border:0;background:none;font:inherit;font-size:20px;color:var(--ink);opacity:.5;cursor:pointer;padding:4px 8px">✕</button>`;
+  let body;
+  if(INAPP){
+    body=`<b>📲 ${T('Chrome で ひらいて ください','Chrome मा खोल्नुहोस्','Open in Chrome')}</b>
+    <div style="font-size:14px;margin:4px 0 8px">${NE('यो एपभित्रको ब्राउजर हो। होम स्क्रिनमा राख्न Chrome मा खोल्नुहोस्।','This is an in-app browser. Open in Chrome to add to home screen.')}</div>
+    <button class="btn g" id="instchrome" style="width:100%">Chrome で ひらく</button>`;
+  }else if(instEvt){
+    body=`<b>📲 ${T('ホーム画面に 入れよう','होम स्क्रिनमा राख्नुहोस्','Add to home screen')}</b>
+    <div style="font-size:14px;margin:4px 0 8px">${NE('एप जस्तै खोल्न सकिन्छ, इन्टरनेट नभए पनि चल्छ।','Opens like an app, works offline.')}</div>
+    <button class="btn g" id="instgo" style="width:100%">📲 ホームに 入れる</button>`;
+  }else{
+    body=`<b>📲 ${T('ホーム画面に 入れよう','होम स्क्रिनमा राख्नुहोस्','Add to home screen')}</b>
+    <div style="font-size:14px;margin-top:4px;line-height:1.5">Chrome ︙ →「アプリをインストール」/「ホーム画面に追加」<br>${NE('Chrome ︙ → "Install and create shortcut" → "Install"','Chrome ︙ → "Install and create shortcut" → "Install"')}</div>`;
+  }
+  return `<div class="card" id="instcard" style="position:relative;margin-bottom:10px;padding:10px 14px;background:linear-gradient(90deg,#e6fff1,#fff7d6)">${x}${body}</div>`;
+}
+function instRefresh(){const c=document.getElementById('instcard');const h=instCard();if(c){if(h)c.outerHTML=h;else c.remove()}else if(h&&typeof route!=='undefined'&&route==='home'){const v=document.querySelector('#view .wrap .masc-row');if(v)v.insertAdjacentHTML('beforebegin',h)}}
+try{
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;setTimeout(instRefresh,0)});
+  window.addEventListener('appinstalled',()=>{instDone=true;instEvt=null;setTimeout(instRefresh,0)});
+  document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('#instx,#instgo,#instchrome'):null;if(!t)return;
+    if(t.id==='instx'){try{localStorage.setItem('yatra_inst_hide','1')}catch(x){}instRefresh();return}
+    if(t.id==='instgo'&&instEvt){const ev=instEvt;instEvt=null;try{ev.prompt();ev.userChoice.then(r=>{if(r&&r.outcome==='accepted')instDone=true;instRefresh()}).catch(()=>instRefresh())}catch(x){instRefresh()}return}
+    if(t.id==='instchrome'){const base=location.origin+location.pathname;
+      if(ISLINE){location.href=base+'?openExternalBrowser=1'}
+      else{location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(base)+';end'}}
+  });
+}catch(e){}
 
 /* ---------- items ---------- */
 const ITEMS=[];
@@ -249,6 +291,7 @@ function vHome(){const p=P();if(!p)return go('prof');if(!unlocked(p,p.sel))p.sel
  const show=riv.map((r,i)=>[r,i]).filter(([r,i])=>i<3||Math.abs(i-myR)<=1);
  $('#view').innerHTML=`<div class="wrap">${topbar(p)}
  ${boosted(p)?`<div class="card" style="background:linear-gradient(90deg,#ffe0f0,#fff3c4);margin-bottom:10px;padding:8px 14px;font-weight:900">${im('1f680')} XP ×2 ブースト ${Math.ceil((p.boostUntil-NOW())/60000)}ふん</div>`:''}
+ ${instCard()}
  <div class="masc-row">${masc('n')}<div class="bubble">${T(L[0],L[1],L[2])}</div></div>
  ${goalHero(p,g)}
  <div class="fig" id="mtn" role="img" aria-label="map"></div>
