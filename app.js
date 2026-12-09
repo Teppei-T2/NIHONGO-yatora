@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.42';
+window.YATRA_VER='v5.43';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -525,7 +525,17 @@ function vDict(){const p=P();const list=D.GD.map((g,i)=>[g,i]).filter(([g])=>(di
  $('#dlv').onclick=e=>{const b=e.target.closest('[data-l]');if(b){dictLv=+b.dataset.l;dictQ='';vDict()}};
  $('#dl').onclick=e=>{const b=e.target.closest('[data-g]');if(b){sfx.tap();go('gd',+b.dataset.g)}};
  const pr=$('#dpr');if(pr)pr.onclick=()=>startQuiz('grammar',{lv:dictLv})}
-function gxH(g){const x=(D.GX||{})[g[1]];if(!x)return'';const[kz,use]=x;
+/* v5.41 かたちの かわりかた・もっと れいぶん・まちがえやすい（data_gk.js は ここで はじめて 読みこむ） */
+let GKP=null;function loadGK(){if(D.GK)return Promise.resolve();if(!GKP)GKP=new Promise(r=>{const s=document.createElement('script');s.src='data_gk.js';s.onload=()=>r();s.onerror=()=>{GKP=null;r()};document.head.appendChild(s)});return GKP}
+const gkE=g=>(D.GK||{})[g[0]+'|'+g[1]];
+const GKL={'どうし1':['क्रिया समूह १','verb group 1'],'どうし2':['क्रिया समूह २','verb group 2'],'どうし3（する）':['क्रिया समूह ३ (する)','verb group 3 (する)'],'どうし3（くる）':['क्रिया समूह ३ (くる)','verb group 3 (くる)'],'いA':['い-विशेषण','い-adjective'],'なA':['な-विशेषण','な-adjective'],'N':['नाम','noun'],'ふつうけい':['साधारण रूप','plain form'],'ていねいけい':['विनम्र रूप','polite form'],'かず':['संख्या','number'],'ぶん':['वाक्य','sentence'],'ぎもんし':['प्रश्नवाचक शब्द','question word']};
+function gkH(g){const x=gkE(g);if(!x)return'';const[f,e,m]=x;const hl=t=>esc(t).replace(/〔([^〕]*)〕/,'<b class="gkc">$1</b>');
+ return `<div class="gk"><h3>${im('1f527','')} ${T('かたちの かわりかた','शब्दको रूप कसरी बदलिन्छ','How the words change')}</h3>
+ <div class="gkt">${f.map(([l,r,a,b])=>{const L=GKL[l];return`<div class="gkr"><div class="gkl"><b>${esc(l)}</b>${L?`<small>${NE(L[0],L[1])}</small>`:''}</div><div class="gkf"><span class="gkb">${esc(a)}</span><span class="gka">→</span><span class="gkv">${hl(b)}</span><small>${esc(r)}</small></div></div>`}).join('')}</div>
+ <h3>${im('1f4dd','')} ${T('もっと れいぶん','थप उदाहरण','More examples')}</h3>
+ ${e.map(([j,n,en])=>`<div class="ex gke"><div style="display:flex;gap:10px;align-items:flex-start"><button class="play" data-say="${esc(j)}">▶</button><div><div class="jp">${rb(j)}</div><div class="ne">${esc(n)}</div><div class="en mut">${esc(en)}</div></div></div></div>`).join('')}
+ ${m.length?`<h3>${im('1f440','')} ${T('まちがえやすい','गल्ती हुने ठाउँ','Common mistakes')}</h3>${m.map(([w,o,j,n])=>`<div class="gkm"><div class="gkw">✕ ${rb(w)}</div><div class="gko">○ ${rb(o)}</div><div class="gkj">${esc(j)}</div><div class="ne">${esc(n)}</div></div>`).join('')}`:''}</div>`}
+function gxH(g){const gk=gkE(g);const x=(D.GX||{})[g[1]]||(gk&&gk[3]);if(!x)return'';const[kz,use]=x;
  return `<div class="gx"><h3>${im('1f9f1','')} ${T('くみたて','वाक्यको बनोट','How the sentence is built')}</h3><div class="gxk">${kz.map(([a,b])=>`<div class="gxp"><b>${rb(a)}</b>${b?`<small>${esc(b)}</small>`:''}</div>`).join('<span class="gxa">＋</span>')}</div>
  <h3>${im('1f4a1','')} ${T('つかいかた','प्रयोग गर्ने तरिका','How to use it')}</h3><ol class="gxu">${use.map(u=>`<li>${esc(u)}</li>`).join('')}</ol></div>`}
 function vGd(i){const p=P(),g=D.GD[i];if(!p.gdSeen[i]){p.gdSeen[i]=1;mission('gd',1);addXp(p,5);save()}
@@ -535,14 +545,17 @@ function vGd(i){const p=P(),g=D.GD[i];if(!p.gdSeen[i]){p.gdSeen[i]=1;mission('gd
  <p><b>${T('せつぞく','जोड्ने तरिका','Form')}</b>: <span style="font-size:18px">${esc(g[2])}</span></p>
  <p style="font-size:18px">${esc(g[3])}</p><p class="ne" style="font-size:19px;font-weight:600">${esc(g[4])}</p><p class="en" style="font-size:17px">${esc(g[5])}</p>
  <div class="ex"><div style="display:flex;gap:10px;align-items:flex-start"><button class="play" data-say="${esc(g[6])}">▶</button><div><div class="jp">${rb(g[6])}</div><div class="ne">${esc(g[7])}</div><div class="en mut">${esc(g[8])}</div></div></div></div>
- ${gxH(g)}${g[9]?`<div class="tip">${im('1f1f3-1f1f5')} <b>${NE('नेपालीका लागि','For Nepali speakers')}</b><p class="ne" style="margin:4px 0 0">${esc(g[9])}</p></div>`:''}
+ <div id="gkbox">${gkH(g)}</div>${gxH(g)}${g[9]?`<div class="tip">${im('1f1f3-1f1f5')} <b>${NE('नेपालीका लागि','For Nepali speakers')}</b><p class="ne" style="margin:4px 0 0">${esc(g[9])}</p></div>`:''}
  <label style="display:flex;gap:6px;align-items:center;font-weight:600;margin-top:10px"><input type="checkbox" id="furi" ${document.body.classList.contains('nofuri')?'':'checked'}> ふりがな</label></div>
  <div style="display:flex;gap:10px;margin-top:14px">${prev?`<button class="btn w" data-go="${prev[1]}" style="flex:1">← ${esc(prev[0][1])}</button>`:''}${nx?`<button class="btn" data-go="${nx[1]}" style="flex:1">${esc(nx[0][1])} →</button>`:''}</div>
  <p style="margin-top:12px"><button class="btn g full" id="gq">${im('1f9e9','')} N${g[0]} ${T('れんしゅう','अभ्यास','Practice')}</button></p></div>`;
  $('#gb').onclick=()=>go('dict');$('#gq').onclick=()=>startQuiz('grammar',{lv:g[0]});
  $('#view').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go('gd',+b.dataset.go));
  $('#view').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
- $('#furi').onchange=e=>document.body.classList.toggle('nofuri',!e.target.checked);setTimeout(()=>say(g[6]),250)}
+ $('#furi').onchange=e=>document.body.classList.toggle('nofuri',!e.target.checked);setTimeout(()=>say(g[6]),250);
+ const bindSay=r=>r.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+ if(!D.GK)loadGK().then(()=>{const bx=$('#gkbox');if(!bx||route!=='gd'||D.GD[i]!==g)return;bx.innerHTML=gkH(g);bindSay(bx);
+  const gx=bx.nextElementSibling;if(!(gx&&gx.classList.contains('gx'))){const h=gxH(g);if(h)bx.insertAdjacentHTML('afterend',h)}})}
 
 /* ---------- reading ---------- */
 function vRead(){const p=P();$('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f4d6','')} ${T('ちょうぶん どっかい','लामो पाठ पढाइ','Reading')}</h1>
