@@ -1,7 +1,8 @@
 // カードデザインのメソッド（CARD_DESIGN.md）で 全カードを採点し、直した値を data_bal.js に書き出す。
-// 使い方: (python3 -m http.server 8766 を動かしてから) NODE_PATH=/opt/node22/lib/node_modules node tools/balance.js
+// 使い方: (python3 -m http.server 8766 を動かしてから) NODE_PATH=<jsdom の node_modules> node tools/balance.js
 // もとの値は board.js / data_objs.js のまま。data_bal.js を消せば もとにもどる。
-const { chromium } = require('playwright');
+// v5.45：ブラウザ（playwright）が ない 環境でも 動くように jsdom で 読む。NODE_PATH に jsdom を 入れておく
+const { JSDOM, ResourceLoader, VirtualConsole } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
@@ -51,6 +52,14 @@ const FX1 = {
   // v5.12（I章 ○）：盤面・天気・時間・言霊。シナジー：雨↔種まき・日照り↔時限爆弾・強風↔向かい風/飛行・通せんぼ↔足あとの代金
   'ひな祭り': { blk: 1 }, 'どうぐばこ': { warp: 1 }, 'ヘリコプター': { hw: 1 }, 'たなばた': { sis: 1 }, '七夕': { wx: 'rain' }, 'ラッシー': { wx: 'sun' }, '台風': { wx: 'wind' }, 'すき焼き': { bomb: 1 }, 'ブッダ・ジャヤンティ': { seed: 1 }, '月見': { koto: 40 },
 };
+// v5.45（オーナー指示）：手札は 毎ターン 7枚まで 補充する ルールに なったので、ただ「引く」だけの カードは 意味が なくなった。
+// その カードの 効果を 作り直す（FX1・BUFF より 先に 見る）。hup：次の補充+n、cycle：n枚 捨てて n枚 引く、discCost：使うとき 手札を n枚 捨てる、
+// hand1：持っている あいだ 補充+1（土地）、stealH：相手の手札を うばう（罠）
+const FX7 = {
+  'おにぎり': { hup: 1 }, 'ダルバート': { hup: 2 }, 'おちゃ': { cycle: 2 }, 'クリスマス': { cWeak: 3, hup: 1 }, 'みかづき': { heal: 1, dmg: 50, discCost: 2 },
+  'こうじょう': { lv: 1, hand1: 1 }, 'ルンビニ': { lv: 2, heal: 1, prot: 1, scry: 3 }, '郵便局': { lv: 1, hup: 2 },
+  'くろねこ': { disc: 2, mill: 2 }, 'いたずらお化け': { steal: 120, disc: 1, stealH: 1 }
+};
 const SUB = [{ hp20: 20 }, { dmg: 30 }, { disc: 1 }, { back: 3 }, { cWeak: 2 }, { lvDown: 1 }, { dmgAll: 10 }];
 let subI = 0;
 // v5.8：全回復の呪文は この3種類だけ（SR 以上）。ほかの呪文の全回復は「体力+20」に。土地の全回復は SR 以上だけ（N・R は +20）
@@ -85,6 +94,9 @@ function otherValue(f) {
   let v = 0;
   if (f.draw) v += 20 * f.draw;
   if (f.loot) v -= 10 * f.loot;
+  if (f.hup) v += 15 * f.hup;
+  if (f.cycle) v += 12.5 * f.cycle;
+  if (f.discCost) v -= 10 * f.discCost;
   if (f.hp20) v += f.hp20;
   if (f.heal1) v += 25;
   if (f.kill) v += 90;
@@ -124,8 +136,8 @@ function otherValue(f) {
 const goldValue = f => (f.gold || 0) + (f.gN || 0) + 4 * (f.goldLand || 0) + 4 * (f.steal || 0);
 
 function spell(d) {
-  const f = Object.assign({}, FX1[d.name] || d.fx), r = d.rare, note = [];
-  if (FX1[d.name]) note.push('新しい効果（墓地・除外）');
+  const f = Object.assign({}, FX7[d.name] || FX1[d.name] || d.fx), r = d.rare, note = [];
+  if (FX7[d.name]) note.push('7枚補充ルールで 作り直し（v5.45）'); else if (FX1[d.name]) note.push('新しい効果（墓地・除外）');
   delete f.once;
   narrow(d, f, note);
   if (f.heal && !HEALK.has(d.name)) { delete f.heal; f.hp20 = 20; note.push('全回復→体力+20'); }
@@ -157,7 +169,7 @@ function creature(d) {
 
 // 土地：引くとお金を同時に持たない。お金は純益の上限まで
 function landCard(d) {
-  const f = Object.assign({}, BUFF[d.name] || d.fx); let cost = d.cost; const note = []; if (BUFF[d.name]) note.push('強化（v5.13）');
+  const f = Object.assign({}, FX7[d.name] || BUFF[d.name] || d.fx); let cost = d.cost; const note = []; if (FX7[d.name]) note.push('7枚補充ルールで 作り直し（v5.45）'); else if (BUFF[d.name]) note.push('強化（v5.13）');
   narrow(d, f, note);
   if (f.heal && ['N', 'R'].includes(d.rare)) { delete f.heal; f.hp20 = 20; note.push('全回復→体力+20'); }
   if (f.draw && f.gold) { delete f.gold; note.push('引くので お金の効果を外した'); }
@@ -166,18 +178,20 @@ function landCard(d) {
 }
 
 (async () => {
-  const b = await chromium.launch(); const pg = await b.newPage();
-  await pg.route('**/data_bal.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
-  await pg.goto('http://127.0.0.1:8766/index.html'); await pg.waitForTimeout(1500);
-  const DEF = await pg.evaluate(() => JSON.parse(JSON.stringify(YBoard._DEF)));
-  await b.close();
+  const PORT = process.env.PORT || 8766, base = 'http://127.0.0.1:' + PORT + '/';
+  class RL extends ResourceLoader { fetch(url, o) { if (/data_bal\.js/.test(url)) return Promise.resolve(Buffer.from('')); return super.fetch(url, o); } }
+  const dom = await JSDOM.fromURL(base + 'index.html', { runScripts: 'dangerously', resources: new RL(), virtualConsole: new VirtualConsole(), pretendToBeVisual: true,
+    beforeParse(w) { w.matchMedia = () => ({ matches: false, addListener() {}, addEventListener() {}, removeEventListener() {} }); w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+      w.HTMLCanvasElement.prototype.getContext = () => null; w.HTMLMediaElement.prototype.play = () => Promise.resolve(); w.speechSynthesis = { speak() {}, cancel() {}, getVoices: () => [] }; w.scrollTo = () => {}; } });
+  await new Promise(r => dom.window.addEventListener('load', r)); await new Promise(r => setTimeout(r, 1500));
+  const DEF = JSON.parse(JSON.stringify(dom.window.YBoard._DEF)); dom.window.close();
   const names = new Set(Object.values(DEF).map(d => d.name));
   for (const k of [...GOLDK, ...MVK, ...DRAWK, ...INCK]) if (!names.has(k)) console.log('見つからない:', k);
   const BAL = {}, rep = [];
   for (const id of Object.keys(DEF).sort()) {
     const d = DEF[id]; let o = null; if (d.u) continue;
     if (d.t === 's') o = spell(d); else if (d.t === 'c' && !d.masc) o = creature(d); else if (d.t === 'l') o = landCard(d);
-    else if (d.t === 'e' || d.t === 't') { const f = Object.assign({}, BUFF[d.name] || FX1[d.name] || d.fx), note = []; if (FX1[d.name]) note.push('新しい効果'); if (BUFF[d.name]) note.push('強化（v5.13）'); narrow(d, f, note); o = { cost: d.cost, fx: f, note }; }
+    else if (d.t === 'e' || d.t === 't') { const f = Object.assign({}, FX7[d.name] || BUFF[d.name] || FX1[d.name] || d.fx), note = []; if (FX7[d.name]) note.push('7枚補充ルールで 作り直し（v5.45）'); else if (FX1[d.name]) note.push('新しい効果'); if (BUFF[d.name]) note.push('強化（v5.13）'); narrow(d, f, note); o = { cost: d.cost, fx: f, note }; }
     if (!o) continue;
     const ch = { cost: o.cost }; if (o.fx) ch.fx = o.fx; if (o.ab) ch.ab = o.ab;
     const same = !o.ab && o.cost === d.cost && (!o.fx || JSON.stringify(o.fx) === JSON.stringify(d.fx));
