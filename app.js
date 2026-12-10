@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.45';
+window.YATRA_VER='v5.46';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -406,7 +406,20 @@ function prep(it,mode){if(it.kind.length===1&&'jwchn'.indexOf(it.kind)>=0)return
   q.note=`<b>${esc(it.a[0])}</b> = ${NE(esc(it.m[0]),esc(it.me[0]))}<br><b>${esc(it.a[1])}</b> = ${NE(esc(it.m[1]),esc(it.me[1]))}`}
  return q}
 let SKIP=null;/* 「つぎ」のとき いま といた もんだいを うしろに まわす */
-function pickItems(pool,n){const p=P(),t=NOW();return pool.map(x=>{const s=p.stats[x.id];const pr=(!s?1:(s.d<=t?0:2+s.b*.3))+(SKIP&&SKIP.has(x.id)?9:0);return[pr+Math.random()*.9,x]}).sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])}
+/* 出題の えらびかた（v5.46）: 1回の うち 復習（時期が きた 問題）は 3問まで（10問より 少ない 回は 3割）。
+   のこりは まだ といて いない 問題から。たりない ときだけ ほかの 問題で うめる。
+   直前の 2回に 出た 問題と 「つぎ」の 問題は できるだけ さける。さいごに 順番を まぜる。
+   進み具合（stats）は 読むだけで、ここでは 書きかえない */
+const RECENT_K='yatra_recent';let RECENT=[];try{RECENT=JSON.parse(localStorage.getItem(RECENT_K)||'[]');if(!Array.isArray(RECENT))RECENT=[]}catch(e){RECENT=[]}
+function noteRecent(list){const ids=list.map(x=>x&&x.id).filter(Boolean);if(!ids.length)return;RECENT=ids.concat(RECENT.filter(id=>!ids.includes(id))).slice(0,40);try{localStorage.setItem(RECENT_K,JSON.stringify(RECENT))}catch(e){}}
+function pickItems(pool,n){const p=P(),t=NOW(),rec=new Set(RECENT);const av=x=>(SKIP&&SKIP.has(x.id)?2:0)+(rec.has(x.id)?1:0);
+ const due=[],fresh=[],rest=[];pool.forEach(x=>{const s=p.stats[x.id];if(!s)fresh.push(x);else if(s.d<=t)due.push(x);else rest.push(x)});
+ const by=f=>a=>a.map(x=>[f(x)+Math.random()*.9,x]).sort((u,v)=>u[0]-v[0]).map(u=>u[1]);
+ const capN=Math.min(3,Math.max(1,Math.round(n*.3)));
+ const dueS=by(x=>av(x)*10+p.stats[x.id].b*.5)(due),freshS=by(x=>av(x)*10)(fresh),restS=by(x=>av(x)*10+p.stats[x.id].b*.3)(rest);
+ const out=dueS.slice(0,capN);out.push(...freshS.slice(0,n-out.length));
+ if(out.length<n){const used=new Set(out);const more=by(x=>av(x)*10+(p.stats[x.id]&&p.stats[x.id].d<=t?0:1+p.stats[x.id].b*.3))(dueS.concat(restS).filter(x=>!used.has(x)));out.push(...more.slice(0,n-out.length))}
+ return shuffle(out)}
 function startQuiz(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.sel;let list=[];SKIP=opt&&opt.skip?new Set(opt.skip):null;const byK=k=>ITEMS.filter(x=>x.kind===k&&x.lv===lv);
  if(mode==='vocab')list=pickItems(byK('v').concat(byK('x')),10);else if(mode==='chokai'){list=pickItems(byK('l'),5);if(list.length<5)list=list.concat(pickItems(ITEMS.filter(x=>x.kind==='l'&&x.lv>lv),5-list.length))}else if(mode==='kanji')list=pickItems(byK('k'),10);else if(mode==='grammar')list=pickItems(byK('g'),8);
  else if(mode==='order')list=pickItems(byK('o'),5);else if(mode==='listen')list=pickItems(ITEMS.filter(x=>x.kind==='p'||(x.kind==='v'&&x.lv===lv)),10);
@@ -418,7 +431,7 @@ function startQuiz(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.sel;let list=
  else if(mode==='place')list=placeBlock(5);
  if(KMODES[mode])list=kList(mode,opt);
  if(opt&&opt.same&&opt.same.length)list=opt.same.slice();/* 「もういちど」: おなじ もんだいを もう一度 */
- if(!list.length)list=pickItems(ITEMS.filter(x=>x.lv===lv),8);SKIP=null;
+ if(!list.length)list=pickItems(ITEMS.filter(x=>x.lv===lv),8);SKIP=null;if(mode!=='place'&&mode!=='moshi')noteRecent(list);
  Q={mode,lv,qs:list.map(x=>prep(x,mode)),i:0,combo:0,best:0,ok:0,xp:0,hearts:mode==='boss'?3:0,lvOk:{},t0:NOW(),time:mode==='boss'?110:0,fever:false,plv:5,pblock:0,speed:0,quick:0};
  $('#view').hidden=true;$('#nav').hidden=true;const z=$('#quiz');z.hidden=false;z.className='';
  z.innerHTML=`<div class="qtop"><button class="x" id="qx" aria-label="close">✕</button><div class="prog"><b id="qp"></b></div><span class="pill" id="qh"></span></div><div class="tbar" id="tbar" ${mode==='boss'||mode==='ranked'?'':'hidden'}><b id="tb"></b></div><div class="qmain"><div class="qhead"><span id="qm">${masc('n')}</span><div class="combo" id="combo"></div><span class="mult" id="mult" hidden></span></div><div id="qbox"></div></div><div class="fb" id="fb" hidden><div class="in"><div class="fbs"><h3 id="fbh"></h3><div id="fbt"></div></div><button class="btn full" id="fbn">${T('つぎへ','अर्को','Next')}</button></div></div>`;
