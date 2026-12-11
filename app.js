@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.46';
+window.YATRA_VER='v5.47';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -751,13 +751,13 @@ function vRec(){const p=P();const days=Object.keys(p.log).sort();const tot=days.
  <h2>${T('さいきんの きろく','हालका सत्र','Recent sessions')}</h2><div class="card">${p.hist.slice(0,15).map(h=>{const d=new Date(h.t);return`<div class="hr"><span>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · N${h.lv} ${MN[h.m]||h.m}</span><b>${h.ok}/${h.n} · +${h.xp}XP</b></div>`}).join('')||'<p class="mut">—</p>'}</div>
  <h2>${T('せってい・データ','सेटिङ / डाटा','Settings / data')}</h2><div class="card">
  <form id="rnf" style="margin-bottom:14px"><label for="rnm"><b>${T('なまえを かえる','नाम बदल्नुहोस्','Change name')}</b></label><div style="display:flex;gap:8px;margin-top:6px"><input class="input" id="rnm" maxlength="16" autocomplete="off" value="${esc(p.name)}" style="flex:1;min-width:0"><button class="btn g" id="rnb">${T('ほぞん','सेभ','Save')}</button></div><span id="rnmsg" class="mut"></span></form>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn w" id="snd">${DB.snd?'🔊':'🔇'} ${T('こうかおん','आवाज','Sound')}</button><button class="btn w" id="vce">${DB.voice?'🗣':'🔇'} ${T('ボイス','भ्वाइस','Voice')}</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn w" id="snd">${DB.snd?'🔊':'🔇'} ${T('こうかおん','आवाज','Sound')}</button><button class="btn w" id="vce">${DB.voice?'🗣':'🔇'} ${T('ボイス','भ्वाइस','Voice')}</button></div><div id="rptset"></div>
  <p class="note" style="margin-top:12px">${NE('प्रगति यही फोन/ब्राउजरमा सेभ हुन्छ। फोन बदल्दा तलको कोड कपि गरेर नयाँ फोनमा टाँस्नुहोस्।','Progress is saved in this phone/browser. To move it, copy the code below into the new phone.')}</p>
  <textarea class="input" id="expt" rows="3" readonly></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="expb">${T('コピー','कपि','Copy')}</button><button class="btn" id="rept">${T('きろくを コピー','रेकर्ड कपि','Copy report')}</button><button class="btn y" id="retest">${im('1f3af','')} ${T('レベルテスト','तह जाँच','Level test')}</button><button class="btn w" id="swb">${T('ユーザー きりかえ','प्रयोगकर्ता बदल्ने','Switch user')}</button><button class="btn r" id="delb">${T('けす','मेटाउने','Delete')}</button></div><p id="expm" class="mut"></p>
  <p class="note">VOICEVOX:ずんだもん / No.7 / 四国めたん / 玄野武宏 · Images: Microsoft Fluent Emoji (MIT) · Kanji strokes: KanjiVG (CC BY-SA 3.0) · Kanji data: KANJIDIC2 / JMdict (EDRDG, CC BY-SA 4.0) · ${BR.name?esc(BR.name):''}</p></div></div>`;
  bindTop();
  $('#rnf').onsubmit=e=>{e.preventDefault();const n=$('#rnm').value.trim().slice(0,16);if(!n){$('#rnm').focus();$('#rnmsg').textContent='なまえを いれてね / नाम लेख्नुहोस् / Enter a name';return}if(n===p.name)return;p.name=n;save();try{boardPush()}catch(x){}sfx.coin();toast(`${esc(n)} ${T('に かえました','मा बदलियो','saved')}`,'2b50');vRec()};
- $('#snd').onclick=()=>{DB.snd=!DB.snd;save();vRec()};$('#vce').onclick=()=>{DB.voice=!DB.voice;save();vRec()};$('#swb').onclick=()=>go('prof');$('#retest').onclick=()=>startQuiz('place');
+ $('#snd').onclick=()=>{DB.snd=!DB.snd;save();vRec()};$('#vce').onclick=()=>{DB.voice=!DB.voice;save();vRec()};window.YRPT&&YRPT.mount();$('#swb').onclick=()=>go('prof');$('#retest').onclick=()=>startQuiz('place');
  const cp=(s,msg)=>{$('#expt').value=s;$('#expt').select();try{navigator.clipboard.writeText(s).then(()=>$('#expm').textContent=msg,()=>$('#expm').textContent='↑ コピーしてね / कपि गर्नुहोस्')}catch(e){$('#expm').textContent='↑ コピーしてね'}};
  $('#expb').onclick=()=>cp(btoa(unescape(encodeURIComponent(JSON.stringify(p)))),'コピーしました / कपि भयो / Copied');
  $('#rept').onclick=()=>cp(`【にほんごヤトラ】${p.name}\nLv.${lvOf(p.xp)} / ${p.xp}XP / ${days.length}日 / せいかいりつ ${acc}% / ${Math.round(tot.sec/60)}分\n`+LV.map(l=>`N${l}: ${Math.round(mastery(p,l)*100)}%`).join(' / ')+'\n'+'かんじ '+LV.filter(l=>KITEMS.some(x=>x.lv===l&&KK.includes(x.kind))).map(l=>`N${l}: ${Math.round(kmastery(p,l,KK)*100)}%`).join(' / ')+'\n'+days.slice(-14).map(d=>`${d} ${p.log[d].xp}XP ${p.log[d].ok}/${p.log[d].ok+p.log[d].ng}`).join('\n'),'コピーしました / Copied');
@@ -1035,6 +1035,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.tes
 document.addEventListener('pointerdown',()=>ac(),{passive:true});
 /* fx2.js（演出）が読むための窓口。読み取りだけ。 */
 window.YT={get Q(){return Q},get route(){return route},masc:(m)=>masc(m),P:()=>P(),save:()=>save(),sfx:sfx,go:(r)=>go(r),voice:(c)=>voice(c),confetti:(n)=>confetti(n)};
+/* report.js（くみあいへの きろく送信）が読むための窓口。読み取りだけ。 */
+Object.assign(window.YT,{db:()=>DB,items:()=>ITEMS,kitems:()=>KITEMS,lvOf:lvOf,streakNow:streakNow});
 splash();
 setTimeout(()=>loadIdx(),1200);
 })();
