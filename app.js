@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.49';
+window.YATRA_VER='v5.50';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -612,10 +612,14 @@ function vGd(i){const p=P(),g=D.GD[i];if(!p.gdSeen[i]){p.gdSeen[i]=1;mission('gd
   const gx=bx.nextElementSibling;if(!(gx&&gx.classList.contains('gx'))){const h=gxH(g);if(h)bx.insertAdjacentHTML('afterend',h)}})}
 
 /* ---------- reading ---------- */
-function vRead(){const p=P();$('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f4d6','')} ${T('ちょうぶん どっかい','लामो पाठ पढाइ','Reading')}</h1>
+function vRead(){const p=P();/* v5.50: N5〜N1 の タブ。はじめは 今の レベル（p.sel）、えらんだ タブは p.rdLv に おぼえる */let lv=p.rdLv;if(!lv||!unlocked(p,lv))lv=unlocked(p,p.sel)?p.sel:5;
+ const RI=D.R.map((r,i)=>[r,i]);const cnt=l=>{const a=RI.filter(([r])=>r[0]===l);return[a.filter(([r,i])=>p.readDone[i]).length,a.length]};
+ $('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f4d6','')} ${T('ちょうぶん どっかい','लामो पाठ पढाइ','Reading')}</h1>
  <p class="mut">${NE('पढेर प्रश्नको उत्तर दिनुहोस्। ज्याक्मारुको आवाजमा सुन्न पनि सकिन्छ।','Read and answer. You can also listen to the whole passage.')}</p>
- <div class="gl">${D.R.map((r,i)=>[r,i]).sort((a,b)=>b[0][0]-a[0][0]||a[1]-b[1]).map(([r,i])=>{const u=unlocked(p,r[0]);return`<button class="gi" data-r="${i}" ${u?'':'disabled style="opacity:.5"'}><span class="lvb">N${r[0]}</span><span><b>${rb(r[1]).replace(/<rt>[^<]*<\/rt>/g,'')}</b><span class="sub">${u?(p.readDone[i]?'✅ '+p.readDone[i]+'/'+r[5].length:NE('नयाँ','New')):'🔒'}</span></span>${im('1f4dc','')}</button>`}).join('')}</div></div>`;
- bindTop();$('#view').querySelector('.gl').onclick=e=>{const b=e.target.closest('[data-r]');if(b&&!b.disabled)go('reader',+b.dataset.r)}}
+ <div class="lvtabs" id="rdlv">${LV.map(l=>{const u=unlocked(p,l),[d,n]=cnt(l);return`<button class="lvt${lv===l?' on':''}" data-l="${l}" ${u?'':'disabled'}><b>N${l}</b><small>${u?d+'/'+n:'🔒'}</small></button>`}).join('')}</div>
+ <div class="gl">${RI.filter(([r])=>r[0]===lv).map(([r,i])=>`<button class="gi" data-r="${i}"><span class="lvb">N${r[0]}</span><span><b>${rb(r[1]).replace(/<rt>[^<]*<\/rt>/g,'')}</b><span class="sub">${p.readDone[i]?'✅ '+p.readDone[i]+'/'+r[5].length:NE('नयाँ','New')}</span></span>${im('1f4dc','')}</button>`).join('')||`<p class="mut">${T('この レベルの 文章は まだ ありません','यो तहको पाठ अहिले छैन','No passages for this level yet')}</p>`}</div></div>`;
+ bindTop();$('#rdlv').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;p.rdLv=+b.dataset.l;save();sfx.tap();vRead()};
+ $('#view').querySelector('.gl').onclick=e=>{const b=e.target.closest('[data-r]');if(b&&!b.disabled)go('reader',+b.dataset.r)}}
 function vReader(i){const p=P(),r=D.R[i];const ans={};
  $('#view').innerHTML=`<div class="wrap"><button class="btn w" id="rb">← ${T('もどる','फर्कने','Back')}</button>
  <h1 style="margin:12px 0">${rb(r[1])}</h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="rplay">▶ ${T('ぜんぶ きく','पूरै सुन्ने','Listen')}</button>${furiBtn()}</div>
