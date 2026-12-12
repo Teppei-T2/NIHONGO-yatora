@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.50';
+window.YATRA_VER='v5.51';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -298,7 +298,7 @@ function vHome(){const p=P();if(!p)return go('prof');if(!unlocked(p,p.sel))p.sel
  ${boosted(p)?`<div class="card" style="background:linear-gradient(90deg,#ffe0f0,#fff3c4);margin-bottom:10px;padding:8px 14px;font-weight:900">${im('1f680')} XP ×2 ブースト ${Math.ceil((p.boostUntil-NOW())/60000)}ふん</div>`:''}
  ${instCard()}
  <div class="masc-row">${masc('n')}<div class="bubble">${T(L[0],L[1],L[2])}</div></div>
- ${goalHero(p,g)}
+ ${goalHero(p,g)}<div id="tgoal">${timeGoal(p)}</div>
  <div class="fig" id="mtn" role="img" aria-label="map"></div>
  <div class="lvtabs" id="lvtabs">${LV.map(l=>{const u=unlocked(p,l),m=Math.round(mastery(p,l)*100);return`<button class="lvt${p.sel===l?' on':''}" data-l="${l}" ${u?'':'disabled'}><b>N${l}</b><small>${u?m+'%':'🔒'}</small></button>`}).join('')}</div>
  ${unlockCard(p)}
@@ -323,6 +323,15 @@ function vHome(){const p=P();if(!p)return go('prof');if(!unlocked(p,p.sel))p.sel
  $('#view').querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const m=ms.list[+b.dataset.claim];const d=MPOOL[m.i];m.claimed=true;p.coins+=d[5];addXp(p,20);save();const[x,y]=ctr(b);burst(x,y,60,10);sfx.coin();floatTxt('+'+d[5],x,y);const sy=scrollY;go('home');scrollTo(0,sy)});
  const mc=$('.masc-row .masc');if(mc)mc.onclick=()=>{mc.classList.remove('jump');void mc.offsetWidth;mc.classList.add('jump');voice(pick(['ok','combo','login']));const[x,y]=ctr(mc);burst(x,y,20)}}
 /* ゴール勾配効果（ゴールが近いほど がんばれる）＋ やりかけ効果。「あと○XP」を いちばん上に 大きく */
+/* 1日の 目標時間（v5.51）: アプリを つかった 時間（p.use、report.js が 数える）が 30分に なった 日に 1回だけ コイン+100。
+   ホームに いまの 分数を 出す。ごほうびを わたした 日は p.tgDay（日付）。進み具合（stats）は さわらない */
+const TGOAL=30,TGOAL_COIN=100;
+function timeGoal(p){const m=useMin(p).today,done=p.tgDay===dk(NOW()),r=Math.min(1,m/TGOAL);
+ return`<div class="card" style="display:flex;gap:10px;align-items:center;margin:8px 0;padding:10px 14px">${im(done?'1f3c6':'23f1','')}<div style="flex:1;min-width:0"><b>${done?T('きょうの 30ぷん クリア！','आजको ३० मिनेट पूरा!','30 minutes done today!'):T(`きょう ${m}ぷん / ${TGOAL}ぷん`,`आज ${m} / ${TGOAL} मिनेट`,`Today ${m} / ${TGOAL} min`)}</b>
+ <div class="xpbar" style="margin:4px 0"><b style="width:${Math.max(3,r*100)}%"></b></div><small class="mut">${done?NE(`+${TGOAL_COIN} कोइन पाउनुभयो`,`You got +${TGOAL_COIN} coins`):NE(`${TGOAL} मिनेट पुगेपछि +${TGOAL_COIN} कोइन`,`+${TGOAL_COIN} coins at ${TGOAL} minutes`)}</small></div></div>`}
+function tgCheck(){try{const p=P();if(!p)return;const d=dk(NOW());if(p.tgDay!==d&&useMin(p).today>=TGOAL){p.tgDay=d;p.coins=(p.coins||0)+TGOAL_COIN;save();toast(`${T('きょうの 30ぷん クリア！','आजको ३० मिनेट पूरा!','30 minutes today!')} +${TGOAL_COIN}`,'1fa99');try{sfx.coin()}catch(e){}}
+ const el=document.getElementById('tgoal');if(el&&route==='home')el.innerHTML=timeGoal(p)}catch(e){}}
+setInterval(tgCheck,30000);
 function goalHero(p,g){const xp=p.todayDay===dk(NOW())?p.todayXp:0,need=Math.max(0,GOAL-xp),st=streakNow(p),done=g>=1;
  return`<div class="ghero${done?' done':''}"><div class="ghc">${im(done?'1f3c6':'1f381','')}</div><div class="ght">
   <b>${done?T('きょうの ゴール クリア！','आजको लक्ष्य पूरा!','Daily goal cleared!'):`${T('ゴールまで あと','लक्ष्यसम्म','To goal')} <em>${need}</em> XP`}</b>
@@ -762,7 +771,7 @@ function gSlot(){const p=P();const it=pick(ITEMS.filter(x=>x.kind==='v'&&x.lv===
 
 /* ---------- records ---------- */
 /* アプリを つかった 時間（p.use は report.js が 数える。v5.48〜）: きょうと、数えはじめてから 7日までの 1日平均 */
-function useMin(p){const U=p.use||{},t=NOW(),ks=Object.keys(U).sort();const today=Math.round((U[dk(t)]||0)/60);if(!ks.length)return{today,avg7:0};
+function useMin(p){const U=p.use||{},t=NOW(),ks=Object.keys(U).sort();const today=Math.floor((U[dk(t)]||0)/60);if(!ks.length)return{today,avg7:0};
  let s=0,n=0;for(let i=0;i<7;i++){const k=dk(t-i*864e5);if(k<ks[0])break;s+=U[k]||0;n++}return{today,avg7:Math.round(s/Math.max(1,n)/60)}}
 /* ネパール語と 日本語の「ちがい」（v5.49）: しんだん → にがての ちがいから れんしゅう。根拠（研究か アプリの 分析か）を かならず 出す */
 function npStat(p,cat){const a=NITEMS.filter(x=>x.cat===cat);let m=0,w=0,tr=0;a.forEach(x=>{const s=p.stats[x.id];if(!s)return;tr++;if(s.b>=2)m++;if(s.w>0&&s.b<3)w++});return{n:a.length,m,w,tr}}
