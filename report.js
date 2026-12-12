@@ -7,7 +7,7 @@
 (function(){
 const RPT_URL='';            /* ← Apps Script の ウェブアプリの URL（https://script.google.com/macros/s/…/exec）を ここに入れる */
 const TAG='yatora1';
-const APPV='5.48';
+const APPV='5.49';
 const Y=window.YT;if(!Y||!Y.db)return;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
