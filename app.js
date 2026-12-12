@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.51';
+window.YATRA_VER='v5.52';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -436,20 +436,25 @@ let SKIP=null;/* 「つぎ」のとき いま といた もんだいを うし�
 /* 出題の えらびかた（v5.46）: 1回の うち 復習（時期が きた 問題）は 3問まで（10問より 少ない 回は 3割）。
    のこりは まだ といて いない 問題から。たりない ときだけ ほかの 問題で うめる。
    直前の 2回に 出た 問題と 「つぎ」の 問題は できるだけ さける。さいごに 順番を まぜる。
-   進み具合（stats）は 読むだけで、ここでは 書きかえない */
+   進み具合（stats）は 読むだけで、ここでは 書きかえない
+   v5.52: その レベルの まだ といて いない 問題が なくなったら、1つ上の レベル（ひらいて いれば）の まだ といて いない 問題で うめる（more）。
+   かんじの 練習は レベルの カギが ないので いつでも 上の レベルから。復習は これまでどおり 3問まで */
 const RECENT_K='yatra_recent';let RECENT=[];try{RECENT=JSON.parse(localStorage.getItem(RECENT_K)||'[]');if(!Array.isArray(RECENT))RECENT=[]}catch(e){RECENT=[]}
 function noteRecent(list){const ids=list.map(x=>x&&x.id).filter(Boolean);if(!ids.length)return;RECENT=ids.concat(RECENT.filter(id=>!ids.includes(id))).slice(0,40);try{localStorage.setItem(RECENT_K,JSON.stringify(RECENT))}catch(e){}}
-function pickItems(pool,n){const p=P(),t=NOW(),rec=new Set(RECENT);const av=x=>(SKIP&&SKIP.has(x.id)?2:0)+(rec.has(x.id)?1:0);
+function pickItems(pool,n,more){const p=P(),t=NOW(),rec=new Set(RECENT);const av=x=>(SKIP&&SKIP.has(x.id)?2:0)+(rec.has(x.id)?1:0);
  const due=[],fresh=[],rest=[];pool.forEach(x=>{const s=p.stats[x.id];if(!s)fresh.push(x);else if(s.d<=t)due.push(x);else rest.push(x)});
  const by=f=>a=>a.map(x=>[f(x)+Math.random()*.9,x]).sort((u,v)=>u[0]-v[0]).map(u=>u[1]);
  const capN=Math.min(3,Math.max(1,Math.round(n*.3)));
  const dueS=by(x=>av(x)*10+p.stats[x.id].b*.5)(due),freshS=by(x=>av(x)*10)(fresh),restS=by(x=>av(x)*10+p.stats[x.id].b*.3)(rest);
  const out=dueS.slice(0,capN);out.push(...freshS.slice(0,n-out.length));
+ if(more&&out.length<n){const used=new Set(out.map(x=>x.id));for(const pl of more){if(out.length>=n)break;const f=by(x=>av(x)*10)(pl.filter(x=>!p.stats[x.id]&&!used.has(x.id)));f.slice(0,n-out.length).forEach(x=>{used.add(x.id);out.push(x)})}}
  if(out.length<n){const used=new Set(out);const more=by(x=>av(x)*10+(p.stats[x.id]&&p.stats[x.id].d<=t?0:1+p.stats[x.id].b*.3))(dueS.concat(restS).filter(x=>!used.has(x)));out.push(...more.slice(0,n-out.length))}
  return shuffle(out)}
-function startQuiz(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.sel;let list=[];SKIP=opt&&opt.skip?new Set(opt.skip):null;const byK=k=>ITEMS.filter(x=>x.kind===k&&x.lv===lv);
- if(mode==='vocab')list=pickItems(byK('v').concat(byK('x')),10);else if(mode==='chokai'){list=pickItems(byK('l'),5);if(list.length<5)list=list.concat(pickItems(ITEMS.filter(x=>x.kind==='l'&&x.lv>lv),5-list.length))}else if(mode==='kanji')list=pickItems(byK('k'),10);else if(mode==='grammar')list=pickItems(byK('g'),8);
- else if(mode==='order')list=pickItems(byK('o'),5);else if(mode==='listen')list=pickItems(ITEMS.filter(x=>x.kind==='p'||(x.kind==='v'&&x.lv===lv)),10);
+/* 上の レベルの 問題（ひらいて いる レベルだけ）。lv-1 から じゅんに */
+function upLv(lv,f,p){const a=[];for(let l=lv-1;l>=1;l--)if(!p||unlocked(p,l))a.push(f(l));return a}
+function startQuiz(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.sel;let list=[];SKIP=opt&&opt.skip?new Set(opt.skip):null;const byK=k=>ITEMS.filter(x=>x.kind===k&&x.lv===lv);const upK=ks=>upLv(lv,l=>ITEMS.filter(x=>ks.includes(x.kind)&&x.lv===l),p);
+ if(mode==='vocab')list=pickItems(byK('v').concat(byK('x')),10,upK('vx'));else if(mode==='chokai'){list=pickItems(byK('l'),5,upK('l'));if(list.length<5)list=list.concat(pickItems(ITEMS.filter(x=>x.kind==='l'&&x.lv>lv),5-list.length))}else if(mode==='kanji')list=pickItems(byK('k'),10,upK('k'));else if(mode==='grammar')list=pickItems(byK('g'),8,upK('g'));
+ else if(mode==='order')list=pickItems(byK('o'),5,upK('o'));else if(mode==='listen')list=pickItems(ITEMS.filter(x=>x.kind==='p'||(x.kind==='v'&&x.lv===lv)),10,upK('v'));
  else if(mode==='review'){list=shuffle(ITEMS.concat(KITEMS,NITEMS).filter(x=>p.stats[x.id]&&p.stats[x.id].w>0&&p.stats[x.id].b<3)).slice(0,10);if(!list.length)list=pickItems(ITEMS.filter(x=>x.lv===lv),10)}
  else if(mode==='ranked')list=pickItems(ITEMS.filter(x=>x.lv===lv&&'vkgx'.includes(x.kind)),10);
  else if(mode==='boss')list=pickItems(ITEMS.filter(x=>x.lv===lv&&x.kind!=='p'),12);
@@ -920,7 +925,8 @@ const KMODES={kj1:'j',kjw:'w',kjc:'c',homo:'h',kmix:'jwch',ono:'n'};
 function kList(mode,opt){const p=P();const lv=(opt&&opt.lv)||p.kjLv||5;const kinds=KMODES[mode];
  let pool=KITEMS.filter(x=>kinds.includes(x.kind)&&(mode==='ono'?true:x.lv===lv));if(!pool.length)pool=KITEMS.filter(x=>kinds.includes(x.kind));
  if(opt&&opt.chars)pool=pool.filter(x=>x.kind==='j'?opt.chars.includes(x.k[0]):x.kind==='w'?[...x.w[0]].some(c=>opt.chars.includes(c)):true);
- return pickItems(pool,10)}
+ const more=(mode==='ono'||(opt&&opt.chars))?null:upLv(lv,l=>KITEMS.filter(x=>kinds.includes(x.kind)&&x.lv===l));
+ return pickItems(pool,10,more)}
 function kmastery(p,lv,kinds){const its=KITEMS.filter(x=>x.lv===lv&&kinds.includes(x.kind));if(!its.length)return 0;return its.filter(x=>(p.stats[x.id]||{}).b>=2).length/its.length}
 /* かんじの きろく（v5.35）: 1かい でも せいかいした数（うすい色）と おぼえた数＝2かい いじょう つづけて せいかい（こい色）を 出す。
    1回 クリアした だけでも 数字が うごくように する。レベル解放の 計算には 入れない */
