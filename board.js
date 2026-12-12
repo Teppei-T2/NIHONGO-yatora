@@ -1718,8 +1718,10 @@ function open() {
     '<div class="row" style="margin:0 0 6px"><button class="b" id="bddk">🃏 デッキを組む</button></div>' +
     '<details class="tx" style="font-size:14px;line-height:2"><summary style="font-weight:900">📖 ' + kt('ルール') + '</summary>' + RULE.map(kt).join('\n') + '</details>' +
     '<p style="margin:6px 0;font-weight:900;text-align:center">🪙 参加料 ' + (ALPHA ? '0コイン（α版のあいだは 無料）' : BFEE + 'コイン') + '　持っている：' + coins + '</p><p style="margin:2px 0 6px;font-size:13px;text-align:center">🏆 勝ち：' + prizeTxt(prizeOf(1, 2)) + '<br>😢 負け：' + prizeTxt(prizeOf(2, 2)) + '</p>' +
-    '<div class="row"><button class="b g" id="bdgo"' + (ok40 && coins >= BFEE ? '' : ' disabled') + '>NPCと対戦' + (BFEE ? '（' + BFEE + '🪙）' : '') + '</button><button class="b p" id="bdon">オンライン対戦</button><button class="b k" id="bdcl">もどる</button></div>');
+    '<div class="row"><button class="b g" id="bdgo"' + (ok40 && coins >= BFEE ? '' : ' disabled') + '>NPCと対戦' + (BFEE ? '（' + BFEE + '🪙）' : '') + '</button><button class="b p" id="bdon">オンライン対戦</button><button class="b k" id="bdcl">もどる</button></div>' +
+    (window.YBoard2 ? '<div class="row"><button class="b" id="bd2" style="background:linear-gradient(90deg,#1fbf6b,#2f8bff)">🧪 ' + kt('新しい ルールの 試作（ステージ1〜3）') + '</button></div>' : ''));
   $('#bdcl', o).onclick = closeM;
+  if ($('#bd2', o)) $('#bd2', o).onclick = function () { closeM(); YBoard2.open(); };
   $('#bddk', o).onclick = function () { closeM(); deckEdit(open); };
   o.querySelectorAll('#bdsel button').forEach(function (b) { b.onclick = function () { useDeck(+b.dataset.k); sfx('tap'); closeM(); open(); }; });
   $('#bdon', o).onclick = function () { var n = modal('<h2>🌐 オンライン対戦</h2><div class="tx">' + kt('じゅんびちゅう。サーバーの用意ができたら、友だちと対戦できるようになる。いまは NPC と対戦してね。') + '</div><div class="row"><button class="b k" id="bdc2">OK</button></div>'); $('#bdc2', n).onclick = function () { n.remove(); }; };
