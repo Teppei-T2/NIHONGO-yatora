@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.57';
+window.YATRA_VER='v5.58';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -218,7 +218,7 @@ const lvOf=xp=>Math.floor(Math.sqrt(xp/40))+1;const lvXp=l=>40*(l-1)*(l-1);
 function streakNow(p){const t=NOW();return(p.lastDay===dk(t)||p.lastDay===dk(t-DAY))?p.streak:0}
 function addXp(p,x){const t=NOW(),today=dk(t);if(p.todayDay!==today){p.todayDay=today;p.todayXp=0}
   if(p.lastDay!==today){if(p.lastDay===dk(t-DAY))p.streak++;else if(p.freeze>0&&p.lastDay===dk(t-2*DAY)){p.freeze--;p.streak++}else p.streak=1;p.lastDay=today}
-  const L0=lvOf(p.xp);ensureSeason(p);p.xp+=x;p.pxp=(p.pxp||0)+x;p.todayXp+=x;rollWeek(p);p.weekXp+=x;const lg=p.log[today]||(p.log[today]={xp:0,ok:0,ng:0,sec:0});lg.xp+=x;return lvOf(p.xp)>L0}
+  const L0=lvOf(p.xp);ensureSeason(p);ensurePass(p);p.xp+=x;p.pxp=(p.pxp||0)+x;p.todayXp+=x;rollWeek(p);p.weekXp+=x;const lg=p.log[today]||(p.log[today]={xp:0,ok:0,ng:0,sec:0});lg.xp+=x;return lvOf(p.xp)>L0}
 function logAns(p,kind,ok){const t=dk(NOW());const lg=p.log[t]||(p.log[t]={xp:0,ok:0,ng:0,sec:0});ok?lg.ok++:lg.ng++;const ty=p.typ[kind]||(p.typ[kind]=[0,0]);ty[ok?0:1]++}
 const GOAL=100;
 const BADGES=[['first','1f3c5','はじめの いっぽ','पहिलो कदम','First step',p=>p.sessions>=1],['c10','1f525','10コンボ','लगातार १०','10 combo',p=>p.best>=10],['c20','1f4ab','20コンボ','लगातार २०','20 combo',p=>p.best>=20],['s3','1f4c5','3にち れんぞく','३ दिन लगातार','3-day streak',p=>p.streak>=3],['s7','1f525','7にち れんぞく','७ दिन लगातार','7-day streak',p=>p.streak>=7],['s30','1f451','30にち れんぞく','३० दिन लगातार','30-day streak',p=>p.streak>=30],['xp1k','1f4af','1000 XP','१००० XP','1000 XP',p=>p.xp>=1000],['xp5k','1f48e','5000 XP','५००० XP','5000 XP',p=>p.xp>=5000],['boss','1f479','ボス げきは','बोस जित','Boss defeated',p=>p.boss>=1],['read','1f4d6','どくしょか','पाठक','Reader',p=>Object.keys(p.readDone).length>=3],['dex','1f3b0','コレクター','सङ्कलक','Collector',p=>Object.keys(p.coll).length>=10],
@@ -276,14 +276,14 @@ function vProf(){$('#view').innerHTML=`<div class="wrap"><div class="masc-row">$
 
 /* ---------- login bonus ---------- */
 const LOGIN_R=[30,50,80,100,150,200,'t'];
-function enterHome(){go('home');const p=P();const t=dk(NOW());const lw=rollWeek(p);
+function enterHome(){go('home');const p=P();const t=dk(NOW());const lw=rollWeek(p);ensurePass(p);
   if(p.lastLogin!==t){p.lastLogin=t;const d=p.loginN%7;const r=LOGIN_R[d];if(r==='t')p.tickets++;else p.coins+=r;p.loginN++;save();
     const o=ov(`<div class="modal" style="position:relative;overflow:hidden"><h2 style="margin-top:0">${T('ログインボーナス！','लगइन बोनस!','Login bonus!')}</h2>${masc('h')}
     <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0">${LOGIN_R.map((x,i)=>`<div style="border-radius:12px;padding:4px 0;border:3px solid ${i===d?'var(--pink)':'var(--line)'};background:${i<d?'#d8ffe6':i===d?'#ffe0f0':'#fff'};${i===d?'animation:pulse 1s infinite':''}"><small>${i+1}</small>${im(x==='t'?'1f39f':'1fa99','')}<b style="display:block;font-size:13px">${x==='t'?'×1':x}</b></div>`).join('')}</div>
     <p style="font-size:26px;font-weight:900">${r==='t'?im('1f39f')+' ガチャけん ×1':im('1fa99')+' +'+r}</p><button class="btn g full" id="okb">${T('うけとる','लिनुहोस्','Collect')}</button></div>`);
     setTimeout(()=>{voice('login');sfx.win();confetti(80)},150);
     o.querySelector('#okb').onclick=e=>{const[x,y]=ctr(e.target);burst(x,y,40);sfx.coin();o.remove();go('home');if(lw)leagueMsg(lw)}}
-  else if(lw)leagueMsg(lw);if(p.lastSeasonMsg){const m=p.lastSeasonMsg;p.lastSeasonMsg=null;save();setTimeout(()=>{toast(`NEW SEASON! ${m[0]} ${NE('इनाम','reward')} +${m[1]}`,'1f3c6');confetti(150);sfx.lvup()},800)}}
+  else if(lw)leagueMsg(lw);if(p.lastPassMsg){const m=p.lastPassMsg;p.lastPassMsg=null;save();setTimeout(()=>{toast(`${T('シーズンパス NEW WEEK!','सिजन पास नयाँ हप्ता!','Season pass: new week!')} ${m[0]?im('1fa99','')+'+'+m[0]:''} ${m[1]?im('1f39f','')+'×'+m[1]:''} <span class="sub">${NE('लिन बिर्सेको इनाम दिइयो','Unclaimed rewards added')}</span>`,'1f39f');sfx.coin()},p.lastSeasonMsg?3600:600)}if(p.lastSeasonMsg){const m=p.lastSeasonMsg;p.lastSeasonMsg=null;save();setTimeout(()=>{toast(`NEW SEASON! ${m[0]} ${NE('इनाम','reward')} +${m[1]}`,'1f3c6');confetti(150);sfx.lvup()},800)}}
 function leagueMsg(lw){const p=P();const t=TIERS[p.league];toast(lw[0]==='up'?`${t[0]}リーグに しょうかく！ +200 <span class="sub">${NE('लिग माथि!','Promoted!')}</span>`:lw[0]==='down'?`リーグ ダウン… <span class="sub">${NE('फेरि माथि जाऔं!','Climb back up!')}</span>`:`せんしゅう ${lw[1]}い`,'1f3c6')}
 
 /* ---------- home ---------- */
@@ -969,7 +969,7 @@ const RT=[['ブロンズ','काँसा','Bronze','#c97a3f',0],['シルバー
 function tierIdx(rp){let i=0;RT.forEach((t,k)=>{if(rp>=t[4])i=k});return i}
 function tierOf(rp){const i=tierIdx(rp),t=RT[i];const div=i===RT.length-1?'':' '+['IV','III','II','I'][Math.min(3,Math.floor((rp-t[4])/100))];const nx=RT[i+1];const lo=i===RT.length-1?t[4]:t[4]+Math.min(3,Math.floor((rp-t[4])/100))*100;return{i,name:t[0]+div,ne:t[1],en:t[2]+div,c:t[3],lo,hi:i===RT.length-1?lo+400:lo+100}}
 const seasonKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-function ensureSeason(p){const s=seasonKey();if(p.season===s)return;if(p.season){const pk=tierIdx(p.peak||0);const rw=[100,200,350,500,800,1200,2000][pk];p.coins+=rw;p.tickets+=pk;p.lastSeasonMsg=[RT[pk][0],rw,pk]}p.season=s;p.rp=Math.floor((p.rp||0)*.6);p.peak=p.rp;p.pxp=0;p.passClaim=0}
+function ensureSeason(p){const s=seasonKey();if(p.season===s)return;if(p.season){const pk=tierIdx(p.peak||0);const rw=[100,200,350,500,800,1200,2000][pk];p.coins+=rw;p.tickets+=pk;p.lastSeasonMsg=[RT[pk][0],rw,pk]}p.season=s;p.rp=Math.floor((p.rp||0)*.6);p.peak=p.rp}
 function emblem(rp,size){const t=tierOf(rp),u='e'+(++MID);const stars=t.i===RT.length-1?5:['IV','III','II','I'].indexOf(t.name.split(' ')[1]||'IV')+1;
  return `<svg viewBox="0 0 100 110" style="width:${size}px;height:${size*1.1}px;filter:drop-shadow(0 0 ${size/8}px ${t.c})"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${t.c}"/><stop offset="1" stop-color="#1d1440"/></linearGradient></defs><path d="M50,4 L92,20 L88,66 Q80,92 50,106 Q20,92 12,66 L8,20Z" fill="url(#${u})" stroke="#fff" stroke-width="4"/><path d="M50,22 L74,32 L71,62 Q66,80 50,88 Q34,80 29,62 L26,32Z" fill="rgba(0,0,0,.25)"/>${[...Array(Math.max(1,stars))].map((_,k)=>`<text x="${50+(k-(stars-1)/2)*13}" y="64" text-anchor="middle" style="font-size:16px;stroke:none;fill:#ffe14d">★</text>`).join('')}</svg>`}
 function rankHero(p){ensureSeason(p);const t=tierOf(p.rp||0);return `<div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,#22184a,${t.c});border-color:#22184a;box-shadow:0 6px 0 #000;color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;position:relative;overflow:hidden"><div class="rays" style="opacity:.25"></div><div style="position:relative">${emblem(p.rp||0,72)}</div><div style="flex:1;position:relative"><div style="font-size:13px;opacity:.9">SEASON ${esc(p.season)}</div><b style="font-size:24px">${t.name}</b><div class="xpbar" style="margin:6px 0"><b style="width:${Math.min(100,((p.rp||0)-t.lo)/(t.hi-t.lo)*100)}%"></b></div><span style="font-size:13px">${p.rp||0} RP</span></div><button class="btn y full glow" id="rankgo" style="position:relative;grid-column:1/-1;font-size:22px">${im('1f3c6','')} ${T('ランクマッチ','र्‍याङ्क म्याच','Ranked match')} ▶</button><button class="btn full" id="moshigo" style="grid-column:1/-1;font-size:18px">${im('1f4dd','')} ${T('もぎしけん','नमुना परीक्षा','Mock exam')} N${p.sel} ▶</button></div>`}
@@ -987,13 +987,26 @@ function vRankRes(R){const p=P();const tb=tierOf(R.rpBefore),ta=tierOf(R.rpAfter
 const TITLES=[['ひよっこ','नयाँ यात्री','Rookie'],['ことばハンター','शब्द शिकारी','Word Hunter'],['かんじスナイパー','कान्जी स्नाइपर','Kanji Sniper'],['ぶんぽうマスター','व्याकरण मास्टर','Grammar Master'],['ききとりの鬼','सुनाइको राक्षस','Listening Demon'],['N1への挑戦者','N1 चुनौतीकर्ता','N1 Challenger']];
 const PASS_N=50,PASS_XP=250;
 function passReward(t){return t%10===0?{k:'title',v:t/10}:t%5===0?{k:'ticket',v:1}:{k:'coin',v:40+t*3}}
-function passCard(p){const tier=Math.min(PASS_N,Math.floor((p.pxp||0)/PASS_XP));const left=tier-(p.passClaim||0);return `<button class="card" id="passgo" style="width:100%;font:inherit;text-align:left;cursor:pointer;margin-top:14px;background:linear-gradient(90deg,#fff3c4,#ffe0f0);display:flex;gap:12px;align-items:center;color:var(--ink)">${im('1f39f','')}<div style="flex:1"><b>${T('シーズンパス','सिजन पास','Season pass')} ${tier}/${PASS_N}</b><div class="xpbar" style="margin-top:4px"><b style="width:${tier>=PASS_N?100:((p.pxp||0)%PASS_XP)/PASS_XP*100}%"></b></div></div>${left>0?`<span class="pill" style="background:var(--pink);color:#fff;border-color:var(--pinkD);animation:pulse 1s infinite">🎁 ${left}</span>`:''}</button>`}
-function vPass(){const p=P();const tier=Math.min(PASS_N,Math.floor((p.pxp||0)/PASS_XP));const cl=p.passClaim||0;
- $('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f39f','')} ${T('シーズンパス','सिजन पास','Season pass')}</h1><p class="mut">SEASON ${esc(p.season)} · ${NE(`${PASS_XP} XP = १ तह · महिनाको अन्त्यमा रिसेट`,`${PASS_XP} XP per tier · resets each month`)}</p>
+/* シーズンパスは 1週間ごと（月曜 0時、端末の時刻＝日本時間）に 新しく なる（v5.58）。
+   ランクマッチの シーズン（RP）は これまでどおり 毎月。
+   週が かわった時、うけとり忘れの ほうびは 自動で わたしてから 0に もどす。
+   コイン・ガチャけん・しょうごう・カードは 消さない。リセットするのは pxp と passClaim だけ。 */
+function passTierOf(p){return Math.min(PASS_N,Math.floor((p.pxp||0)/PASS_XP))}
+function passGrant(p,tier){let c=0,tk=0;const nt=[];for(let t=(p.passClaim||0)+1;t<=tier;t++){const r=passReward(t);if(r.k==='coin')c+=r.v;else if(r.k==='ticket')tk++;else{p.titles=p.titles||[0];if(!p.titles.includes(r.v)){p.titles.push(r.v);nt.push(r.v)}}}p.coins+=c;p.tickets+=tk;p.passClaim=Math.max(p.passClaim||0,tier);return{c,tk,nt}}
+function ensurePass(p){const w=weekKey(NOW());if(p.passWeek===w)return false;
+ /* はじめて この版を 開いた時（passWeek が まだ 無い）は、今の 進み具合を そのまま 今週の ぶんに する */
+ if(p.passWeek){const g=passGrant(p,passTierOf(p));if(g.c||g.tk||g.nt.length)p.lastPassMsg=[g.c,g.tk,g.nt.length];p.pxp=0;p.passClaim=0}
+ p.passWeek=w;save();return true}
+const keyDate=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+function passDaysLeft(){const n=new Date(NOW()),m=keyDate(weekKey(NOW()));m.setDate(m.getDate()+7);return Math.max(1,Math.ceil((m-n)/DAY))}
+function passWeekLabel(p){const a=keyDate(p.passWeek||weekKey(NOW())),b=new Date(a);b.setDate(b.getDate()+6);return `${a.getMonth()+1}/${a.getDate()}〜${b.getMonth()+1}/${b.getDate()}`}
+function passCard(p){ensurePass(p);const tier=passTierOf(p);const left=tier-(p.passClaim||0);return `<button class="card" id="passgo" style="width:100%;font:inherit;text-align:left;cursor:pointer;margin-top:14px;background:linear-gradient(90deg,#fff3c4,#ffe0f0);display:flex;gap:12px;align-items:center;color:var(--ink)">${im('1f39f','')}<div style="flex:1"><b>${T('シーズンパス','सिजन पास','Season pass')} ${tier}/${PASS_N}</b><div class="xpbar" style="margin-top:4px"><b style="width:${tier>=PASS_N?100:((p.pxp||0)%PASS_XP)/PASS_XP*100}%"></b></div></div>${left>0?`<span class="pill" style="background:var(--pink);color:#fff;border-color:var(--pinkD);animation:pulse 1s infinite">🎁 ${left}</span>`:''}</button>`}
+function vPass(){const p=P();ensurePass(p);const tier=passTierOf(p);const cl=p.passClaim||0;
+ $('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f39f','')} ${T('シーズンパス','सिजन पास','Season pass')}</h1><p class="mut">${passWeekLabel(p)} · ${T(`まいしゅう げつようび 0じに リセット（あと ${passDaysLeft()}日）`,`${PASS_XP} XP = १ तह · हरेक सोमबार रिसेट (बाँकी ${passDaysLeft()} दिन)`,`${PASS_XP} XP per tier · resets every Monday (${passDaysLeft()} days left)`)}</p>
  ${tier>cl?`<button class="btn p full" id="claimall" style="animation:pulse 1s infinite">🎁 ${T('まとめて うけとる','सबै लिनुहोस्','Claim all')} (${tier-cl})</button>`:''}
  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px">${[...Array(PASS_N)].map((_,k)=>{const t=k+1,r=passReward(t);const done=t<=cl,ready=t<=tier&&!done;return`<div style="border-radius:14px;padding:6px 2px;text-align:center;border:3px solid ${ready?'var(--pink)':done?'#a8ecc2':'var(--line)'};background:${done?'#d8ffe6':ready?'#ffe0f0':'#fff'};${t>tier?'opacity:.55':''}"><small style="font-weight:900">${t}</small>${im(r.k==='title'?'1f451':r.k==='ticket'?'1f39f':'1fa99','')}<div style="font-size:11px;font-weight:900">${r.k==='title'?esc(TITLES[r.v][0]):r.k==='ticket'?'×1':r.v}</div></div>`}).join('')}</div>
  <h2>${T('しょうごう','उपाधि','Titles')}</h2><div style="display:flex;flex-wrap:wrap;gap:6px">${TITLES.map((t,i)=>{const own=(p.titles||[0]).includes(i);return`<button class="chipb${p.title===i?' on':''}" data-t="${i}" ${own?'':'disabled style="opacity:.4"'}>${esc(t[0])}</button>`}).join('')}</div></div>`;
- bindTop();const ca=$('#claimall');if(ca)ca.onclick=e=>{let c=0,tk=0;const nt=[];for(let t=cl+1;t<=tier;t++){const r=passReward(t);if(r.k==='coin')c+=r.v;else if(r.k==='ticket')tk++;else{p.titles=p.titles||[0];if(!p.titles.includes(r.v)){p.titles.push(r.v);nt.push(r.v)}}}p.coins+=c;p.tickets+=tk;p.passClaim=tier;save();const[x,y]=ctr(e.target);burst(x,y,120,14);confetti(150);sfx.rare();voice('bonus');bigText(`+${c}`,'#ffc82e');if(nt.length)setTimeout(()=>{bigText(TITLES[nt[nt.length-1]][0]+'!','#ff5fa8')},900);{const sy=scrollY;vPass();scrollTo(0,sy)}};
+ bindTop();const ca=$('#claimall');if(ca)ca.onclick=e=>{if(ensurePass(p)){vPass();return}const{c,nt}=passGrant(p,tier);save();const[x,y]=ctr(e.target);burst(x,y,120,14);confetti(150);sfx.rare();voice('bonus');bigText(`+${c}`,'#ffc82e');if(nt.length)setTimeout(()=>{bigText(TITLES[nt[nt.length-1]][0]+'!','#ff5fa8')},900);{const sy=scrollY;vPass();scrollTo(0,sy)}};
  $('#view').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{p.title=+b.dataset.t;save();sfx.coin();vPass()})}
 
 /* sniper */
