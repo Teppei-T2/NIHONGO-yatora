@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.56';
+window.YATRA_VER='v5.57';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -774,7 +774,11 @@ function gMem(){const p=P();const its=shuffle(ITEMS.filter(x=>x.kind==='v'&&x.lv
    - バネのような はね返りは 使わない（止まる時は 一定の ブレーキで なめらかに 止まるだけ）。点滅は 1秒に 3回未満。 */
 const QS_SYM=['7','1fadb','1f451','1f48e','1f525','2b50','1f338'],QS_PAY=[1000,500,300,200,120,80,50],QS_P=[.005,.008,.012,.02,.03,.04,.06],QS_PAIR=.25,QS_PAIRPAY=20,QS_MISS=5,QS_FAST=6000;
 let QSIMG=null;
-function qsImgs(){if(!QSIMG)QSIMG=QS_SYM.map(k=>{if(k==='7')return null;const i=new Image();i.src=IMG(k);return i});return QSIMG}
+/* 絵の 見えている 部分の 中心と 大きさを はかる（王冠や 宝石は 画像の 下よりに 描かれているので、そのまま 置くと 線から ずれる。v5.57） */
+function qsBox(i){try{const n=64,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.drawImage(i,0,0,n,n);const d=x.getImageData(0,0,n,n).data;let x0=n,y0=n,x1=-1,y1=-1;
+ for(let y=0;y<n;y++)for(let k=0;k<n;k++)if(d[(y*n+k)*4+3]>40){if(k<x0)x0=k;if(k>x1)x1=k;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return null;return{cx:(x0+x1+1)/2/n,cy:(y0+y1+1)/2/n,s:Math.max(x1-x0+1,y1-y0+1)/n}}catch(e){return null}}
+function qsImgs(){if(!QSIMG)QSIMG=QS_SYM.map(k=>{if(k==='7')return null;const i=new Image();i.onload=()=>{i.box=qsBox(i)};i.src=IMG(k);if(i.complete&&i.naturalWidth)i.box=qsBox(i);return i});return QSIMG}
 function qsDraw(chance){const m=chance?1.6:1;let r=Math.random();for(let i=0;i<QS_P.length;i++){const v=QS_P[i]*m;if(r<v)return{k:'big',s:i};r-=v}
  const s=Math.random()*7|0,alt=(s+1+(Math.random()*6|0))%7;if(r<QS_PAIR)return{k:'pair',s,alt,reach:Math.random()<.6};return{k:'miss',m:shuffle([0,1,2,3,4,5,6]).slice(0,3)}}
 function gSlot(){const p=P();const LOW=(document.documentElement.dataset.fx||'max')==='off'||RM();const imgs=qsImgs();
@@ -807,9 +811,11 @@ function gSlot(){const p=P();const LOW=(document.documentElement.dataset.fx||'ma
  function humOff(){if(!hum)return;const{o,g,c}=hum;hum=null;try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.06);o.stop(c.currentTime+.4)}catch(e){}}
  /* ---- リールの 絵 ---- */
  const sym=(r,n)=>{let s=r.seq.get(n);if(s===undefined){s=Math.random()*7|0;r.seq.set(n,s)}return s};
- function drawSym(c,s,x,y,sz,a){c.globalAlpha=a;if(s===0){c.font=`900 ${Math.round(sz*1.05)}px system-ui,-apple-system,"Hiragino Sans",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=sz*.13;c.strokeStyle='#7a3b00';c.strokeText('7',x,y+sz*.04);
-   const g=c.createLinearGradient(0,y-sz/2,0,y+sz/2);g.addColorStop(0,'#ff8a8a');g.addColorStop(.5,'#e8283b');g.addColorStop(1,'#a50f22');c.fillStyle=g;c.fillText('7',x,y+sz*.04)}
-  else{const m=imgs[s];if(m&&m.complete&&m.naturalWidth)c.drawImage(m,x-sz/2,y-sz/2,sz,sz)}c.globalAlpha=1}
+ function drawSym(c,s,x,y,sz,a){c.globalAlpha=a;if(s===0){const fs=Math.round(sz*1.05);c.font=`900 ${fs}px system-ui,-apple-system,"Hiragino Sans",sans-serif`;c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';c.lineWidth=sz*.13;c.strokeStyle='#7a3b00';
+   /* 「7」は 文字の 本当の 高さで まん中に そろえる（端末ごとの 文字の ずれを なくす） */
+   let asc=fs*.72,desc=0;try{const mt=c.measureText('7');if(mt.actualBoundingBoxAscent>0){asc=mt.actualBoundingBoxAscent;desc=mt.actualBoundingBoxDescent||0}}catch(e){}
+   const by=y+(asc-desc)/2;c.strokeText('7',x,by);const g=c.createLinearGradient(0,y-sz/2,0,y+sz/2);g.addColorStop(0,'#ff8a8a');g.addColorStop(.5,'#e8283b');g.addColorStop(1,'#a50f22');c.fillStyle=g;c.fillText('7',x,by)}
+  else{const m=imgs[s];if(m&&m.complete&&m.naturalWidth){const b=m.box,k=b&&b.s>.3?Math.min(1.2,.9/b.s):1,dz=sz*k;c.drawImage(m,x-dz*(b?b.cx:.5),y-dz*(b?b.cy:.5),dz,dz)}}c.globalAlpha=1}
  function draw(r,t){const c=r.cx,h3=H*3;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#fff';c.fillRect(0,0,W,h3);
   if(r.win){const a=.45+.3*Math.sin(t*5),g=c.createRadialGradient(W/2,h3/2,2,W/2,h3/2,H*.95);g.addColorStop(0,`rgba(255,200,40,${a})`);g.addColorStop(1,'rgba(255,200,40,0)');c.fillStyle=g;c.fillRect(0,H*.6,W,H*1.8)}
   const base=Math.floor(r.pos),sz=H*.76,blur=!LOW&&r.v>7;
@@ -817,11 +823,14 @@ function gSlot(){const p=P();const LOW=(document.documentElement.dataset.fx||'ma
    if(blur){const d=Math.min(H*.36,r.v*1.5);drawSym(c,s,W/2,y-d,sz,.22);drawSym(c,s,W/2,y+d,sz,.22);drawSym(c,s,W/2,y,sz,.6)}else drawSym(c,s,W/2,y,sz,1)}
   const g=c.createLinearGradient(0,0,0,h3);g.addColorStop(0,'rgba(20,10,50,.6)');g.addColorStop(.24,'rgba(20,10,50,0)');g.addColorStop(.76,'rgba(20,10,50,0)');g.addColorStop(1,'rgba(20,10,50,.6)');c.fillStyle=g;c.fillRect(0,0,W,h3);
   if(r.seq.size>48)for(const k of [...r.seq.keys()])if(k<base-3)r.seq.delete(k)}
- function size(){if(!alive())return;DPR=Math.min(2,devicePixelRatio||1);const w=R[0].cv.parentNode.clientWidth||90;W=w;H=Math.round(Math.max(42,Math.min(62,w*.66,innerHeight*.075)));
-  R.forEach(r=>{r.cv.width=Math.round(w*DPR);r.cv.height=Math.round(H*3*DPR);r.cv.style.height=H*3+'px';draw(r,performance.now()/1000)})}
+ function size(){if(!alive())return;DPR=Math.min(2,devicePixelRatio||1);const w=R[0].cv.parentNode.clientWidth||90;const h=Math.round(Math.max(42,Math.min(62,w*.66,innerHeight*.075)));
+  if(w!==W||h!==H||R[0].cv.width!==Math.round(w*DPR)){W=w;H=h;R.forEach(r=>{r.cv.width=Math.round(w*DPR);r.cv.height=Math.round(H*3*DPR);r.cv.style.height=H*3+'px'})}
+  R.forEach(r=>draw(r,performance.now()/1000));
+  /* 赤い線は リールの 絵の まん中に 置く（CSS の 50% まかせに しない。v5.57） */
+  const ln=root.querySelector('.qs-line'),wn=ln&&ln.parentNode,cv=R[0].cv;if(ln&&wn){const a=wn.getBoundingClientRect(),b=cv.getBoundingClientRect();if(b.height>0){ln.style.top=(b.top-a.top-wn.clientTop+b.height/2)+'px'}}}
  function loop(ts){raf=0;if(!alive()){cleanup();return}const dt=lastTs?Math.min(.05,(ts-lastTs)/1000):.016;lastTs=ts;let busy=false,moving=0;
   for(const r of R){if(r.st==='spin'){r.v+=(r.vmax-r.v)*Math.min(1,dt*(r.v<r.vmax?5:2.2));r.pos+=r.v*dt;busy=true;moving++}
-   else if(r.st==='brake'){const u=Math.min(1,(ts-r.t0)/r.T);r.pos=r.from+r.d*(1-(1-u)*(1-u));r.v=r.v0*(1-u);busy=true;moving++;if(u>=1){r.pos=r.to;r.v=0;r.st='stopped'}}
+   else if(r.st==='brake'){const u=Math.min(1,Math.max(0,(performance.now()-r.t0)/r.T));r.pos=r.from+r.d*(1-(1-u)*(1-u));r.v=r.v0*(1-u);busy=true;moving++;if(u>=1){r.pos=r.to;r.v=0;r.st='stopped'}}
    const b=Math.floor(r.pos+1e-6);if(b!==r.last){r.last=b;if((r.st==='spin'||r.st==='brake')&&r.v>0&&r.v<8)tone(1500,.02,'square',0,.025)}
    if(r.win)busy=true;draw(r,ts/1000);if(r.st==='stopped'&&r.brk){r.brk=false;onStop(r)}}
   if(hum)hum.f(moving);
@@ -831,7 +840,7 @@ function gSlot(){const p=P();const LOW=(document.documentElement.dataset.fx||'ma
  function stopBtns(){SB.forEach((b,i)=>{const on=S==='stop'&&R[i].st==='spin'&&!R[i].q;b.classList.toggle('on',on);b.classList.toggle('lastb',on&&!!REACH&&REACH.r===R[i])})}
  function centerFor(k){const o=OUT;if(o.k==='big')return o.s;if(o.k==='pair')return o.reach?(k<2?o.s:o.alt):(k===1?o.alt:o.s);return o.m[k]}
  function reachColor(){const r=Math.random(),o=OUT;if(o.k==='big'){if(o.s<=1)return r<.45?'rainbow':r<.9?'red':'blue';if(o.s<=3)return r<.5?'red':'blue';return r<.2?'red':'blue'}return r<.12?'red':'blue'}
- function start(){if(S!=='ready')return;S='go';goB.disabled=true;goB.classList.remove('on');
+ function start(){if(S!=='ready')return;S='go';size();goB.disabled=true;goB.classList.remove('on');
   OUT=qsDraw(chance);OUT.pay=OUT.k==='big'?QS_PAY[OUT.s]:OUT.k==='pair'?QS_PAIRPAY:QS_MISS;
   p.coins+=OUT.pay;addXp(p,10);save();/* 先に 保存（とちゅうで とじても なくならない） */
   stopN=0;queue=[];REACH=null;brk=null;R.forEach(r=>{r.win=false;r.q=false;r.brk=false});M.classList.remove('won','jp','premo');payEl.innerHTML='';
@@ -895,9 +904,9 @@ function gSlot(){const p=P();const LOW=(document.documentElement.dataset.fx||'ma
  SB.forEach((b,i)=>{tap(b,()=>press(i));b.addEventListener('click',()=>press(i))});
  root.querySelectorAll('.qs-reel').forEach((rw,i)=>tap(rw,()=>{if(S==='ready')start();else press(i)}));
  tap(goB,()=>{if(S==='ready')start();else next()});goB.addEventListener('click',()=>{if(S==='ready')start();else next()});
- function cleanup(){if(dead)return;dead=true;cancelAnimationFrame(raf);raf=0;clearInterval(hb);clearInterval(autoT);clearInterval(watch);timers.forEach(clearTimeout);humOff();dim.remove();removeEventListener('resize',size)}
+ function cleanup(){if(dead)return;dead=true;cancelAnimationFrame(raf);raf=0;clearInterval(hb);clearInterval(autoT);clearInterval(watch);timers.forEach(clearTimeout);humOff();dim.remove();removeEventListener('resize',size);try{ro&&ro.disconnect()}catch(e){}}
  const watch=setInterval(()=>{if(!document.body.contains(root))cleanup()},700);
- addEventListener('resize',size);imgs.forEach(m=>{if(m&&!m.complete)m.addEventListener('load',()=>{if(alive())R.forEach(r=>draw(r,0))},{once:true})});
+ addEventListener('resize',size);let ro=null;try{ro=new ResizeObserver(()=>{if(alive())size()});ro.observe(R[0].cv.parentNode);ro.observe(root)}catch(e){}imgs.forEach(m=>{if(m&&!m.complete)m.addEventListener('load',()=>{if(alive())R.forEach(r=>draw(r,0))},{once:true})});
  showCoins();size();newQ()}
 
 /* ---------- records ---------- */
