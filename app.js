@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.58';
+window.YATRA_VER='v5.59';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -25,43 +25,143 @@ const IOS=/iP(hone|ad|od)/.test(UA)||(navigator.platform==='MacIntel'&&navigator
 let LOWEND=false;try{LOWEND=/Android/i.test(UA)&&((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=4||localStorage.getItem('yatra_fx_auto')==='low')}catch(e){}
 window.Y_LOWEND=LOWEND;window.Y_IOS=IOS;
 
-/* Android で ホーム画面に 入れる 手助け（v5.42）
-   ・新しい Chrome では ︙メニューの 名前が「Install and create shortcut」に 変わり、端末に よっては メニューに 出ない。
-     そこで Chrome が「入れられる」と 知らせて きたら（beforeinstallprompt）、ホームに ボタンを 出して そこから 入れられるように する。
-   ・LINE などの アプリの 中の ブラウザでは 入れられないので、Chrome で 開き直す ボタンを 出す。
-   ・ホーム画面の アイコンから 開いている 時、iPhone、パソコンでは 何も 出さない。✕ で 消せる（キー yatra_inst_hide。学習記録には さわらない） */
+/* ホーム画面に 入れる 案内（v5.42 → v5.59 で 作り直し）
+   ・ホームの「📲 ホームに 入れる」を 押すと「Android」「iPhone」を 選ぶ 画面が 出る。初めて ホームを 開いた 時も 1回だけ 自動で 出す（キー yatra_inst_auto）。
+   ・Android: Chrome が「入れられる」と 知らせて きて いれば（beforeinstallprompt）、「Android」を 押した その場で 確認を 出し、「インストール」1回で 入る。
+     知らせが 来て いない 時は ︙メニューから 入れる 手順を 絵で 出す。LINE など アプリの 中の ブラウザや Chrome 以外では「Chrome で ひらく」ボタン。
+   ・iPhone: ウェブから 自動では 入れられない（Apple の 決まり）。Safari なら 画面の 下の 共有ボタンを 矢印で 指して「ホーム画面に追加」→「追加」まで 絵で 案内。
+     Safari 以外（LINE、Chrome など）では Safari で 開き直す 案内（LINE は ?openExternalBrowser=1、ほかは リンクを コピー）。
+   ・ホーム画面の アイコンから 開いている 時・パソコンでは 何も 出さない。カードの ✕ で 消せる（キー yatra_inst_hide）。案内画面の ✕ は その時だけ 閉じる。
+   ・学習記録（nihongo-yatra-v1）には さわらない。動きは ふわっと 出るだけ（はねる 動きは 入れない） */
 const ANDROID=/Android/i.test(UA);
 const INAPP=/\bLine\/|FBAN|FBAV|FB_IAB|Instagram|; wv\)|\bwv\b/i.test(UA);
 const ISLINE=/\bLine\//i.test(UA);
-let instEvt=null,instDone=false;
-const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||/^android-app:/.test(document.referrer)}catch(e){return false}};
-const instHidden=()=>{try{return localStorage.getItem('yatra_inst_hide')==='1'}catch(e){return false}};
+const ACHROME=ANDROID&&!INAPP&&/Chrome\/\d/.test(UA)&&!/SamsungBrowser|EdgA|OPR\/|Opera|YaBrowser|Firefox|UCBrowser|MiuiBrowser|HeyTapBrowser|VivoBrowser|HuaweiBrowser|Brave/i.test(UA);
+const ISAFARI=IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|YaBrowser|DuckDuckGo|Line\/|FBAN|FBAV|Instagram/i.test(UA);
+const IPAD=/iPad/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const PHONE=ANDROID||IOS;
+let instEvt=null,instDone=false,instPanel='';
+const isStandalone=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||/^android-app:/.test(document.referrer)}catch(e){return false}};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const instHidden=()=>lsGet('yatra_inst_hide')==='1';
+const instNeed=()=>PHONE&&!instDone&&!isStandalone();
 function instCard(){
-  if(!ANDROID||instDone||isStandalone()||instHidden())return '';
+  if(!instNeed()||instHidden())return '';
+  setTimeout(instAuto,1800);
   const x=`<button id="instx" aria-label="close" style="position:absolute;top:6px;right:8px;border:0;background:none;font:inherit;font-size:20px;color:var(--ink);opacity:.5;cursor:pointer;padding:4px 8px">✕</button>`;
-  let body;
-  if(INAPP){
-    body=`<b>📲 ${T('Chrome で ひらいて ください','Chrome मा खोल्नुहोस्','Open in Chrome')}</b>
-    <div style="font-size:14px;margin:4px 0 8px">${NE('यो एपभित्रको ब्राउजर हो। होम स्क्रिनमा राख्न Chrome मा खोल्नुहोस्।','This is an in-app browser. Open in Chrome to add to home screen.')}</div>
-    <button class="btn g" id="instchrome" style="width:100%">Chrome で ひらく</button>`;
-  }else if(instEvt){
-    body=`<b>📲 ${T('ホーム画面に 入れよう','होम स्क्रिनमा राख्नुहोस्','Add to home screen')}</b>
+  return `<div class="card" id="instcard" style="position:relative;margin-bottom:10px;padding:10px 14px;background:linear-gradient(90deg,#e6fff1,#fff7d6)">${x}
+    <b>📲 ${T('ホーム画面に 入れよう','होम स्क्रिनमा राख्नुहोस्','Add to home screen')}</b>
     <div style="font-size:14px;margin:4px 0 8px">${NE('एप जस्तै खोल्न सकिन्छ, इन्टरनेट नभए पनि चल्छ।','Opens like an app, works offline.')}</div>
-    <button class="btn g" id="instgo" style="width:100%">📲 ホームに 入れる</button>`;
-  }else{
-    body=`<b>📲 ${T('ホーム画面に 入れよう','होम स्क्रिनमा राख्नुहोस्','Add to home screen')}</b>
-    <div style="font-size:14px;margin-top:4px;line-height:1.5">Chrome ︙ →「アプリをインストール」/「ホーム画面に追加」<br>${NE('Chrome ︙ → "Install and create shortcut" → "Install"','Chrome ︙ → "Install and create shortcut" → "Install"')}</div>`;
-  }
-  return `<div class="card" id="instcard" style="position:relative;margin-bottom:10px;padding:10px 14px;background:linear-gradient(90deg,#e6fff1,#fff7d6)">${x}${body}</div>`;
+    <button class="btn g" id="instgo" style="width:100%">📲 ホームに 入れる</button></div>`;
 }
 function instRefresh(){const c=document.getElementById('instcard');const h=instCard();if(c){if(h)c.outerHTML=h;else c.remove()}else if(h&&typeof route!=='undefined'&&route==='home'){const v=document.querySelector('#view .wrap .masc-row');if(v)v.insertAdjacentHTML('beforebegin',h)}}
+/* 初めて ホームを 開いた 時、ほかの お知らせ（ログインボーナス など）が 閉じてから 1回だけ 出す */
+let instAutoTry=0;
+function instAuto(){
+  if(lsGet('yatra_inst_auto')==='1'||!instNeed()||instHidden()||document.getElementById('instov'))return;
+  if(typeof route==='undefined'||route!=='home'||!P()||!$('#quiz').hidden||$('#ovs').children.length){if(++instAutoTry<30)setTimeout(instAuto,2000);return}
+  lsSet('yatra_inst_auto','1');instOpen();
+}
+/* 絵の 部品 */
+const SHARE_SVG=`<svg viewBox="0 0 24 24" width="22" height="22" style="vertical-align:-5px" fill="none" stroke="#1b6cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-2"/><path d="M12 3v12"/><path d="M8.5 6.5 12 3l3.5 3.5"/></svg>`;
+const KEYB=s=>`<span style="display:inline-block;border:2px solid #22184a;border-radius:10px;padding:0 8px;background:#fff;font-weight:900;white-space:nowrap">${s}</span>`;
+const STEP=(n,ja,ne,en,pic)=>`<div style="display:flex;gap:10px;align-items:flex-start;text-align:left;margin:10px 0"><div style="flex:0 0 30px;height:30px;border-radius:50%;background:var(--org);color:#fff;font-weight:900;display:grid;place-items:center">${n}</div><div style="flex:1;min-width:0"><div style="font-weight:900;line-height:1.45">${ja}</div><div class="sub" style="font-size:14px">${NE(ne,en)}</div>${pic?`<div style="margin-top:6px">${pic}</div>`:''}</div></div>`;
+/* スマホの 画面の 小さな 絵（top: 上の バー、bottom: 下の バー） */
+const PHONEPIC=(top,bottom,mid)=>`<div style="width:170px;max-width:100%;border:3px solid #22184a;border-radius:18px;overflow:hidden;background:#f4f4f8;font-size:12px">${top?`<div style="display:flex;align-items:center;gap:4px;padding:5px 6px;background:#fff;border-bottom:1px solid #ddd">${top}</div>`:''}<div style="padding:8px 6px;min-height:44px;color:#666">${mid||'にほんごヤトラ'}</div>${bottom?`<div style="display:flex;align-items:center;justify-content:space-around;padding:5px 6px;background:#fff;border-top:1px solid #ddd">${bottom}</div>`:''}</div>`;
+const HI=s=>`<span style="display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;outline:3px solid var(--red);outline-offset:1px;background:#fff;font-weight:900">${s}</span>`;
+const MENU=(items,on)=>`<div style="width:190px;max-width:100%;border:3px solid #22184a;border-radius:14px;background:#fff;font-size:13px;overflow:hidden">${items.map((t,i)=>`<div style="padding:5px 9px;border-top:${i?'1px solid #eee':'0'};${i===on?'background:#fff1b8;outline:3px solid var(--red);outline-offset:-3px;font-weight:900':'color:#777'}">${t}</div>`).join('')}</div>`;
+const CHROMEBTN=`<button class="btn g" id="instchrome" style="width:100%;margin-top:6px">Chrome で ひらく</button>`;
+function instBody(){
+  const sw=(want,ja,ne,en)=>`<div style="background:#fff3c4;border-radius:12px;padding:6px 10px;font-size:14px;margin-bottom:6px;text-align:left">${ja} <span class="sub">${NE(ne,en)}</span> <button class="btn w" data-ip="${want}" style="min-height:36px;padding:4px 10px;font-size:14px;margin-top:4px">${want==='i'?'iPhone':'Android'} に する</button></div>`;
+  if(instPanel===''){
+    const guess=IOS?'i':ANDROID?'a':'';
+    const b=(k,ic,name,ne)=>`<button class="btn ${guess===k?'g':'w'}" data-ip="${k}" style="flex:1;flex-direction:column;min-height:110px;font-size:20px;gap:2px"><span style="font-size:34px">${ic}</span>${name}<span class="sub" style="font-size:13px;font-weight:600">${ne}</span></button>`;
+    return `<h2 style="margin:4px 0 2px">📲 ${T('ホーム画面に 入れる','होम स्क्रिनमा राख्नुहोस्','Add to home screen')}</h2>
+      <p style="margin:6px 0 12px;font-weight:900">${T('あなたの スマホは どちら？','तपाईंको फोन कुन हो?','Which phone do you have?')}</p>
+      <div style="display:flex;gap:12px">${b('a','🤖','Android','एन्ड्रोइड')}${b('i','🍎','iPhone','आईफोन')}</div>
+      ${guess?`<p class="sub" style="font-size:13px;margin:10px 0 0">${NE(guess==='i'?'तपाईंको फोन सायद iPhone हो (हरियो बटन)।':'तपाईंको फोन सायद Android हो (हरियो बटन)।',guess==='i'?'Your phone looks like an iPhone (green button).':'Your phone looks like Android (green button).')}</p>`:''}`;
+  }
+  if(instPanel==='ok')return `<h2 style="margin:4px 0">🎉 ${T('ホーム画面に 入りました！','होम स्क्रिनमा राखियो!','Added to home screen!')}</h2>
+    <p style="font-weight:900;margin:8px 0">${T('これからは ホーム画面の「ヤトラ」の アイコンから ひらいてね','अब होम स्क्रिनको "ヤトラ" आइकनबाट खोल्नुहोस्।','From now on, open it from the "ヤトラ" icon.')}</p>
+    <p class="sub" style="font-size:13px">${NE('तपाईंको प्रगति (रेकर्ड) उस्तै रहन्छ।','Your progress stays the same.')}</p>
+    <button class="btn" id="instclose" style="width:100%;margin-top:8px">OK</button>`;
+  if(instPanel==='a'){
+    let h=`<h2 style="margin:4px 0">🤖 Android</h2>`;
+    if(IOS)h+=sw('i','この スマホは iPhone の ようです。','यो फोन iPhone जस्तो देखिन्छ।','This phone looks like an iPhone.');
+    if(IOS)return h;
+    if(INAPP){
+      h+=`<p style="font-weight:900;margin:8px 0">${T('ここ（LINE などの 中）では 入れられません。Chrome で ひらいて ください','यहाँ (LINE आदि भित्र) राख्न सकिँदैन। Chrome मा खोल्नुहोस्।','You cannot install here (inside LINE etc.). Open in Chrome.')}</p>${CHROMEBTN}`;
+      return h;
+    }else if(instEvt){
+      h+=`<p style="font-weight:900;margin:8px 0">${T('下の ボタンを おして、出てきた 画面で「インストール」を おして ください','तलको बटन थिच्नुहोस्, अनि देखिएको सन्देशमा "Install" थिच्नुहोस्।','Tap the button below, then tap "Install".')}</p>
+        <button class="btn g" id="instnow" style="width:100%;font-size:20px">📲 インストール</button>`;
+      return h;
+    }else if(!ACHROME){
+      h+=`<p style="font-weight:900;margin:8px 0">${T('Chrome で ひらくと かんたんに 入れられます','Chrome मा खोल्दा सजिलै राख्न सकिन्छ।','It is easiest in Chrome.')}</p>${CHROMEBTN}
+        <p class="sub" style="font-size:13px;margin:10px 0 0">${NE('Chrome नभए: ब्राउजरको मेनु (︙ वा ≡) → "Add to Home screen" / "Install"।','No Chrome? Browser menu (︙ or ≡) → "Add to Home screen" / "Install".')}</p>`;
+      return h;
+    }
+    h+=STEP(1,'右上の ︙ を おす','माथि दायाँको ︙ थिच्नुहोस्।','Tap ︙ at the top right.',PHONEPIC(`<span style="flex:1;background:#eee;border-radius:9px;padding:2px 6px;color:#888;overflow:hidden;white-space:nowrap">yatora…</span>${HI('︙')}`,'',''))
+      +STEP(2,'「ホーム画面に追加」か「アプリを インストール」を おす','"Add to Home screen" वा "Install app" (वा "Install and create shortcut") थिच्नुहोस्।','Tap "Add to Home screen" or "Install app".',MENU(['新しいタブ','履歴','ダウンロード','ホーム画面に追加 / アプリをインストール','設定'],3))
+      +STEP(3,'「インストール」を おす','"Install" थिच्नुहोस्।','Tap "Install".',`${KEYB('インストール')} ${KEYB('Install')}`)
+      +`<p class="sub" style="font-size:13px;margin:6px 0 0">${NE('यदि मेनुमा छैन भने, केही सेकेन्डपछि फेरि यो पेज खोल्नुहोस्।','If it is not in the menu, reopen this page after a few seconds.')}</p>`;
+    return h;
+  }
+  /* iPhone */
+  let h=`<h2 style="margin:4px 0">🍎 iPhone</h2>`;
+  if(ANDROID)return h+sw('a','この スマホは Android の ようです。','यो फोन Android जस्तो देखिन्छ।','This phone looks like Android.');
+  if(IOS&&!ISAFARI){
+    h+=`<p style="font-weight:900;margin:8px 0">${T('iPhone では Safari で ひらいて ください','iPhone मा Safari मा खोल्नुहोस्।','On iPhone, please open in Safari.')}</p>`;
+    if(ISLINE)h+=`<button class="btn g" id="instsafari" style="width:100%">Safari で ひらく</button>
+      <p class="sub" style="font-size:13px;margin:8px 0 0">${NE('Safari बाहेक अर्को ब्राउजर खुल्यो भने, तलको "लिङ्क कपी" थिचेर Safari मा टाँस्नुहोस्।','If another browser opens, copy the link below and paste it in Safari.')}</p>`;
+    h+=STEP(1,'下の ボタンで リンクを コピー','तलको बटनले लिङ्क कपी गर्नुहोस्।','Copy the link with the button below.',`<button class="btn w" id="instcopy" style="min-height:40px;padding:6px 12px;font-size:15px">🔗 リンクを コピー</button>`)
+      +STEP(2,'Safari を ひらいて、上の 入力らんに はりつける','Safari खोल्नुहोस्, ठेगाना राख्ने ठाउँमा टाँस्नुहोस्।','Open Safari and paste it into the address bar.','🧭 Safari')
+      +STEP(3,'Safari で もう一度「📲 ホームに 入れる」を おす','Safari मा फेरि "📲 ホームに 入れる" थिच्नुहोस्।','In Safari, tap "📲 ホームに 入れる" again.','');
+    return h;
+  }
+  h+=STEP(1,IPAD?'右上の 共有ボタン を おす':'画面の 下の 共有ボタン を おす',IPAD?'माथि दायाँको शेयर बटन थिच्नुहोस्।':'स्क्रिनको तल शेयर बटन थिच्नुहोस्। नदेखिए तल दायाँको "…" थिचेर "Share" थिच्नुहोस्।',IPAD?'Tap the Share button at the top right.':'Tap the Share button at the bottom. If you cannot see it, tap "…" at the bottom right, then "Share".',
+      (IPAD?PHONEPIC(`<span style="flex:1;background:#eee;border-radius:9px;padding:2px 6px;color:#888">yatora…</span>${HI(SHARE_SVG)}`,'',''):PHONEPIC('',`<span style="color:#1b6cff">‹</span><span style="color:#1b6cff">›</span>${HI(SHARE_SVG)}<span style="color:#1b6cff">…</span>`,''))
+      +(IPAD?'':`<div style="font-size:13px;margin-top:4px">${SHARE_SVG} ${NE('यो चिन्ह (□ मा ↑)','this mark (↑ in a box)')} ／ ${KEYB('…')} → ${KEYB('共有')}</div>`))
+    +STEP(2,'下に うごかして「ホーム画面に追加」を おす','तल सार्नुहोस् र "Add to Home Screen" थिच्नुहोस्।','Scroll down and tap "Add to Home Screen".',MENU(['コピー','リーディングリストに追加','ブックマークを追加','ホーム画面に追加 ＋','ページ上で検索'],3))
+    +STEP(3,'右上の「追加」を おす','माथि दायाँको "Add" थिच्नुहोस्।','Tap "Add" at the top right.',`${KEYB('追加')} ${KEYB('Add')}`)
+    +`<p class="sub" style="font-size:13px;margin:6px 0 0">${NE('त्यसपछि होम स्क्रिनको "ヤトラ" आइकनबाट खोल्नुहोस्।','Then open it from the "ヤトラ" icon on your home screen.')}</p>`
+    +`<p style="font-size:13px;margin:6px 0 0;text-align:left">※ iPhone では、Safari と ホーム画面の アイコンで きろくが べつべつに なります。これからは アイコンで つかってね。<br><span class="sub">${NE('iPhone मा Safari र होम स्क्रिन आइकनको रेकर्ड छुट्टाछुट्टै हुन्छ। अबदेखि आइकनबाट प्रयोग गर्नुहोस्।','On iPhone, Safari and the home-screen icon keep separate progress. Use the icon from now on.')}</span></p>`;
+  return h;
+}
+/* iPhone の Safari では 画面の はし（共有ボタンの ある 方）に 矢印を 出す。動きは うすく なったり こく なったり だけ */
+function instArrow(){const old=document.getElementById('instarr');if(old)old.remove();
+  if(instPanel!=='i'||!ISAFARI)return;
+  const d=document.createElement('div');d.id='instarr';
+  d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:45;pointer-events:none;text-align:center;font-weight:900;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6);animation:instblink 1.2s ease-in-out infinite;'+(IPAD?'top:calc(4px + env(safe-area-inset-top,0px));left:auto;right:16px;transform:none':'bottom:calc(2px + env(safe-area-inset-bottom,0px))');
+  d.innerHTML=IPAD?`<div style="font-size:44px;line-height:1">⬆</div><div style="font-size:14px">共有 / Share</div>`:`<div style="font-size:14px">共有 / Share</div><div style="font-size:44px;line-height:1">⬇</div>`;
+  document.body.appendChild(d);
+}
+function instDraw(){const o=document.getElementById('instov');if(!o)return;const m=o.querySelector('.modal');if(m)m.innerHTML=`<button id="instovx" aria-label="close" style="position:absolute;top:6px;right:8px;border:0;background:none;font:inherit;font-size:22px;color:var(--ink);opacity:.55;cursor:pointer;padding:4px 10px">✕</button>`+instBody()+(instPanel&&instPanel!=='ok'?`<button class="btn w" data-ip="" style="width:100%;margin-top:12px;min-height:44px">← ${T('もどる','पछाडि','Back')}</button>`:'');instArrow()}
+function instOpen(){if(document.getElementById('instov'))return;instPanel='';
+  if(!document.getElementById('instcss')){const s=document.createElement('style');s.id='instcss';s.textContent='@keyframes instblink{0%,100%{opacity:1}50%{opacity:.35}}#instov .modal{animation:fade .2s;position:relative;max-height:calc(100svh - 32px);overflow:auto;overscroll-behavior:contain}';document.head.appendChild(s)}
+  const o=ov(`<div class="modal"></div>`);o.id='instov';o.addEventListener('click',e=>{if(e.target===o)instClose()});instDraw()}
+function instClose(){const o=document.getElementById('instov');if(o)o.remove();const a=document.getElementById('instarr');if(a)a.remove();instPanel=''}
+function instPrompt(){const ev=instEvt;if(!ev)return false;instEvt=null;
+  try{ev.prompt();ev.userChoice.then(r=>{if(r&&r.outcome==='accepted'){instDone=true;instPanel='ok'}instDraw();instRefresh()}).catch(()=>{instDraw()})}catch(x){instDraw();return false}
+  return true}
 try{
-  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;setTimeout(instRefresh,0)});
-  window.addEventListener('appinstalled',()=>{instDone=true;instEvt=null;setTimeout(instRefresh,0)});
-  document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('#instx,#instgo,#instchrome'):null;if(!t)return;
-    if(t.id==='instx'){try{localStorage.setItem('yatra_inst_hide','1')}catch(x){}instRefresh();return}
-    if(t.id==='instgo'&&instEvt){const ev=instEvt;instEvt=null;try{ev.prompt();ev.userChoice.then(r=>{if(r&&r.outcome==='accepted')instDone=true;instRefresh()}).catch(()=>instRefresh())}catch(x){instRefresh()}return}
-    if(t.id==='instchrome'){const base=location.origin+location.pathname;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if(instPanel==='a')instDraw()});
+  window.addEventListener('appinstalled',()=>{instDone=true;instEvt=null;if(document.getElementById('instov')){instPanel='ok';instDraw()}setTimeout(instRefresh,0)});
+  document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('#instx,#instgo,#instchrome,#instovx,#instclose,#instnow,#instsafari,#instcopy,[data-ip]'):null;if(!t)return;
+    if(t.id==='instx'){lsSet('yatra_inst_hide','1');instRefresh();return}
+    if(t.id==='instgo'){instOpen();return}
+    if(t.id==='instovx'||t.id==='instclose'){instClose();return}
+    if(t.hasAttribute('data-ip')){const k=t.getAttribute('data-ip');
+      /* Android の Chrome で 知らせが 来て いれば、押した その場で 確認を 出す（ブラウザは タップの 中でしか 出させない） */
+      if(k==='a'&&ANDROID&&!INAPP&&instEvt){instPanel='a';instDraw();instPrompt();return}
+      instPanel=k;instDraw();const m=document.querySelector('#instov .modal');if(m)m.scrollTop=0;return}
+    if(t.id==='instnow'){if(!instPrompt())instDraw();return}
+    const base=location.origin+location.pathname;
+    if(t.id==='instsafari'){location.href=base+'?openExternalBrowser=1';return}
+    if(t.id==='instcopy'){const done=()=>{t.textContent='✅ コピーしました';};
+      try{navigator.clipboard.writeText(base).then(done).catch(()=>{prompt('URL',base)})}catch(x){try{prompt('URL',base)}catch(y){}}return}
+    if(t.id==='instchrome'){
       if(ISLINE){location.href=base+'?openExternalBrowser=1'}
       else{location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(base)+';end'}}
   });
