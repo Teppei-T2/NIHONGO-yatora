@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.55';
+window.YATRA_VER='v5.56';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -763,16 +763,142 @@ function gMem(){const p=P();const its=shuffle(ITEMS.filter(x=>x.kind==='v'&&x.lv
  $('#mm').onclick=e=>{const b=e.target.closest('.mc');if(!b||b.classList.contains('open')||b.classList.contains('done')||open.length===2)return;b.classList.add('open');sfx.tap();const c=cards[+b.dataset.k];if(!c.n)say(c.t);open.push(b);
   if(open.length===2){const[a,bb]=open.map(x=>cards[+x.dataset.k]);if(a.i===bb.i&&a!==bb){open.forEach(x=>{x.classList.add('done');const[px,py]=ctr(x);burst(px,py,25)});sfx.ok(++done);open=[];$('#gs').textContent=done;if(done===6){const sc=Math.max(10,100-time-miss*3);gEnd(sc,Math.round(sc/2),sc)}}
   else{miss++;setTimeout(()=>{open.forEach(x=>x.classList.remove('open'));open=[]},800);sfx.ng()}}}}
-const SLOTS=['1f48e','1f525','2b50','1f338','1fa99','1f3c6','1fadb'];
-function gSlot(){const p=P();const it=pick(ITEMS.filter(x=>x.kind==='v'&&x.lv===p.sel));const q=prep(it,'place');
- gameShell(T('クイズスロット','क्विज स्लट','Quiz slot'),`<div class="card" style="text-align:center"><p class="mut">${NE('सही भए स्लट घुम्छ!','Answer correctly to spin!')}</p>${q.html}</div><div class="chs" id="sq" style="margin-top:12px">${q.ch.map((c,i)=>`<button class="ch" data-i="${i}">${c.html}</button>`).join('')}</div><div class="reels" id="reels">${[0,1,2].map(()=>`<div class="reel"><div>${SLOTS.map(s=>im(s,'')).join('')}</div></div>`).join('')}</div><p id="sm" style="text-align:center;font-size:24px;font-weight:900"></p>`);
- $('#gt').textContent='';$('#sq').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled)return;const ok=q.ch[+b.dataset.i].key===q.ans;document.querySelectorAll('#sq .ch').forEach(x=>{x.disabled=true;if(q.ch[+x.dataset.i].key===q.ans)x.classList.add('ok')});
-  if(!ok){b.classList.add('ng');sfx.ng();$('#sm').innerHTML=NE('गलत… स्लट घुमेन','Wrong... no spin');setTimeout(()=>go('game'),1600);return}
-  sfx.ok(3);sfx.spin();const r=Math.random();let res;if(r<.06){const s=Math.random()*SLOTS.length|0;res=[s,s,s]}else if(r<.36){const s=Math.random()*SLOTS.length|0;res=[s,s,(s+1+(Math.random()*6|0))%SLOTS.length]}else{res=shuffle(SLOTS.map((_,i)=>i)).slice(0,3)}
-  document.querySelectorAll('.reel>div').forEach((d,i)=>{d.style.transitionDuration=(1.2+i*.5)+'s';d.style.transform=`translateY(-${res[i]*92}px)`});
-  setTimeout(()=>{const three=res[0]===res[1]&&res[1]===res[2],two=!three&&(res[0]===res[1]||res[1]===res[2]||res[0]===res[2]);const c=three?(SLOTS[res[0]]==='1fadb'?1000:300):two?40:8;
-   p.coins+=c;addXp(p,10);save();$('#sm').innerHTML=(three?'JACKPOT!! ':two?'WIN! ':'')+`+${c} ${im('1fa99')}`;if(three){voice('jackpot');sfx.rare();confetti(240);flash('#ffd52e');bigText('JACKPOT!','#ffc82e')}else{sfx.coin();if(two){confetti(60);voice('ok')}}
-   const bb=document.createElement('p');bb.innerHTML=`<button class="btn p full">${T('もういっかい','फेरि','Again')} ${im('1fa99')}${COST.slot}</button>`;$('#sm').after(bb);bb.firstChild.onclick=()=>{if(pay(COST.slot)){p.minis++;gSlot()}}},2400)}}
+/* ---------- クイズスロット（v5.56 で 作り直し） ----------
+   あそびかた: もんだいに 正解 → スタート → リールを 1つずつ タップで 止める（STOPボタン か リールそのもの）。
+   - 当たりは スタートを おした 時に 決まる（内部抽選）。止めた ところから 4〜5コマ すべって 止まる（目押し風）。
+   - コインと XP は 抽選の 時点で 保存する（とちゅうで 画面を とじても なくならない）。
+   - 演出: 予告（激アツ!?）、リーチ（青・赤・虹。虹ほど 当たりやすい）、リーチ中は 最後のリールが ゆっくりになり 心音が なる、
+     おしい（ねらいの 図柄が 1つ上か下で 止まる）、当たりは 図柄が 光り、コインが 数えあがる。
+   - はやおし CHANCE: 6秒以内に 正解すると 大当たりの 確率が 1.6倍。
+   - 1回あたりの 期待値は 前の版と ほぼ 同じ（約35〜45コイン）。コインを ふやしすぎない。
+   - バネのような はね返りは 使わない（止まる時は 一定の ブレーキで なめらかに 止まるだけ）。点滅は 1秒に 3回未満。 */
+const QS_SYM=['7','1fadb','1f451','1f48e','1f525','2b50','1f338'],QS_PAY=[1000,500,300,200,120,80,50],QS_P=[.005,.008,.012,.02,.03,.04,.06],QS_PAIR=.25,QS_PAIRPAY=20,QS_MISS=5,QS_FAST=6000;
+let QSIMG=null;
+function qsImgs(){if(!QSIMG)QSIMG=QS_SYM.map(k=>{if(k==='7')return null;const i=new Image();i.src=IMG(k);return i});return QSIMG}
+function qsDraw(chance){const m=chance?1.6:1;let r=Math.random();for(let i=0;i<QS_P.length;i++){const v=QS_P[i]*m;if(r<v)return{k:'big',s:i};r-=v}
+ const s=Math.random()*7|0,alt=(s+1+(Math.random()*6|0))%7;if(r<QS_PAIR)return{k:'pair',s,alt,reach:Math.random()<.6};return{k:'miss',m:shuffle([0,1,2,3,4,5,6]).slice(0,3)}}
+function gSlot(){const p=P();const LOW=(document.documentElement.dataset.fx||'max')==='off'||RM();const imgs=qsImgs();
+ const tbl=QS_SYM.map((s,i)=>{const ic=s==='7'?'<b class="qs-7">7</b>':im(s,'');return`<div class="qs-tr"><span>${ic}${ic}${ic}</span><b>${QS_PAY[i]} ${im('1fa99','')}</b></div>`}).join('')
+  +`<div class="qs-tr"><span>${T('おなじ 2つ','उस्तै २ वटा','Any 2 same')}</span><b>${QS_PAIRPAY} ${im('1fa99','')}</b></div><div class="qs-tr"><span>${T('はずれ','केही मिलेन','No match')}</span><b>${QS_MISS} ${im('1fa99','')}</b></div>`;
+ gameShell(T('クイズスロット','क्विज स्लट','Quiz slot'),`<div class="qsl" id="qsl">
+ <div class="qs-m" id="qsm"><div class="qs-top"><div class="qs-bulbs">${Array.from({length:14},(_,i)=>`<i style="animation-delay:-${(i*.085).toFixed(3)}s"></i>`).join('')}</div><b class="qs-ttl" id="qsttl">QUIZ SLOT</b><span class="qs-chance" id="qsch">CHANCE</span></div>
+ <div class="qs-win"><div class="qs-reels">${[0,1,2].map(i=>`<div class="qs-reel" data-sr="${i}"><canvas></canvas></div>`).join('')}</div><div class="qs-line"></div></div>
+ <div class="qs-btns">${[0,1,2].map(i=>`<button class="qs-stop" data-sr="${i}">STOP</button>`).join('')}</div>
+ <div class="qs-pay" id="qspay"></div>
+ <button class="qs-go" id="qsgo" disabled></button></div>
+ <div id="qsq" style="margin-top:12px"></div>
+ <details class="card qs-tbl" style="margin-top:12px"><summary>${T('やくの いちらん','पुरस्कार सूची','Payouts')}</summary>${tbl}<p class="note">${NE('६ सेकेन्डभित्र सही जवाफ दिए CHANCE: ठूलो जितको सम्भावना १.६ गुणा','Answer within 6 s for CHANCE: big wins 1.6× more likely')}</p></details></div>`);
+ const root=$('#qsl'),M=$('#qsm'),goB=$('#qsgo'),payEl=$('#qspay'),ttl=$('#qsttl'),SB=[...root.querySelectorAll('.qs-stop')];
+ const dim=document.createElement('div');dim.className='qs-dim';document.body.appendChild(dim);
+ const R=[...root.querySelectorAll('.qs-reel canvas')].map((cv,i)=>({i,cv,cx:cv.getContext('2d'),pos:Math.random()*7,v:0,vmax:16,st:'idle',seq:new Map(),last:0,win:false,q:false}));
+ let H=60,W=90,DPR=1,S='q',OUT=null,REACH=null,stopN=0,brk=null,queue=[],t0q=0,chance=false,spinAt=0,raf=0,lastTs=0,hb=0,autoT=0,hum=null,dead=false;const timers=[];
+ const alive=()=>!dead&&document.body.contains(root);
+ const later=(f,ms)=>{timers.push(setTimeout(()=>{if(alive())f()},ms))};
+ const showCoins=()=>{const g=$('#gs');if(g)g.innerHTML=`${im('1fa99','')}${p.coins}`};
+ const setTtl=(t,c)=>{ttl.textContent=t;ttl.style.color=c||'';if(!LOW&&ttl.animate)try{ttl.animate([{opacity:.15},{opacity:1}],{duration:220,easing:'ease-out'})}catch(e){}};
+ /* ---- 音 ---- */
+ const leverSnd=()=>{tone(150,.08,'square',0,.12);[330,392,494,587,698,880].forEach((f,i)=>tone(f,.06,'square',.06+i*.035,.05))};
+ const stopSnd=()=>{tone(210,.05,'square',0,.11);tone(95,.16,'triangle',.01,.22)};
+ const premoSnd=()=>{tone(110,.5,'sawtooth',0,.1);tone(1760,.12,'sine',.35,.08);tone(2349,.45,'sine',.47,.08)};
+ const reachSnd=c=>{tone(988,.09,'square',0,.09);tone(988,.09,'square',.14,.09);tone(1319,.34,'square',.28,.1);if(c==='red')tone(1568,.35,'sawtooth',.55,.05);if(c==='rainbow')[1047,1319,1568,2093,2637].forEach((f,i)=>tone(f,.28,'sine',.5+i*.07,.07))};
+ function humOn(){if(hum||!DB.snd)return;try{const c=ac();if(!c)return;const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.value=60;f.type='lowpass';f.frequency.value=380;
+  g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.045,c.currentTime+.25);o.connect(f);f.connect(g);g.connect(c.destination);o.start();
+  hum={o,g,c,n:-1,f(n){if(n===this.n)return;this.n=n;try{o.frequency.setTargetAtTime(38+n*18,c.currentTime,.08);g.gain.setTargetAtTime(n?.045:0,c.currentTime,.1)}catch(e){}}}}catch(e){}}
+ function humOff(){if(!hum)return;const{o,g,c}=hum;hum=null;try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.06);o.stop(c.currentTime+.4)}catch(e){}}
+ /* ---- リールの 絵 ---- */
+ const sym=(r,n)=>{let s=r.seq.get(n);if(s===undefined){s=Math.random()*7|0;r.seq.set(n,s)}return s};
+ function drawSym(c,s,x,y,sz,a){c.globalAlpha=a;if(s===0){c.font=`900 ${Math.round(sz*1.05)}px system-ui,-apple-system,"Hiragino Sans",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=sz*.13;c.strokeStyle='#7a3b00';c.strokeText('7',x,y+sz*.04);
+   const g=c.createLinearGradient(0,y-sz/2,0,y+sz/2);g.addColorStop(0,'#ff8a8a');g.addColorStop(.5,'#e8283b');g.addColorStop(1,'#a50f22');c.fillStyle=g;c.fillText('7',x,y+sz*.04)}
+  else{const m=imgs[s];if(m&&m.complete&&m.naturalWidth)c.drawImage(m,x-sz/2,y-sz/2,sz,sz)}c.globalAlpha=1}
+ function draw(r,t){const c=r.cx,h3=H*3;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#fff';c.fillRect(0,0,W,h3);
+  if(r.win){const a=.45+.3*Math.sin(t*5),g=c.createRadialGradient(W/2,h3/2,2,W/2,h3/2,H*.95);g.addColorStop(0,`rgba(255,200,40,${a})`);g.addColorStop(1,'rgba(255,200,40,0)');c.fillStyle=g;c.fillRect(0,H*.6,W,H*1.8)}
+  const base=Math.floor(r.pos),sz=H*.76,blur=!LOW&&r.v>7;
+  for(let n=base-2;n<=base+3;n++){const y=h3/2+(r.pos-n)*H;if(y<-H||y>h3+H)continue;const s=sym(r,n);
+   if(blur){const d=Math.min(H*.36,r.v*1.5);drawSym(c,s,W/2,y-d,sz,.22);drawSym(c,s,W/2,y+d,sz,.22);drawSym(c,s,W/2,y,sz,.6)}else drawSym(c,s,W/2,y,sz,1)}
+  const g=c.createLinearGradient(0,0,0,h3);g.addColorStop(0,'rgba(20,10,50,.6)');g.addColorStop(.24,'rgba(20,10,50,0)');g.addColorStop(.76,'rgba(20,10,50,0)');g.addColorStop(1,'rgba(20,10,50,.6)');c.fillStyle=g;c.fillRect(0,0,W,h3);
+  if(r.seq.size>48)for(const k of [...r.seq.keys()])if(k<base-3)r.seq.delete(k)}
+ function size(){if(!alive())return;DPR=Math.min(2,devicePixelRatio||1);const w=R[0].cv.parentNode.clientWidth||90;W=w;H=Math.round(Math.max(42,Math.min(62,w*.66,innerHeight*.075)));
+  R.forEach(r=>{r.cv.width=Math.round(w*DPR);r.cv.height=Math.round(H*3*DPR);r.cv.style.height=H*3+'px';draw(r,performance.now()/1000)})}
+ function loop(ts){raf=0;if(!alive()){cleanup();return}const dt=lastTs?Math.min(.05,(ts-lastTs)/1000):.016;lastTs=ts;let busy=false,moving=0;
+  for(const r of R){if(r.st==='spin'){r.v+=(r.vmax-r.v)*Math.min(1,dt*(r.v<r.vmax?5:2.2));r.pos+=r.v*dt;busy=true;moving++}
+   else if(r.st==='brake'){const u=Math.min(1,(ts-r.t0)/r.T);r.pos=r.from+r.d*(1-(1-u)*(1-u));r.v=r.v0*(1-u);busy=true;moving++;if(u>=1){r.pos=r.to;r.v=0;r.st='stopped'}}
+   const b=Math.floor(r.pos+1e-6);if(b!==r.last){r.last=b;if((r.st==='spin'||r.st==='brake')&&r.v>0&&r.v<8)tone(1500,.02,'square',0,.025)}
+   if(r.win)busy=true;draw(r,ts/1000);if(r.st==='stopped'&&r.brk){r.brk=false;onStop(r)}}
+  if(hum)hum.f(moving);
+  if(busy&&alive()){if(!raf)raf=requestAnimationFrame(loop)}else lastTs=0}
+ const kick=()=>{if(!raf&&alive())raf=requestAnimationFrame(loop)};
+ /* ---- スタート・ストップ ---- */
+ function stopBtns(){SB.forEach((b,i)=>{const on=S==='stop'&&R[i].st==='spin'&&!R[i].q;b.classList.toggle('on',on);b.classList.toggle('lastb',on&&!!REACH&&REACH.r===R[i])})}
+ function centerFor(k){const o=OUT;if(o.k==='big')return o.s;if(o.k==='pair')return o.reach?(k<2?o.s:o.alt):(k===1?o.alt:o.s);return o.m[k]}
+ function reachColor(){const r=Math.random(),o=OUT;if(o.k==='big'){if(o.s<=1)return r<.45?'rainbow':r<.9?'red':'blue';if(o.s<=3)return r<.5?'red':'blue';return r<.2?'red':'blue'}return r<.12?'red':'blue'}
+ function start(){if(S!=='ready')return;S='go';goB.disabled=true;goB.classList.remove('on');
+  OUT=qsDraw(chance);OUT.pay=OUT.k==='big'?QS_PAY[OUT.s]:OUT.k==='pair'?QS_PAIRPAY:QS_MISS;
+  p.coins+=OUT.pay;addXp(p,10);save();/* 先に 保存（とちゅうで とじても なくならない） */
+  stopN=0;queue=[];REACH=null;brk=null;R.forEach(r=>{r.win=false;r.q=false;r.brk=false});M.classList.remove('won','jp','premo');payEl.innerHTML='';
+  goB.innerHTML=T('リールを タップして とめる','रिल थिचेर रोक्नुहोस्','Tap the reels to stop');
+  const go=()=>{leverSnd();humOn();spinAt=performance.now();R.forEach((r,i)=>later(()=>{r.st='spin';r.vmax=16;r.v=Math.max(r.v,2);kick()},i*90));
+   later(()=>{S='stop';stopBtns();setTtl('STOP!','#ffe14d')},380);clearInterval(autoT);autoT=setInterval(auto,500)};
+  const pm=OUT.k==='big'?[.7,.5,.25,.25,.08,.08,.08][OUT.s]:.03;
+  if(Math.random()<pm){M.classList.add('premo');premoSnd();setTtl('激アツ!?','#ff6b78');bigText('激アツ!?','#ff3045');later(go,900)}else{setTtl('GO!','#ffe14d');go()}}
+ function press(i){const r=R[i];if(S!=='stop'||r.st!=='spin'||r.q)return;r.q=true;SB[i].classList.add('hit');setTimeout(()=>SB[i].classList.remove('hit'),130);stopBtns();queue.push(r);pump()}
+ function pump(){if(brk||!queue.length||!alive())return;const r=queue[0];
+  /* リーチの 最後の リールは すこし ためてから 止める */
+  if(REACH&&r===REACH.r&&performance.now()<REACH.until){later(pump,REACH.until-performance.now()+10);return}
+  queue.shift();brake(r)}
+ function brake(r){const k=stopN++,c=centerFor(k),isR=!!REACH&&r===REACH.r,P=Math.floor(r.pos)+(isR?6:5);let up=Math.random()*7|0,dn=Math.random()*7|0;
+  if(isR&&OUT.k==='pair'&&Math.random()<.7){if(Math.random()<.5)up=OUT.s;else dn=OUT.s;REACH.near=true}
+  r.seq.set(P-1,dn);r.seq.set(P,c);r.seq.set(P+1,up);
+  r.from=r.pos;r.to=P;r.d=P-r.pos;r.v0=Math.max(isR?3.5:7,r.v);r.T=2*r.d/r.v0*1000;r.t0=performance.now();r.st='brake';r.brk=true;brk=r;kick()}
+ const cen=r=>r.seq.get(r.to);
+ function onStop(r){brk=null;stopSnd();buzz(12);const rw=r.cv.parentNode;rw.classList.add('thud');setTimeout(()=>rw.classList.remove('thud'),170);
+  const done=R.filter(x=>x.st==='stopped');
+  if(done.length===2&&!REACH&&cen(done[0])===cen(done[1]))startReach(R.find(x=>x.st!=='stopped'));
+  if(done.length===3){finish();return}
+  stopBtns();pump()}
+ function startReach(r){const col=reachColor();REACH={r,col,until:performance.now()+1500,near:false};r.vmax=4.5;
+  M.classList.add('rch','rch-'+col);r.cv.parentNode.classList.add('last');if(!LOW)dim.classList.add('on');
+  setTtl(col==='rainbow'?'激アツ リーチ!!':'リーチ!',col==='blue'?'#8fbaff':col==='red'?'#ff6b78':'#fff');reachSnd(col);
+  if(col!=='blue')bigText(col==='rainbow'?'激アツ!!':'リーチ!',col==='red'?'#ff3045':'#ffc82e');
+  clearInterval(hb);hb=setInterval(()=>{if(!alive())return;tone(70,.12,'sine',0,.3);tone(58,.16,'sine',.15,.24)},col==='blue'?640:480);stopBtns()}
+ function finish(){S='res';clearInterval(hb);clearInterval(autoT);humOff();dim.classList.remove('on');R.forEach(r=>r.cv.parentNode.classList.remove('last'));M.classList.remove('rch','rch-blue','rch-red','rch-rainbow','premo');stopBtns();
+  const o=OUT;
+  if(o.k==='big'){R.forEach(r=>r.win=true);kick();M.classList.add('won');const top=o.s<=1;if(top)M.classList.add('jp');
+   setTtl(top?(o.s===0?'JACKPOT!!':'ずんだ BONUS!!'):o.s<=3?'BIG WIN!':'WIN!',top?'#fff':'#ffe14d');flash(top?'#ffd52e':'#fff');
+   if(top){sfx.rare();voice('jackpot');bigText(o.s===0?'JACKPOT!!':'ZUNDA!!','#ffc82e');confetti(o.s===0?320:220)}else if(o.s<=3){sfx.rare();voice('ok');bigText('BIG WIN!','#ffc82e');confetti(120)}else{sfx.win();voice('ok');confetti(50)}
+   const[x,y]=ctr(root.querySelector('.qs-win'));burst(x,y,top?80:40,top?12:9)}
+  else if(o.k==='pair'){R.forEach(r=>{if(cen(r)===o.s)r.win=true});kick();
+   if(REACH){setTtl(REACH.near?'おしい!':'ざんねん…','#9fb4ff');tone(392,.14,'triangle',0,.1);tone(294,.32,'triangle',.12,.1)}else{setTtl('WIN!','#ffe14d');sfx.coin()}}
+  else{setTtl('はずれ','#b9b0dd');tone(330,.1,'triangle',0,.08);tone(247,.22,'triangle',.1,.08)}
+  countUp(o.pay,()=>{showCoins();goB.disabled=false;goB.innerHTML=`${T('もういっかい','फेरि','Again')} ${im('1fa99','')}${COST.slot}`})}
+ function countUp(n,cb){const dur=n>=300?2200:n>=100?1500:n>=20?800:400,t0=performance.now();let shown=-1;
+  const st=()=>{const u=Math.min(1,(performance.now()-t0)/dur),v=Math.round(n*u);if(v!==shown){shown=v;payEl.innerHTML=`+${v} ${im('1fa99','')}`;tone(1100+(v%5)*70,.03,'square',0,.04)}if(u<1)later(st,60);else cb()};st()}
+ function auto(){if(S!=='stop'||performance.now()-spinAt<15000)return;const r=R.find(x=>x.st==='spin'&&!x.q);if(r)press(r.i)}
+ /* ---- もんだい ---- */
+ function newQ(){S='q';OUT=null;REACH=null;chance=false;R.forEach(r=>r.win=false);kick();M.classList.remove('won','jp','premo','rch','rch-blue','rch-red','rch-rainbow');$('#qsch').classList.remove('on');
+  setTtl('QUIZ SLOT');payEl.innerHTML='';goB.disabled=true;goB.classList.remove('on');goB.innerHTML=T('せいかいで スタート','सही भए सुरु','Answer right to start');stopBtns();
+  let pool=ITEMS.filter(x=>x.kind==='v'&&x.lv===p.sel);if(!pool.length)pool=ITEMS.filter(x=>x.kind==='v');const q=prep(pick(pool),'place');
+  $('#qsq').innerHTML=`<div class="card" style="text-align:center" id="qsc"><p class="mut" style="margin:0 0 4px">${NE('सही भए स्लट घुम्छ! ६ सेकेन्डभित्र = CHANCE','Answer right to spin! Within 6 s = CHANCE')}</p>${q.html}<div class="qs-tm"><i id="qstm"></i></div></div><div class="chs" id="sq" style="margin-top:10px">${q.ch.map((c,i)=>`<button class="ch" data-i="${i}">${c.html}</button>`).join('')}</div>`;
+  const tm=$('#qstm');tm.style.transform='scaleX(1)';requestAnimationFrame(()=>requestAnimationFrame(()=>{tm.style.transition=`transform ${QS_FAST}ms linear`;tm.style.transform='scaleX(0)'}));t0q=performance.now();
+  $('#sq').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled||S!=='q')return;const ok=q.ch[+b.dataset.i].key===q.ans,el=performance.now()-t0q;
+   document.querySelectorAll('#sq .ch').forEach(x=>{x.disabled=true;if(q.ch[+x.dataset.i].key===q.ans)x.classList.add('ok')});
+   tm.style.transition='none';tm.style.transform=`scaleX(${Math.max(0,1-el/QS_FAST)})`;
+   if(q.note){const d=document.createElement('div');d.className='note';d.style.marginTop='6px';d.innerHTML=q.note;$('#qsc').appendChild(d)}
+   if(q.say)say(q.say);
+   if(!ok){b.classList.add('ng');sfx.ng();S='wrong';setTtl('ざんねん…','#9fb4ff');payEl.innerHTML=`<span style="font-size:17px">${NE('गलत… स्लट घुमेन','Wrong... no spin')}</span>`;goB.disabled=false;goB.innerHTML=`${T('もういっかい','फेरि','Again')} ${im('1fa99','')}${COST.slot}`;return}
+   sfx.ok(3);chance=el<=QS_FAST;S='ready';
+   if(chance){$('#qsch').classList.add('on');setTtl('CHANCE!','#ff6b78');tone(1568,.12,'square',.25,.07);tone(2093,.28,'square',.36,.07)}else setTtl('スタート!','#ffe14d');
+   goB.disabled=false;goB.classList.add('on');goB.innerHTML=T('スタート！','सुरु!','START!');
+   try{M.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}}}
+ function next(){if(S!=='res'&&S!=='wrong')return;if(!pay(COST.slot))return;p.minis++;showCoins();newQ()}
+ /* ---- タップ（指が ふれた 瞬間に 反応。二重に 反応しないよう 状態で ガード） ---- */
+ const tap=(el,f)=>el.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();f()});
+ SB.forEach((b,i)=>{tap(b,()=>press(i));b.addEventListener('click',()=>press(i))});
+ root.querySelectorAll('.qs-reel').forEach((rw,i)=>tap(rw,()=>{if(S==='ready')start();else press(i)}));
+ tap(goB,()=>{if(S==='ready')start();else next()});goB.addEventListener('click',()=>{if(S==='ready')start();else next()});
+ function cleanup(){if(dead)return;dead=true;cancelAnimationFrame(raf);raf=0;clearInterval(hb);clearInterval(autoT);clearInterval(watch);timers.forEach(clearTimeout);humOff();dim.remove();removeEventListener('resize',size)}
+ const watch=setInterval(()=>{if(!document.body.contains(root))cleanup()},700);
+ addEventListener('resize',size);imgs.forEach(m=>{if(m&&!m.complete)m.addEventListener('load',()=>{if(alive())R.forEach(r=>draw(r,0))},{once:true})});
+ showCoins();size();newQ()}
 
 /* ---------- records ---------- */
 /* アプリを つかった 時間（p.use は report.js が 数える。v5.48〜）: きょうと、数えはじめてから 7日までの 1日平均 */
