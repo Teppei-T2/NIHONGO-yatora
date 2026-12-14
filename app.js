@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.59';
+window.YATRA_VER='v5.60';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -666,17 +666,29 @@ function lvUp(L){const o=ov(`<div class="modal" style="position:relative;overflo
 
 /* ---------- grammar dictionary ---------- */
 let dictLv=5,dictQ='';
-function vDict(){const p=P();const list=D.GD.map((g,i)=>[g,i]).filter(([g])=>(dictQ?(g[1]+g[4]+g[5]+g[3]).toLowerCase().includes(dictQ.toLowerCase()):g[0]===dictLv));
+/* v5.60 検索欄で 日本語が 打てない 問題を 直した：
+   前は 1文字 打つたびに 画面ごと 作り直して 入力欄も 新しく していたので、
+   iPhone の 日本語変換（まだ 確定していない 文字）が 毎回 切れていた。
+   いまは 入力欄は そのまま のこし、下の リストだけ 作り直す。変換中（composition）は 作り直さない。 */
+function dictBody(p){const q=dictQ.trim().toLowerCase();const list=D.GD.map((g,i)=>[g,i]).filter(([g])=>(q?(g[1]+g[4]+g[5]+g[3]).toLowerCase().includes(q):g[0]===dictLv));
+ return`<div class="chips" id="dlv">${LV.map(l=>`<button class="chipb${!q&&dictLv===l?' on':''}" data-l="${l}">N${l} <small>(${D.GD.filter(g=>g[0]===l).length})</small></button>`).join('')}</div>
+ <div class="gl" id="dl">${list.map(([g,i])=>`<button class="gi${p.gdSeen[i]?' seen':''}" data-g="${i}"><span class="lvb">N${g[0]}</span><span><b>${esc(g[1])}</b><span class="sub">${NE(esc(g[4]),esc(g[5]))}</span></span>${p.gdSeen[i]?'<span style="margin-left:auto">✅</span>':''}</button>`).join('')||'<p class="mut">—</p>'}</div>
+ ${q?'':`<p style="margin-top:14px"><button class="btn g full" id="dpr">${im('1f9e9','')} N${dictLv} ${T('ぶんぽう クイズ','व्याकरण क्विज','Grammar quiz')}</button></p>`}`}
+function vDict(){const p=P();
  $('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f4da','')} ${T('ぶんぽう かいせつ','व्याकरण व्याख्या','Grammar guide')}</h1>
  <p class="mut">${D.GD.length} ${NE('वटा व्याकरण · N5 देखि N1 सम्म','grammar points · N5 to N1')}</p>
- <input class="input" id="dq" placeholder="さがす / खोज्नुहोस् / search" value="${esc(dictQ)}" style="margin:8px 0">
- <div class="chips" id="dlv">${LV.map(l=>`<button class="chipb${!dictQ&&dictLv===l?' on':''}" data-l="${l}">N${l} <small>(${D.GD.filter(g=>g[0]===l).length})</small></button>`).join('')}</div>
- <div class="gl" id="dl">${list.map(([g,i])=>`<button class="gi${p.gdSeen[i]?' seen':''}" data-g="${i}"><span class="lvb">N${g[0]}</span><span><b>${esc(g[1])}</b><span class="sub">${NE(esc(g[4]),esc(g[5]))}</span></span>${p.gdSeen[i]?'<span style="margin-left:auto">✅</span>':''}</button>`).join('')||'<p class="mut">—</p>'}</div>
- ${dictQ?'':`<p style="margin-top:14px"><button class="btn g full" id="dpr">${im('1f9e9','')} N${dictLv} ${T('ぶんぽう クイズ','व्याकरण क्विज','Grammar quiz')}</button></p>`}</div>`;
- bindTop();$('#dq').oninput=e=>{dictQ=e.target.value;const pos=e.target.selectionStart;vDict();const n=$('#dq');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}};
- $('#dlv').onclick=e=>{const b=e.target.closest('[data-l]');if(b){dictLv=+b.dataset.l;dictQ='';vDict()}};
- $('#dl').onclick=e=>{const b=e.target.closest('[data-g]');if(b){sfx.tap();go('gd',+b.dataset.g)}};
- const pr=$('#dpr');if(pr)pr.onclick=()=>startQuiz('grammar',{lv:dictLv})}
+ <input class="input" id="dq" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="さがす / खोज्नुहोस् / search" value="${esc(dictQ)}" style="margin:8px 0">
+ <div id="dbody">${dictBody(p)}</div></div>`;
+ bindTop();
+ const q=$('#dq'),body=$('#dbody');let comp=false,last=dictQ;
+ const upd=()=>{if(q.value===last)return;last=dictQ=q.value;body.innerHTML=dictBody(P())};
+ q.addEventListener('compositionstart',()=>{comp=true});
+ q.addEventListener('compositionend',()=>{comp=false;setTimeout(upd,0)});
+ q.addEventListener('input',e=>{if(comp||e.isComposing)return;upd()});
+ q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();q.blur()}});
+ body.onclick=e=>{const l=e.target.closest('[data-l]');if(l){dictLv=+l.dataset.l;dictQ='';vDict();return}
+  const b=e.target.closest('[data-g]');if(b){sfx.tap();go('gd',+b.dataset.g);return}
+  if(e.target.closest('#dpr'))startQuiz('grammar',{lv:dictLv})}}
 /* v5.41 かたちの かわりかた・もっと れいぶん・まちがえやすい（data_gk.js は ここで はじめて 読みこむ） */
 /* v5.44 ふりがな ON/OFF（ボタン。せってい は 学習記録とは べつの キー yatra_furi に のこす）と 読解の ことばの いみ */
 const FURI_K='yatra_furi';function furiOn(){try{return localStorage.getItem(FURI_K)!=='0'}catch(e){return true}}
