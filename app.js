@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.60';
+window.YATRA_VER='v5.61';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -686,6 +686,9 @@ function vDict(){const p=P();
  q.addEventListener('compositionend',()=>{comp=false;setTimeout(upd,0)});
  q.addEventListener('input',e=>{if(comp||e.isComposing)return;upd()});
  q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();q.blur()}});
+ /* v5.61 キーボードが 出ている 間は 下の リストの 高さを へらさない（しぼりこみで 短く なっても 画面が 上下に とばないように） */
+ q.addEventListener('focus',()=>{body.style.minHeight=body.offsetHeight+'px'});
+ q.addEventListener('blur',()=>{body.style.minHeight=''});
  body.onclick=e=>{const l=e.target.closest('[data-l]');if(l){dictLv=+l.dataset.l;dictQ='';vDict();return}
   const b=e.target.closest('[data-g]');if(b){sfx.tap();go('gd',+b.dataset.g);return}
   if(e.target.closest('#dpr'))startQuiz('grammar',{lv:dictLv})}}
@@ -1419,8 +1422,17 @@ function onMove(e){
   if(e.touches.length!==1)return;
   var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(!dx&&!dy)return;
-  var el=e.target;
-  if(isField(el))return;
+  var el=e.target,f=isField(el);
+  /* v5.61 入力欄の 上で 指を 動かしても 画面が はねないように する。
+     前は 入力欄なら 何も しなかったので、検索欄を さわると 画面ごと バネのように はねていた。
+     ・1行の 入力欄：入力中に 横に なぞる（カーソル移動）だけ そのまま。ほかは ふつうの 所と 同じ あつかい
+     ・textarea：中で スクロール できる 時だけ そのまま */
+  if(f){
+    if(f.tagName==='TEXTAREA'){if(canScroll(f,dx,dy))return}
+    else if(f.tagName==='INPUT'||f.tagName==='SELECT'){if(document.activeElement===f&&Math.abs(dx)>Math.abs(dy))return}
+    else return;
+    el=f.parentElement;
+  }
   for(;el&&el.nodeType===1;el=el.parentElement){
     if(el===document.body||el===document.documentElement)break;
     if(canScroll(el,dx,dy))return;
