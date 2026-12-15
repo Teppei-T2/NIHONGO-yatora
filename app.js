@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.61';
+window.YATRA_VER='v5.62';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -674,14 +674,55 @@ function dictBody(p){const q=dictQ.trim().toLowerCase();const list=D.GD.map((g,i
  return`<div class="chips" id="dlv">${LV.map(l=>`<button class="chipb${!q&&dictLv===l?' on':''}" data-l="${l}">N${l} <small>(${D.GD.filter(g=>g[0]===l).length})</small></button>`).join('')}</div>
  <div class="gl" id="dl">${list.map(([g,i])=>`<button class="gi${p.gdSeen[i]?' seen':''}" data-g="${i}"><span class="lvb">N${g[0]}</span><span><b>${esc(g[1])}</b><span class="sub">${NE(esc(g[4]),esc(g[5]))}</span></span>${p.gdSeen[i]?'<span style="margin-left:auto">✅</span>':''}</button>`).join('')||'<p class="mut">—</p>'}</div>
  ${q?'':`<p style="margin-top:14px"><button class="btn g full" id="dpr">${im('1f9e9','')} N${dictLv} ${T('ぶんぽう クイズ','व्याकरण क्विज','Grammar quiz')}</button></p>`}`}
-function vDict(){const p=P();
- $('#view').innerHTML=`<div class="wrap">${topbar(p)}<h1>${im('1f4da','')} ${T('ぶんぽう かいせつ','व्याकरण व्याख्या','Grammar guide')}</h1>
- <p class="mut">${D.GD.length} ${NE('वटा व्याकरण · N5 देखि N1 सम्म','grammar points · N5 to N1')}</p>
- <input class="input" id="dq" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="さがす / खोज्नुहोस् / search" value="${esc(dictQ)}" style="margin:8px 0">
- <div id="dbody">${dictBody(p)}</div></div>`;
+/* v5.62 ことば（たんご）の けんさく：この 画面に「ぶんぽう」「ことば」の タブを つけた。
+   ことばは DATA.V（N5〜N1）。かんじ・ひらがな・カタカナ・ローマじ・ネパールご・えいごの いみ で さがせる。
+   ローマじは 打ちかたの ちがい（si/shi・tu/tsu・のばす 音・小さい っ）を ゆるす。
+   学習記録（stats）は ✅ を 出すために 読むだけ。かきかえない。タブと 入力は 記録に のこさない。 */
+let dictTab='g',wordLv=5,wordQ='',wordLim=60;const WSTEP=60;
+const kHira=s=>String(s).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const K2R=(()=>{const m={},b='あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa ゐi ゑe をo んn がga ぎgi ぐgu げge ごgo ざza じji ずzu ぜze ぞzo だda ぢji づzu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo ぁa ぃi ぅu ぇe ぉo ゃya ゅyu ょyo ゎwa ゔvu';
+ b.split(' ').forEach(x=>{m[x[0]]=x.slice(1)});
+ [['き','ky'],['ぎ','gy'],['に','ny'],['ひ','hy'],['び','by'],['ぴ','py'],['み','my'],['り','ry'],['し','sh'],['じ','j'],['ち','ch'],['ぢ','j']].forEach(([k,c])=>{m[k+'ゃ']=c+'a';m[k+'ゅ']=c+'u';m[k+'ょ']=c+'o'});
+ [['ふ','f'],['う','w'],['て','t'],['で','d'],['ゔ','v']].forEach(([k,c])=>{m[k+'ぁ']=c+'a';m[k+'ぃ']=c+'i';m[k+'ぇ']=c+'e';m[k+'ぉ']=c+'o'});m['てゅ']='tyu';m['でゅ']='dyu';return m})();
+function k2r(h){let o='',dbl=false;for(let i=0;i<h.length;i++){const c=h[i],two=K2R[h.slice(i,i+2)];
+ if(c==='っ'){dbl=true;continue}if(c==='ー'){const v=o.match(/[aiueo]$/);if(v)o+=v[0];continue}
+ let r=two||K2R[c];if(two)i++;if(r===undefined){o+=c;dbl=false;continue}if(dbl){o+=r[0];dbl=false}o+=r}return o}
+/* 打ちかたの ちがいを そろえる（どちらも この 形に してから くらべる） */
+const rFlat=s=>s.replace(/tch/g,'ch').replace(/ou/g,'o').replace(/ei/g,'e').replace(/([a-z])\1+/g,'$1');
+function rNorm(q){q=q.toLowerCase().replace(/[\s'’\-ー]/g,'');
+ q=q.replace(/sy/g,'sh').replace(/si/g,'shi').replace(/zy|jy/g,'j').replace(/zi|di/g,'ji').replace(/ty|cy/g,'ch').replace(/ti/g,'chi').replace(/tu/g,'tsu').replace(/du/g,'zu').replace(/(^|[^sc])hu/g,'$1fu').replace(/wo/g,'o').replace(/m([bp])/g,'n$1');
+ return rFlat(q)}
+const wTerms=s=>String(s).toLowerCase().split(/[\/;,、・]/).map(t=>t.replace(/\(.*?\)|（.*?）/g,'').trim()).filter(Boolean).flatMap(t=>t.startsWith('to ')?[t,t.slice(3)]:[t]);
+let WIDX=null;function wIdx(){if(WIDX)return WIDX;
+ WIDX=D.V.map(v=>{const h=kHira(v[1]);return{j:String(v[0]),jh:kHira(v[0]),h,r:rFlat(k2r(h)),ne:String(v[2]).normalize('NFC'),neT:wTerms(String(v[2]).normalize('NFC')),en:String(v[3]).toLowerCase(),enT:wTerms(v[3])}});return WIDX}
+/* 0=ぴったり 1=はじまりが おなじ 2=どこかに ふくむ 9=ちがう */
+const wSc=(f,q)=>!q||!f?9:f===q?0:f.startsWith(q)?1:f.includes(q)?2:9;
+const wScT=(T,f,q)=>T.includes(q)?0:wSc(f,q);
+function wordSearch(raw){const q0=raw.trim().normalize('NFC');if(!q0)return[];const X=wIdx();
+ const isJa=/[぀-ヿ一-鿿㐀-䶿々〆]/.test(q0),isNe=/[ऀ-ॿ]/.test(q0),isA=/^[\x20-\x7e]+$/.test(q0);
+ const qh=kHira(q0),ql=q0.toLowerCase(),qr=isA?rNorm(q0):'';const out=[];
+ for(let i=0;i<X.length;i++){const x=X[i];let s=9;
+  if(isJa)s=Math.min(wSc(x.j,q0),wSc(x.jh,qh),wSc(x.h,qh));
+  else if(isNe)s=wScT(x.neT,x.ne,q0);
+  else if(isA){s=wScT(x.enT,x.en,ql);if(qr.length>=2||qr===ql)s=Math.min(s,wSc(x.r,qr))}
+  else s=Math.min(wSc(x.j,q0),wSc(x.h,qh),wScT(x.neT,x.ne,q0),wScT(x.enT,x.en,ql));
+  if(s<9)out.push([s,i])}
+ out.sort((a,b)=>a[0]-b[0]||D.V[b[1]][4]-D.V[a[1]][4]||X[a[1]].h.length-X[b[1]].h.length||a[1]-b[1]);
+ return out.map(a=>a[1])}
+function wordBody(p){const q=wordQ.trim();const res=q?wordSearch(q):D.V.map((v,i)=>i).filter(i=>D.V[i][4]===wordLv);const st=p.stats||{};
+ return`<div class="chips" id="wlv">${LV.map(l=>`<button class="chipb${!q&&wordLv===l?' on':''}" data-wl="${l}">N${l} <small>(${D.V.filter(v=>v[4]===l).length})</small></button>`).join('')}</div>
+ ${q?`<p class="mut" style="margin:10px 0 0">${res.length?T(`${res.length} こ みつかりました`,`${res.length} वटा भेटियो`,`${res.length} found`):T('みつかりません','भेटिएन','Not found')}</p>`:''}
+ <div class="gl" id="wl">${res.slice(0,wordLim).map(i=>{const v=D.V[i],s=st['v'+i],ok=s&&s.b>=3;return`<button class="gi wi${ok?' seen':''}" data-w="${i}"><span class="lvb">N${v[4]}</span><span><b>${esc(v[0])}</b>${v[0]!==v[1]?`<span class="wk">${esc(v[1])}</span>`:''}<span class="sub">${NE(esc(v[2]),esc(v[3]))}</span></span><span class="wp">${ok?'✅ ':''}▶</span></button>`}).join('')}</div>
+ ${res.length>wordLim?`<p style="margin-top:12px"><button class="btn w full" id="wmore">${T('もっと みる','थप हेर्नुहोस्','Show more')} <small class="mut">(${wordLim} / ${res.length})</small></button></p>`:''}`}
+function vDict(){const p=P(),w=dictTab==='w';
+ $('#view').innerHTML=`<div class="wrap">${topbar(p)}<div class="dtab" id="dtab"><button data-t="g" class="${w?'':'on'}">${im('1f4da','')} ${T('ぶんぽう','व्याकरण','Grammar')}</button><button data-t="w" class="${w?'on':''}">${im('1f9e0','')} ${T('ことば','शब्द','Words')}</button></div>
+ <h1>${w?`${im('1f9e0','')} ${T('ことば じてん','शब्दकोश','Word dictionary')}`:`${im('1f4da','')} ${T('ぶんぽう かいせつ','व्याकरण व्याख्या','Grammar guide')}`}</h1>
+ <p class="mut">${w?`${D.V.length} ${NE('वटा शब्द · N5 देखि N1 सम्म · कान्जी, हिरागाना, रोमाजी, नेपाली वा अंग्रेजीमा खोज्नुहोस्','words · N5 to N1 · search by kanji, kana, romaji, Nepali or English')}`:`${D.GD.length} ${NE('वटा व्याकरण · N5 देखि N1 सम्म','grammar points · N5 to N1')}`}</p>
+ <input class="input" id="dq" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${w?'ことば・よみ・romaji / शब्द / word':'さがす / खोज्नुहोस् / search'}" value="${esc(w?wordQ:dictQ)}" style="margin:8px 0">
+ <div id="dbody">${w?wordBody(p):dictBody(p)}</div></div>`;
  bindTop();
- const q=$('#dq'),body=$('#dbody');let comp=false,last=dictQ;
- const upd=()=>{if(q.value===last)return;last=dictQ=q.value;body.innerHTML=dictBody(P())};
+ const q=$('#dq'),body=$('#dbody');let comp=false,last=q.value;
+ const upd=()=>{if(q.value===last)return;last=q.value;if(w){wordQ=q.value;wordLim=WSTEP;body.innerHTML=wordBody(P())}else{dictQ=q.value;body.innerHTML=dictBody(P())}};
  q.addEventListener('compositionstart',()=>{comp=true});
  q.addEventListener('compositionend',()=>{comp=false;setTimeout(upd,0)});
  q.addEventListener('input',e=>{if(comp||e.isComposing)return;upd()});
@@ -689,7 +730,11 @@ function vDict(){const p=P();
  /* v5.61 キーボードが 出ている 間は 下の リストの 高さを へらさない（しぼりこみで 短く なっても 画面が 上下に とばないように） */
  q.addEventListener('focus',()=>{body.style.minHeight=body.offsetHeight+'px'});
  q.addEventListener('blur',()=>{body.style.minHeight=''});
+ $('#dtab').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===dictTab)return;sfx.tap();dictTab=b.dataset.t;vDict()};
  body.onclick=e=>{const l=e.target.closest('[data-l]');if(l){dictLv=+l.dataset.l;dictQ='';vDict();return}
+  const wl=e.target.closest('[data-wl]');if(wl){wordLv=+wl.dataset.wl;wordQ='';wordLim=WSTEP;vDict();return}
+  const wb=e.target.closest('[data-w]');if(wb){const v=D.V[+wb.dataset.w];if(v){say(v[1]);wb.classList.remove('pl');void wb.offsetWidth;wb.classList.add('pl')}return}
+  if(e.target.closest('#wmore')){wordLim+=WSTEP;const sy=scrollY;body.innerHTML=wordBody(P());scrollTo(0,sy);return}
   const b=e.target.closest('[data-g]');if(b){sfx.tap();go('gd',+b.dataset.g);return}
   if(e.target.closest('#dpr'))startQuiz('grammar',{lv:dictLv})}}
 /* v5.41 かたちの かわりかた・もっと れいぶん・まちがえやすい（data_gk.js は ここで はじめて 読みこむ） */

@@ -346,6 +346,15 @@ html[data-fx=off] .qs-m,html[data-fx=off] .qs-m *{animation:none!important}
 details summary{cursor:pointer;font-weight:900;font-size:18px;padding:6px 0}
 .note{font-size:13px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* v5.62 ぶんぽう／ことば の タブと ことばの 一覧 */
+.dtab{display:flex;gap:8px;margin:4px 0 12px}
+.dtab button{flex:1;font:inherit;font-weight:900;font-size:17px;min-height:48px;border-radius:16px;border:3px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.dtab button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.gi.wi b{font-size:21px}
+.gi.wi .wk{margin-left:8px;font-weight:800;font-size:15px;color:var(--mut)}
+.gi.wi .wp{margin-left:auto;flex:none;color:var(--org);font-weight:900;font-size:15px;white-space:nowrap}
+.gi.wi.pl{animation:wpl .5s}
+@keyframes wpl{0%{background:#fff3c4}100%{background:#fff}}
 </style>
 
 <div id="splash" hidden></div>
