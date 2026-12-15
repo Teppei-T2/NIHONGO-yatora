@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.63';
+window.YATRA_VER='v5.64';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -716,9 +716,8 @@ function wordBody(p){const q=wordQ.trim();const res=q?wordSearch(q):D.V.map((v,i
  ${res.length>wordLim?`<p style="margin-top:12px"><button class="btn w full" id="wmore">${T('もっと みる','थप हेर्नुहोस्','Show more')} <small class="mut">(${wordLim} / ${res.length})</small></button></p>`:''}`}
 function vDict(){const p=P(),w=dictTab==='w';
  $('#view').innerHTML=`<div class="wrap">${topbar(p)}<div class="dtab" id="dtab"><button data-t="g" class="${w?'':'on'}">${im('1f4da','')} ${T('ぶんぽう','व्याकरण','Grammar')}</button><button data-t="w" class="${w?'on':''}">${im('1f9e0','')} ${T('ことば','शब्द','Words')}</button></div>
- <h1>${w?`${im('1f9e0','')} ${T('ことば じてん','शब्दकोश','Word dictionary')}`:`${im('1f4da','')} ${T('ぶんぽう かいせつ','व्याकरण व्याख्या','Grammar guide')}`}</h1>
- <p class="mut">${w?`${D.V.length} ${NE('वटा शब्द · N5 देखि N1 सम्म · कान्जी, हिरागाना, रोमाजी, नेपाली वा अंग्रेजीमा खोज्नुहोस्','words · N5 to N1 · search by kanji, kana, romaji, Nepali or English')}`:`${D.GD.length} ${NE('वटा व्याकरण · N5 देखि N1 सम्म','grammar points · N5 to N1')}`}</p>
- <input class="input" id="dq" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${w?'ことば・よみ・romaji / शब्द / word':'さがす / खोज्नुहोस् / search'}" value="${esc(w?wordQ:dictQ)}" style="margin:8px 0">
+ <input class="input" id="dq" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${w?'ことば・よみ・romaji / शब्द / word':'さがす / खोज्नुहोस् / search'}" value="${esc(w?wordQ:dictQ)}" style="margin:0 0 6px">
+ <p class="mut" style="margin:0 0 10px;font-size:13px;line-height:1.4"><b style="color:var(--ink)">${w?`${T('ことば じてん','शब्दकोश','Word dictionary')}`:`${T('ぶんぽう かいせつ','व्याकरण व्याख्या','Grammar guide')}`}</b> · ${w?`${D.V.length} ${NE('वटा शब्द · N5 देखि N1 सम्म · कान्जी, हिरागाना, रोमाजी, नेपाली वा अंग्रेजीमा खोज्नुहोस्','words · N5 to N1 · search by kanji, kana, romaji, Nepali or English')}`:`${D.GD.length} ${NE('वटा व्याकरण · N5 देखि N1 सम्म','grammar points · N5 to N1')}`}</p>
  <div id="dbody">${w?wordBody(p):dictBody(p)}</div></div>`;
  bindTop();
  const q=$('#dq'),body=$('#dbody');let comp=false,last=q.value;
@@ -1515,8 +1514,15 @@ if(window.Y_IOS){
   document.addEventListener('touchstart',function(e){var f=e.touches.length===1?fieldOK(e.target):null;ft=f&&document.activeElement!==f?{f:f,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true,capture:true});
   document.addEventListener('touchend',function(e){if(!ft)return;var f=ft.f,c=e.changedTouches&&e.changedTouches[0],o=ft;ft=null;
     if(!c||Math.abs(c.clientX-o.x)>10||Math.abs(c.clientY-o.y)>10||Date.now()-o.t>500||!e.cancelable)return;
-    var r=f.getBoundingClientRect(),vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;if(r.top<0||r.bottom>vh*.45)return;
+    var r=f.getBoundingClientRect(),vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;if(r.top<0||r.bottom>vh*.5)return;
     e.preventDefault();var y=window.scrollY||0;try{f.focus({preventScroll:true})}catch(x){f.focus()}holdScroll(y)},{passive:false,capture:true});
+  /* v5.64 キーボードが 出た あとも 見はる：入力欄が 元の 位置の ままで キーボードの 上に 見えるのに 画面が 動いたら、元に もどす */
+  document.addEventListener('focusin',function(e){var f=fieldOK(e.target);if(!f)return;var y=window.scrollY||0,r0=f.getBoundingClientRect(),end=Date.now()+1500,vv=window.visualViewport;
+    var chk=function(){if(Date.now()>end||document.activeElement!==f){off();return}var h=vv?vv.height:window.innerHeight;if(r0.top>=0&&r0.bottom+12<=h&&Math.abs((window.scrollY||0)-y)>1){try{window.scrollTo(0,y)}catch(x){}}};
+    var off=function(){removeEventListener('scroll',chk);if(vv){vv.removeEventListener('resize',chk);vv.removeEventListener('scroll',chk)}};
+    addEventListener('scroll',chk,{passive:true});if(vv){vv.addEventListener('resize',chk);vv.addEventListener('scroll',chk)}setTimeout(off,1600)},true);
+  /* キーボードを 閉じた あと 画面が ずれた ままに ならないように（iPhone の ホーム画面アプリの くせ） */
+  document.addEventListener('focusout',function(e){if(!fieldOK(e.target))return;setTimeout(function(){var a=document.activeElement;if(a&&fieldOK(a))return;try{window.scrollTo(0,window.scrollY||0)}catch(x){}},80)},true);
 }
 // ボード中は 2本指の 拡大（iPhone の gesture）も 止める
 ['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){if(locked)e.preventDefault()},{passive:false})});
