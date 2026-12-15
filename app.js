@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.62';
+window.YATRA_VER='v5.63';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -1502,6 +1502,22 @@ document.addEventListener('touchend',function(){
     if(Math.abs(v)<.02||after===before){raf=0;return}raf=requestAnimationFrame(step)}
   raf=requestAnimationFrame(step);
 },{passive:true});
+/* v5.63 入力欄を タップした 時に iPhone が 画面を 自動で 上に 動かすのを 止める。
+   画面の 上の ほう（キーボードに かくれない 所）に ある 入力欄だけ：タップを 自分で 受けて、
+   画面を 動かさずに 入力欄を えらぶ（focus の preventScroll）。それでも 動いたら 元の 位置に もどす。
+   下の ほうの 入力欄は キーボードに かくれるので、今までどおり iPhone に まかせる。長おし（はりつけ）も そのまま。 */
+if(window.Y_IOS){
+  var ft=null;
+  var fieldOK=function(el){var f=el&&el.closest&&el.closest('input,textarea');if(!f||f.readOnly||f.disabled)return null;
+    if(f.tagName==='INPUT'&&!/^(text|search|email|tel|url|password|number|)$/.test((f.getAttribute('type')||'').toLowerCase()))return null;return f};
+  var holdScroll=function(y){var end=Date.now()+1000;var back=function(){if(Date.now()>end){removeEventListener('scroll',back);return}if(Math.abs((window.scrollY||0)-y)>1){try{window.scrollTo(0,y)}catch(e){}}};
+    addEventListener('scroll',back,{passive:true});[0,50,150,300,500,800].forEach(function(t){setTimeout(back,t)});setTimeout(function(){removeEventListener('scroll',back)},1050)};
+  document.addEventListener('touchstart',function(e){var f=e.touches.length===1?fieldOK(e.target):null;ft=f&&document.activeElement!==f?{f:f,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true,capture:true});
+  document.addEventListener('touchend',function(e){if(!ft)return;var f=ft.f,c=e.changedTouches&&e.changedTouches[0],o=ft;ft=null;
+    if(!c||Math.abs(c.clientX-o.x)>10||Math.abs(c.clientY-o.y)>10||Date.now()-o.t>500||!e.cancelable)return;
+    var r=f.getBoundingClientRect(),vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;if(r.top<0||r.bottom>vh*.45)return;
+    e.preventDefault();var y=window.scrollY||0;try{f.focus({preventScroll:true})}catch(x){f.focus()}holdScroll(y)},{passive:false,capture:true});
+}
 // ボード中は 2本指の 拡大（iPhone の gesture）も 止める
 ['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){if(locked)e.preventDefault()},{passive:false})});
 })();

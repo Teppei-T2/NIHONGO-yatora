@@ -142,6 +142,8 @@ function tloop() {
 var TAPSEL = 'button,.mode,.ch,.chip,.lvt,.gi,.pill,a,[data-r],[data-m],[data-g],[data-i],[data-say],[data-seq],input[type=submit]';
 document.addEventListener('pointerdown', function (e) {
   if (LV === 'off' || bdOn()) return;
+  // 入力欄（検索・なまえ など）を さわった 時は キラキラを 出さない（v5.63）
+  if (e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
   var el = e.target && e.target.closest ? e.target.closest(TAPSEL) : null;
   tapAt(e.clientX, e.clientY, !!el);
 }, { capture: true, passive: true });
