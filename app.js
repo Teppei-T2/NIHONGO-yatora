@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.64';
+window.YATRA_VER='v5.65';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -356,7 +356,7 @@ function bindTop(){const l=$('#langb');if(l)l.onclick=()=>{DB.lang=DB.lang==='bo
 /* ---------- splash ---------- */
 function splash(){const s=$('#splash');s.hidden=false;
   s.innerHTML=`<div class="rays" style="opacity:.6"></div><div class="in">${BR.name||BR.logo?`<div class="brand">${BR.logo?`<img src="${esc(BR.logo)}" alt="">`:''}${BR.name?`<span>${esc(BR.name)}</span>`:''}<small>提供 / प्रस्तुतकर्ता / Presented by</small></div>`:''}
-  ${masc('h')}<h1 style="color:#fff;-webkit-text-stroke:2px #22184a;text-shadow:0 5px 0 #22184a">にほんごヤトラ</h1><b class="ne" style="font-size:19px">जापानी भाषाको यात्रा · Japanese Journey</b><span class="tapgo">タップして スタート ▶</span><span class="note" style="color:#22184a">VOICEVOX:ずんだもん</span><span style="position:absolute;right:8px;bottom:6px;font-size:11px;color:#22184a;opacity:.6">${window.YATRA_VER}</span></div>`;
+  ${masc('h')}<h1 style="color:#fff;-webkit-text-stroke:2px #22184a;text-shadow:0 5px 0 #22184a">にほんごヤトラ</h1><b class="ne" style="font-size:19px">जापानी भाषाको यात्रा · Japanese Journey</b><span class="tapgo">タップして スタート ▶</span><span class="note" style="color:#22184a">VOICEVOX:ずんだもん</span><span style="position:absolute;right:8px;bottom:6px;font-size:11px;color:#22184a;opacity:.6" data-ylog>${window.YATRA_VER}</span></div>`;
   s.onclick=()=>{warm();playKey(kk('にほんごヤトラ'));s.style.transition='opacity .4s';s.style.opacity='0';setTimeout(()=>{s.hidden=true;s.style.opacity=''},400);boot()}}
 
 /* ---------- profiles ---------- */
@@ -717,7 +717,7 @@ function wordBody(p){const q=wordQ.trim();const res=q?wordSearch(q):D.V.map((v,i
 function vDict(){const p=P(),w=dictTab==='w';
  $('#view').innerHTML=`<div class="wrap">${topbar(p)}<div class="dtab" id="dtab"><button data-t="g" class="${w?'':'on'}">${im('1f4da','')} ${T('ぶんぽう','व्याकरण','Grammar')}</button><button data-t="w" class="${w?'on':''}">${im('1f9e0','')} ${T('ことば','शब्द','Words')}</button></div>
  <input class="input" id="dq" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${w?'ことば・よみ・romaji / शब्द / word':'さがす / खोज्नुहोस् / search'}" value="${esc(w?wordQ:dictQ)}" style="margin:0 0 6px">
- <p class="mut" style="margin:0 0 10px;font-size:13px;line-height:1.4"><b style="color:var(--ink)">${w?`${T('ことば じてん','शब्दकोश','Word dictionary')}`:`${T('ぶんぽう かいせつ','व्याकरण व्याख्या','Grammar guide')}`}</b> · ${w?`${D.V.length} ${NE('वटा शब्द · N5 देखि N1 सम्म · कान्जी, हिरागाना, रोमाजी, नेपाली वा अंग्रेजीमा खोज्नुहोस्','words · N5 to N1 · search by kanji, kana, romaji, Nepali or English')}`:`${D.GD.length} ${NE('वटा व्याकरण · N5 देखि N1 सम्म','grammar points · N5 to N1')}`}</p>
+ <p class="mut" id="dinfo" style="margin:0 0 10px;font-size:13px;line-height:1.4;-webkit-touch-callout:none"><b style="color:var(--ink)">${w?`${T('ことば じてん','शब्दकोश','Word dictionary')}`:`${T('ぶんぽう かいせつ','व्याकरण व्याख्या','Grammar guide')}`}</b> · ${w?`${D.V.length} ${NE('वटा शब्द · N5 देखि N1 सम्म · कान्जी, हिरागाना, रोमाजी, नेपाली वा अंग्रेजीमा खोज्नुहोस्','words · N5 to N1 · search by kanji, kana, romaji, Nepali or English')}`:`${D.GD.length} ${NE('वटा व्याकरण · N5 देखि N1 सम्म','grammar points · N5 to N1')}`}</p>
  <div id="dbody">${w?wordBody(p):dictBody(p)}</div></div>`;
  bindTop();
  const q=$('#dq'),body=$('#dbody');let comp=false,last=q.value;
@@ -1452,7 +1452,7 @@ document.addEventListener('touchstart',function(e){
 function onMove(e){
   if(locked){
     if(isField(e.target))return;
-    if(e.cancelable)e.preventDefault();
+    if(e.cancelable)e.preventDefault();else if(window.YLOG)YLOG.mv('nc');
     if(!st||e.touches.length!==1)return;
     var t=e.touches[0],now=performance.now();
     if(!st.axis){var tx=t.clientX-sx,ty=t.clientY-sy;if(Math.max(Math.abs(tx),Math.abs(ty))<6)return;
@@ -1462,7 +1462,7 @@ function onMove(e){
     st.v=st.v*.3+(d/dt)*.7;st.lx=t.clientX;st.ly=t.clientY;st.lt=now;
     return;
   }
-  if(!e.cancelable)return;
+  if(!e.cancelable){if(window.YLOG)YLOG.mv('nc');return}
   if(e.touches.length!==1)return;
   var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(!dx&&!dy)return;
@@ -1482,8 +1482,8 @@ function onMove(e){
     if(canScroll(el,dx,dy))return;
   }
   if(!boardOpen()){var se=document.scrollingElement||document.documentElement;
-    if(Math.abs(dx)<=Math.abs(dy)&&(dy>0?se.scrollTop>0:se.scrollTop+innerHeight<se.scrollHeight-1))return;}
-  e.preventDefault();
+    if(Math.abs(dx)<=Math.abs(dy)&&(dy>0?se.scrollTop>0:se.scrollTop+innerHeight<se.scrollHeight-1)){if(window.YLOG)YLOG.mv('ok');return}}
+  e.preventDefault();if(window.YLOG)YLOG.mv('blk');
 }
 /* 指の動きを 止める 仕組みは iPhone の はね 対策。Android は CSS（overscroll-behavior）で はねないので、
    ボードを 開いている 時だけ つける。ふだんは ブラウザが 待たずに すぐ スクロール できる（v5.40） */
@@ -1509,21 +1509,65 @@ if(window.Y_IOS){
   var ft=null;
   var fieldOK=function(el){var f=el&&el.closest&&el.closest('input,textarea');if(!f||f.readOnly||f.disabled)return null;
     if(f.tagName==='INPUT'&&!/^(text|search|email|tel|url|password|number|)$/.test((f.getAttribute('type')||'').toLowerCase()))return null;return f};
-  var holdScroll=function(y){var end=Date.now()+1000;var back=function(){if(Date.now()>end){removeEventListener('scroll',back);return}if(Math.abs((window.scrollY||0)-y)>1){try{window.scrollTo(0,y)}catch(e){}}};
-    addEventListener('scroll',back,{passive:true});[0,50,150,300,500,800].forEach(function(t){setTimeout(back,t)});setTimeout(function(){removeEventListener('scroll',back)},1050)};
   document.addEventListener('touchstart',function(e){var f=e.touches.length===1?fieldOK(e.target):null;ft=f&&document.activeElement!==f?{f:f,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true,capture:true});
   document.addEventListener('touchend',function(e){if(!ft)return;var f=ft.f,c=e.changedTouches&&e.changedTouches[0],o=ft;ft=null;
     if(!c||Math.abs(c.clientX-o.x)>10||Math.abs(c.clientY-o.y)>10||Date.now()-o.t>500||!e.cancelable)return;
     var r=f.getBoundingClientRect(),vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;if(r.top<0||r.bottom>vh*.5)return;
-    e.preventDefault();var y=window.scrollY||0;try{f.focus({preventScroll:true})}catch(x){f.focus()}holdScroll(y)},{passive:false,capture:true});
-  /* v5.64 キーボードが 出た あとも 見はる：入力欄が 元の 位置の ままで キーボードの 上に 見えるのに 画面が 動いたら、元に もどす */
-  document.addEventListener('focusin',function(e){var f=fieldOK(e.target);if(!f)return;var y=window.scrollY||0,r0=f.getBoundingClientRect(),end=Date.now()+1500,vv=window.visualViewport;
-    var chk=function(){if(Date.now()>end||document.activeElement!==f){off();return}var h=vv?vv.height:window.innerHeight;if(r0.top>=0&&r0.bottom+12<=h&&Math.abs((window.scrollY||0)-y)>1){try{window.scrollTo(0,y)}catch(x){}}};
-    var off=function(){removeEventListener('scroll',chk);if(vv){vv.removeEventListener('resize',chk);vv.removeEventListener('scroll',chk)}};
-    addEventListener('scroll',chk,{passive:true});if(vv){vv.addEventListener('resize',chk);vv.addEventListener('scroll',chk)}setTimeout(off,1600)},true);
+    e.preventDefault();window.YLOG&&YLOG('fix: focus(preventScroll)');try{f.focus({preventScroll:true})}catch(x){f.focus()}},{passive:false,capture:true});
+  /* v5.65 v5.63〜64 の「画面が 動いたら すぐ 元に もどす」は やめた（iPhone の 動きと 引っぱりあって、画面が 上下に 跳ねる 原因に なりうる ため） */
   /* キーボードを 閉じた あと 画面が ずれた ままに ならないように（iPhone の ホーム画面アプリの くせ） */
   document.addEventListener('focusout',function(e){if(!fieldOK(e.target))return;setTimeout(function(){var a=document.activeElement;if(a&&fieldOK(a))return;try{window.scrollTo(0,window.scrollY||0)}catch(x){}},80)},true);
 }
+/* v5.65 文字を 入力している 間は 下の タブバーを かくす（iPhone では キーボードが 出ている 間、下に 固定した バーが 画面の 動きに あわせて 跳ねて 見える ため） */
+var kbdOn=function(on){document.body.classList.toggle('kbd',on)};
+document.addEventListener('focusin',function(e){if(isField(e.target)&&!e.target.readOnly)kbdOn(true)},true);
+document.addEventListener('focusout',function(){setTimeout(function(){var a=document.activeElement;kbdOn(!!(a&&isField(a)&&!a.readOnly))},60)},true);
 // ボード中は 2本指の 拡大（iPhone の gesture）も 止める
 ['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){if(locked)e.preventDefault()},{passive:false})});
+})();
+
+/* v5.65 動きの きろく（しらべる ための 画面。ふだんは 出ない・学習記録には さわらない）
+   ひらき方：ぶんぽう／ことば 画面の 検索欄の 下の 小さい 説明の 行を 1秒 長おし（スタート画面 右下の 版の 数字でも 可）。もう一度 長おしか ✕ で とじる。
+   出すもの：時間・できごと（タッチ／入力欄を えらぶ・はなす／画面の スクロール／画面の 大きさ／visualViewport の 変化／エラー）と、
+   その時の scrollY(y)・innerHeight(ih)・visualViewport の 高さ(vh)・ずれ(vo)・pageTop(vp)・検索欄の 画面上の 位置(q)・ページの 高さ(sh)。
+   指を 動かした 回数は blk＝はね止めで 止めた／ok＝ふつうに スクロール／nc＝止められなかった（iPhone が すでに 動かしていた）。 */
+(function(){
+'use strict';
+var K='yatra_log',on=false,box=null,lines=[],t0=performance.now(),mv={blk:0,ok:0,nc:0},lastY=null;
+function n(v){return Math.round(v||0)}
+function el(e){if(!e||!e.tagName)return e===document?'document':'?';var s=e.tagName.toLowerCase();if(e.id)s+='#'+e.id;else if(typeof e.className==='string'&&e.className)s+='.'+e.className.split(' ')[0];return s}
+function state(){var vv=window.visualViewport,q=document.getElementById('dq'),r=q?q.getBoundingClientRect():null;
+  return 'y'+n(window.scrollY)+' ih'+window.innerHeight+(vv?' vh'+n(vv.height)+' vo'+n(vv.offsetTop)+' vp'+n(vv.pageTop):'')+(r?' q'+n(r.top):'')+' sh'+(document.scrollingElement||document.documentElement).scrollHeight}
+var raf=0;function draw(){if(raf||!box)return;raf=requestAnimationFrame(function(){raf=0;if(box)box.querySelector('pre').textContent=lines.slice(-32).join('\n')})}
+function log(m){if(!on)return;lines.push(((performance.now()-t0)/1000).toFixed(2)+' '+m+' | '+state());if(lines.length>300)lines.shift();draw()}
+function open(){if(box)return;on=true;try{localStorage.setItem(K,'1')}catch(e){}
+  box=document.createElement('div');box.id='ylog';
+  box.style.cssText='position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:4px;width:60vw;max-width:380px;z-index:2147483000;pointer-events:none;background:rgba(0,0,0,.75);color:#9f9;font:9px/1.25 ui-monospace,Menlo,monospace;border-radius:8px;padding:4px;-webkit-user-select:none;user-select:none';
+  box.innerHTML='<div style="display:flex;gap:4px;align-items:center;margin-bottom:2px"><b style="color:#fff;flex:1;font:bold 10px sans-serif">LOG '+(window.YATRA_VER||'')+'</b><button data-yc style="pointer-events:auto;font:11px sans-serif;padding:4px 8px">コピー</button><button data-yx style="pointer-events:auto;font:11px sans-serif;padding:4px 8px">✕</button></div><pre style="margin:0;white-space:pre-wrap;word-break:break-all;max-height:44vh;overflow:hidden"></pre>';
+  document.body.appendChild(box);
+  box.querySelector('[data-yc]').onclick=function(e){e.stopPropagation();var txt=(window.YATRA_VER||'')+' | '+navigator.userAgent+' | standalone:'+(navigator.standalone?1:0)+'\n'+lines.join('\n');
+    try{navigator.clipboard.writeText(txt).then(function(){log('copied')},function(){log('copy NG')})}catch(x){log('copy NG')}};
+  box.querySelector('[data-yx]').onclick=function(e){e.stopPropagation();close()};
+  log('open '+((navigator.userAgent.match(/OS [\d_]+/)||['?'])[0])+' standalone'+(navigator.standalone?1:0)+' dpr'+window.devicePixelRatio+' route '+(document.body.dataset.r||''))}
+function close(){on=false;try{localStorage.removeItem(K)}catch(e){}if(box){box.remove();box=null}lines=[]}
+window.YLOG=function(m){log(m)};window.YLOG.mv=function(k){if(on&&k in mv)mv[k]++};
+document.addEventListener('scroll',function(e){if(!on)return;var t=e.target;
+  if(t===document||t===document.documentElement||t===document.body){var y=n(window.scrollY);if(y===lastY)return;lastY=y;log('scroll')}
+  else log('elscroll '+el(t)+' '+n(t.scrollTop))},{passive:true,capture:true});
+window.addEventListener('resize',function(){log('resize')});
+var vv=window.visualViewport;if(vv){vv.addEventListener('resize',function(){log('vv-resize')});vv.addEventListener('scroll',function(){log('vv-scroll')})}
+document.addEventListener('focusin',function(e){log('focus '+el(e.target))},true);
+document.addEventListener('focusout',function(e){log('blur '+el(e.target))},true);
+document.addEventListener('touchstart',function(e){if(on){mv={blk:0,ok:0,nc:0};log('touch '+el(e.target))}},{passive:true,capture:true});
+window.addEventListener('touchend',function(e){if(on)log('release '+el(e.target)+(e.defaultPrevented?' (handled)':'')+' move blk'+mv.blk+' ok'+mv.ok+' nc'+mv.nc)},{passive:true});
+window.addEventListener('error',function(e){log('ERROR '+e.message+' '+String(e.filename||'').split('/').pop()+':'+e.lineno)});
+window.addEventListener('unhandledrejection',function(e){log('ERROR promise '+String(e.reason&&e.reason.message||e.reason).slice(0,80))});
+try{new MutationObserver(function(){log('route '+(document.body.dataset.r||''))}).observe(document.body,{attributes:true,attributeFilter:['data-r']})}catch(e){}
+/* 長おしで ひらく／とじる */
+var lp=null,lx=0,ly=0;
+document.addEventListener('touchstart',function(e){var t=e.target&&e.target.closest&&e.target.closest('#dinfo,[data-ylog]');if(!t||e.touches.length!==1)return;lx=e.touches[0].clientX;ly=e.touches[0].clientY;clearTimeout(lp);lp=setTimeout(function(){lp=null;if(on)close();else open();try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}},900)},{passive:true,capture:true});
+document.addEventListener('touchmove',function(e){if(lp&&e.touches[0]&&(Math.abs(e.touches[0].clientX-lx)>10||Math.abs(e.touches[0].clientY-ly)>10)){clearTimeout(lp);lp=null}},{passive:true,capture:true});
+['touchend','touchcancel'].forEach(function(n){document.addEventListener(n,function(){if(lp){clearTimeout(lp);lp=null}},{passive:true,capture:true})});
+var want=false;try{want=localStorage.getItem(K)==='1'||/[?&]log=1/.test(location.search)}catch(e){}
+if(want){if(document.body)open();else document.addEventListener('DOMContentLoaded',open)}
 })();
