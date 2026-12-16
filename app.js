@@ -1,6 +1,6 @@
 /* にほんごヤトラ  app.js */
 // 版番号（画面の すみに 小さく 出す。公開ごとに 上げる）
-window.YATRA_VER='v5.65';
+window.YATRA_VER='v5.66';
 (function(){
 'use strict';
 const D=window.DATA,BR=window.BRAND||{name:'',logo:''};
@@ -1467,6 +1467,8 @@ function onMove(e){
   var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(!dx&&!dy)return;
   var el=e.target,f=isField(el);
+  /* v5.66 入力欄の 上では、指が 10px 動くまでは 止めない（タップの 小さな ぶれを 止めると、iPhone が タップと 見なさず 入力モードに ならない ことが ある） */
+  if(f&&Math.abs(dx)<=10&&Math.abs(dy)<=10){if(window.YLOG)YLOG.mv('tap');return}
   /* v5.61 入力欄の 上で 指を 動かしても 画面が はねないように する。
      前は 入力欄なら 何も しなかったので、検索欄を さわると 画面ごと バネのように はねていた。
      ・1行の 入力欄：入力中に 横に なぞる（カーソル移動）だけ そのまま。ほかは ふつうの 所と 同じ あつかい
@@ -1506,14 +1508,10 @@ document.addEventListener('touchend',function(){
    画面を 動かさずに 入力欄を えらぶ（focus の preventScroll）。それでも 動いたら 元の 位置に もどす。
    下の ほうの 入力欄は キーボードに かくれるので、今までどおり iPhone に まかせる。長おし（はりつけ）も そのまま。 */
 if(window.Y_IOS){
-  var ft=null;
   var fieldOK=function(el){var f=el&&el.closest&&el.closest('input,textarea');if(!f||f.readOnly||f.disabled)return null;
     if(f.tagName==='INPUT'&&!/^(text|search|email|tel|url|password|number|)$/.test((f.getAttribute('type')||'').toLowerCase()))return null;return f};
-  document.addEventListener('touchstart',function(e){var f=e.touches.length===1?fieldOK(e.target):null;ft=f&&document.activeElement!==f?{f:f,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true,capture:true});
-  document.addEventListener('touchend',function(e){if(!ft)return;var f=ft.f,c=e.changedTouches&&e.changedTouches[0],o=ft;ft=null;
-    if(!c||Math.abs(c.clientX-o.x)>10||Math.abs(c.clientY-o.y)>10||Date.now()-o.t>500||!e.cancelable)return;
-    var r=f.getBoundingClientRect(),vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;if(r.top<0||r.bottom>vh*.5)return;
-    e.preventDefault();window.YLOG&&YLOG('fix: focus(preventScroll)');try{f.focus({preventScroll:true})}catch(x){f.focus()}},{passive:false,capture:true});
+  /* v5.66 v5.63〜65 の「タップを 自分で 受けて 入力欄を えらぶ（focus の preventScroll）」は やめた。
+     見つからない 言葉で 検索した あと など、タップしても キーボードが 出ない ことが あった ため。入力欄の タップは iPhone に まかせる。 */
   /* v5.65 v5.63〜64 の「画面が 動いたら すぐ 元に もどす」は やめた（iPhone の 動きと 引っぱりあって、画面が 上下に 跳ねる 原因に なりうる ため） */
   /* キーボードを 閉じた あと 画面が ずれた ままに ならないように（iPhone の ホーム画面アプリの くせ） */
   document.addEventListener('focusout',function(e){if(!fieldOK(e.target))return;setTimeout(function(){var a=document.activeElement;if(a&&fieldOK(a))return;try{window.scrollTo(0,window.scrollY||0)}catch(x){}},80)},true);
@@ -1533,7 +1531,7 @@ document.addEventListener('focusout',function(){setTimeout(function(){var a=docu
    指を 動かした 回数は blk＝はね止めで 止めた／ok＝ふつうに スクロール／nc＝止められなかった（iPhone が すでに 動かしていた）。 */
 (function(){
 'use strict';
-var K='yatra_log',on=false,box=null,lines=[],t0=performance.now(),mv={blk:0,ok:0,nc:0},lastY=null;
+var K='yatra_log',on=false,box=null,lines=[],t0=performance.now(),mv={blk:0,ok:0,nc:0,tap:0},lastY=null;
 function n(v){return Math.round(v||0)}
 function el(e){if(!e||!e.tagName)return e===document?'document':'?';var s=e.tagName.toLowerCase();if(e.id)s+='#'+e.id;else if(typeof e.className==='string'&&e.className)s+='.'+e.className.split(' ')[0];return s}
 function state(){var vv=window.visualViewport,q=document.getElementById('dq'),r=q?q.getBoundingClientRect():null;
@@ -1558,8 +1556,8 @@ window.addEventListener('resize',function(){log('resize')});
 var vv=window.visualViewport;if(vv){vv.addEventListener('resize',function(){log('vv-resize')});vv.addEventListener('scroll',function(){log('vv-scroll')})}
 document.addEventListener('focusin',function(e){log('focus '+el(e.target))},true);
 document.addEventListener('focusout',function(e){log('blur '+el(e.target))},true);
-document.addEventListener('touchstart',function(e){if(on){mv={blk:0,ok:0,nc:0};log('touch '+el(e.target))}},{passive:true,capture:true});
-window.addEventListener('touchend',function(e){if(on)log('release '+el(e.target)+(e.defaultPrevented?' (handled)':'')+' move blk'+mv.blk+' ok'+mv.ok+' nc'+mv.nc)},{passive:true});
+document.addEventListener('touchstart',function(e){if(on){mv={blk:0,ok:0,nc:0,tap:0};log('touch '+el(e.target))}},{passive:true,capture:true});
+window.addEventListener('touchend',function(e){if(on)log('release '+el(e.target)+(e.defaultPrevented?' (handled)':'')+' move blk'+mv.blk+' ok'+mv.ok+' nc'+mv.nc+' tap'+mv.tap+' active '+(document.activeElement&&document.activeElement.id||'-'))},{passive:true});
 window.addEventListener('error',function(e){log('ERROR '+e.message+' '+String(e.filename||'').split('/').pop()+':'+e.lineno)});
 window.addEventListener('unhandledrejection',function(e){log('ERROR promise '+String(e.reason&&e.reason.message||e.reason).slice(0,80))});
 try{new MutationObserver(function(){log('route '+(document.body.dataset.r||''))}).observe(document.body,{attributes:true,attributeFilter:['data-r']})}catch(e){}
